@@ -48,6 +48,9 @@ class SampleContestSeederTest {
         assertThat(problems).hasSize(5);
         for (ContestProblem problem : problems) {
             assertThat(problem.getPoints()).isEqualTo(100);
+            // Mətn şagirdə həll üsulunu (dövr/şərt) ÖZÜ söyləməməli — bax: sinif-üstü şərh.
+            assertThat(problem.getStatement()).doesNotContainIgnoringCase("dövr");
+            assertThat(problem.getStatement()).doesNotContain("for", "while", "şərt (if", "%");
             var testCases = contestTestCaseRepository.findByContestProblemOrderByOrderIndexAsc(problem);
             assertThat(testCases).hasSize(3);
             assertThat(testCases.stream().filter(tc -> !tc.isHidden()).count()).isEqualTo(1);
@@ -62,5 +65,28 @@ class SampleContestSeederTest {
         sampleContestSeeder.run();
 
         assertThat(contestRepository.count()).isEqualTo(countBefore);
+    }
+
+    // "Köhnə deploy" ssenarisi: yarış artıq var, amma onun bir məsələsinin mətni
+    // hələ köhnə (spoiler) versiyadır — növbəti boot bunu YENİLƏMƏLİDİR, başqa
+    // heç nəyə (başlıq, bal) toxunmadan.
+    @Test
+    void nextRunFixesALegacyStatementWithoutTouchingOtherFields() {
+        Contest contest = contestRepository.findAll().stream()
+            .filter(c -> SAMPLE_TITLE.equals(c.getTitle()))
+            .findFirst()
+            .orElseThrow();
+        ContestProblem teaProblem = contestProblemRepository.findByContestOrderByOrderIndexAsc(contest).get(0);
+        assertThat(teaProblem.getTitle()).isEqualTo("Çay dükanı");
+        teaProblem.setStatement("Bu məsələni dövr (for və ya while) istifadə edərək həll et — köhnə spoiler mətn.");
+        teaProblem.setPoints(55);
+        contestProblemRepository.save(teaProblem);
+
+        sampleContestSeeder.run();
+
+        ContestProblem fixed = contestProblemRepository.findById(teaProblem.getId()).orElseThrow();
+        assertThat(fixed.getStatement()).doesNotContainIgnoringCase("dövr");
+        assertThat(fixed.getStatement()).contains("Rəşad yeni açdığı çay dükanında");
+        assertThat(fixed.getPoints()).isEqualTo(55); // başqa sahəyə toxunulmayıb
     }
 }

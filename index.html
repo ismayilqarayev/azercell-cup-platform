@@ -769,6 +769,10 @@
     padding:16px 18px; margin-bottom:14px;
   }
   .contest-problem-head{ display:flex; align-items:center; justify-content:space-between; cursor:pointer; gap:10px; }
+  /* Yarış məsələsinin tam mətni (şagird görünüşü) — əvvəllər sinifsiz <p> idi,
+     ona görə rəng mirasən brauzerin standart (tünd arxa fonda oxunmayan)
+     rənginə düşürdü; həm də \n\n abzas boşluqları itirdi. */
+  .contest-problem-statement{ color:var(--ink); white-space:pre-wrap; margin:0 0 12px; font-size:14px; line-height:1.6; }
   .contest-problem-title{ font-size:14.5px; color:var(--ink); font-weight:600; }
   .contest-problem-points{ font-family:var(--mono); font-size:11.5px; color:var(--bronze); }
   .contest-solved-badge{ font-family:var(--mono); font-size:11px; color:var(--green); margin-left:8px; }
@@ -5961,7 +5965,7 @@ function renderYarishProblemCard(p, detail){
     + '<span class="contest-problem-points">' + p.points + ' bal</span>'
     + '</div>'
     + '<div class="contest-problem-body" id="yarishProblemBody-' + p.id + '" style="display:none;margin-top:14px;">'
-    + '<p>' + escapeHtml(p.statement) + '</p>'
+    + '<p class="contest-problem-statement">' + escapeHtml(p.statement) + '</p>'
     + (p.inputSpec ? '<p class="teacher-panel-sub"><b>Giriş:</b> ' + escapeHtml(p.inputSpec) + '</p>' : '')
     + (p.outputSpec ? '<p class="teacher-panel-sub"><b>Çıxış:</b> ' + escapeHtml(p.outputSpec) + '</p>' : '')
     + samples
@@ -6068,7 +6072,7 @@ const CONTEST_PROBLEM_TEMPLATES = [
     key: 'tea',
     title: 'Çay dükanı',
     points: 100,
-    statement: 'Rəşad yeni açdığı çay dükanında işləyir. Gün ərzində dükana N nəfər müştəri gəlir və hər bir müştəri bir neçə stəkan çay sifariş edir.\n\nSənin tapşırığın — gün ərzində sifariş olunan bütün stəkanların ümumi sayını hesablamaqdır.\n\nBu məsələni dövr (for və ya while) istifadə edərək həll et: hər müştərinin sifarişini növbə ilə oxu və cəmə əlavə et.',
+    statement: 'Rəşad yeni açdığı çay dükanında işləyir. Gün ərzində dükana N nəfər müştəri gəlir və hər bir müştəri bir neçə stəkan çay sifariş edir.\n\nSənin tapşırığın — gün ərzində sifariş olunan bütün stəkanların ümumi sayını hesablamaqdır.',
     inputSpec: 'Birinci sətirdə müştərilərin sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər müştərinin sifariş etdiyi stəkan sayı verilir.',
     outputSpec: 'Bütün müştərilərin sifariş etdiyi stəkanların ümumi sayını çap et.',
     testCases: [
@@ -6081,7 +6085,7 @@ const CONTEST_PROBLEM_TEMPLATES = [
     key: 'bus',
     title: 'Avtobusdakı şagirdlər',
     points: 100,
-    statement: 'Şəhər avtobusunda N sərnişin gedir. Sürücü sərnişinlərin yaşını bir-bir elan edir və bilmək istəyir ki, onların arasında neçəsi 18 yaşından kiçikdir (yəni şagirddir).\n\nHər sərnişinin yaşını dövr ilə oxu, şərt (if) yoxla və 18-dən kiçik olanların sayını hesabla.',
+    statement: 'Şəhər avtobusunda N sərnişin gedir. Sürücü sərnişinlərin yaşını bir-bir elan edir və bilmək istəyir ki, onların arasında neçəsi 18 yaşından kiçikdir (yəni şagirddir).\n\nSənin tapşırığın — yaşı 18-dən kiçik olan sərnişinlərin sayını tapmaqdır.',
     inputSpec: 'Birinci sətirdə sərnişinlərin sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər sərnişinin yaşı verilir.',
     outputSpec: 'Yaşı 18-dən kiçik olan sərnişinlərin sayını çap et.',
     testCases: [
@@ -6094,7 +6098,7 @@ const CONTEST_PROBLEM_TEMPLATES = [
     key: 'fruit',
     title: 'Meyvə bazarında müqayisə',
     points: 100,
-    statement: 'Bazarda iki meyvə satıcısı var. Birinci satıcının səbətində A ədəd alma, ikinci satıcının səbətində isə B ədəd alma var.\n\nHansı satıcının səbətində daha çox alma olduğunu müəyyən et. Əgər iki səbətdə bərabər sayda alma varsa, bunu da bildir.\n\nBu məsələ şərt (if / else if / else) qurluşunun klassik nümunəsidir — dövrə ehtiyac yoxdur.',
+    statement: 'Bazarda iki meyvə satıcısı var. Birinci satıcının səbətində A ədəd alma, ikinci satıcının səbətində isə B ədəd alma var.\n\nHansı satıcının səbətində daha çox alma olduğunu müəyyən et. Əgər iki səbətdə bərabər sayda alma varsa, bunu da bildir.',
     inputSpec: 'Bir sətirdə ara boşluğu ilə ayrılmış iki tam ədəd A və B (0 ≤ A, B ≤ 10000) verilir.',
     outputSpec: 'A böyükdürsə "Birinci", B böyükdürsə "Ikinci", bərabərdirsə "Beraber" sözünü çap et.',
     testCases: [
@@ -6107,7 +6111,7 @@ const CONTEST_PROBLEM_TEMPLATES = [
     key: 'boxes',
     title: 'Zavodun qutuları',
     points: 100,
-    statement: 'Zavoda N qutu paylanıb, hər qutunun üzərində bir nömrə yazılıb. Anbar müdiri bilmək istəyir ki, bu qutulardan neçəsinin nömrəsi cütdür (2-yə qalıqsız bölünür).\n\nHər qutunun nömrəsini dövr ilə oxu, şərt ilə cüt olub-olmadığını yoxla (% əməliyyatından istifadə et) və cüt olanların sayını hesabla.',
+    statement: 'Zavoda N qutu paylanıb, hər qutunun üzərində bir nömrə yazılıb. Anbar müdiri bilmək istəyir ki, bu qutulardan neçəsinin nömrəsi cütdür (2-yə qalıqsız bölünür).\n\nSənin tapşırığın — nömrəsi cüt olan qutuların sayını tapmaqdır.',
     inputSpec: 'Birinci sətirdə qutuların sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər qutunun nömrəsi verilir.',
     outputSpec: 'Nömrəsi cüt olan qutuların sayını çap et.',
     testCases: [
@@ -6120,7 +6124,7 @@ const CONTEST_PROBLEM_TEMPLATES = [
     key: 'buildings',
     title: 'Şəhərin ən hündür binası',
     points: 100,
-    statement: 'Şəhərdə N bina tikilib və hər binanın hündürlüyü (metrlə) məlumdur. Memarlar bilmək istəyir ki, bu binalardan ən hündür olanının hündürlüyü neçə metrdir.\n\nHər binanın hündürlüyünü dövr ilə oxu, şərt ilə indiyədək tapılan ən böyük qiymətlə müqayisə et və lazım gəldikdə yenilə.',
+    statement: 'Şəhərdə N bina tikilib və hər binanın hündürlüyü (metrlə) məlumdur. Memarlar bilmək istəyir ki, bu binalardan ən hündür olanının hündürlüyü neçə metrdir.\n\nSənin tapşırığın — ən hündür binanın hündürlüyünü tapmaqdır.',
     inputSpec: 'Birinci sətirdə binaların sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər binanın hündürlüyü verilir.',
     outputSpec: 'Ən hündür binanın hündürlüyünü çap et.',
     testCases: [
