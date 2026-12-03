@@ -44,8 +44,8 @@ public class ContestController {
 
     // Bütün yarışların qısa siyahısı.
     @GetMapping
-    public List<ContestDto> list() {
-        return contestService.list();
+    public List<ContestDto> list(@AuthenticationPrincipal UserPrincipal principal) {
+        return contestService.list(principal.getUser());
     }
 
     // Tək bir yarışın tam detalları (status, qoşulma vəziyyəti, məsələlər).
@@ -63,8 +63,8 @@ public class ContestController {
 
     // Bir yarışın reytinq cədvəli.
     @GetMapping("/{id}/leaderboard")
-    public List<LeaderboardEntryDto> leaderboard(@PathVariable Long id) {
-        return contestService.leaderboard(id);
+    public List<LeaderboardEntryDto> leaderboard(@PathVariable Long id, @AuthenticationPrincipal UserPrincipal principal) {
+        return contestService.leaderboard(id, principal.getUser());
     }
 
     // Bir yarış məsələsinə kod göndərir, yoxlatdırır və nəticəni qaytarır.

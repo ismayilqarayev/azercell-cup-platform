@@ -82,14 +82,31 @@ public class ContestService {
     }
 
     // Bütün yarışların qısa siyahısı (status hər sorğuda təzədən hesablanır).
+    // Yalnız-admin yarışlar (bax: Contest.adminOnly) başqalarına göstərilmir.
     @Transactional(readOnly = true)
-    public List<ContestDto> list() {
+    public List<ContestDto> list(User user) {
         List<Contest> contests = contestRepository.findAllByOrderByStartTimeDesc();
         List<ContestDto> result = new ArrayList<>();
         for (Contest c : contests) {
-            result.add(toDto(c));
+            if (isVisibleTo(c, user)) {
+                result.add(toDto(c));
+            }
         }
         return result;
+    }
+
+    // Yalnız-admin yarışı yalnız admin görür; qalan yarışlar hamıya açıqdır.
+    public static boolean isVisibleTo(Contest contest, User user) {
+        return !contest.isAdminOnly() || (user != null && user.getRole() == Role.ADMIN);
+    }
+
+    // getEntity + görünürlük: görməməli olan istifadəçi üçün yarış "yoxdur" (404) — varlığı belə sızmasın.
+    private Contest getVisibleEntity(Long contestId, User user) {
+        Contest contest = getEntity(contestId);
+        if (!isVisibleTo(contest, user)) {
+            throw new NotFoundException("Yarış tapılmadı: " + contestId);
+        }
+        return contest;
     }
 
     // Tək bir yarışın tam detalları. Məsələlər YALNIZ yarış artıq
@@ -99,7 +116,7 @@ public class ContestService {
     // etdiyi sualları yoxlaya bilsin.
     @Transactional(readOnly = true)
     public ContestDetailDto getDetail(Long contestId, User user) {
-        Contest contest = getEntity(contestId);
+        Contest contest = getVisibleEntity(contestId, user);
         ContestStatusEnum status = computeStatus(contest);
 
         boolean joined = false;
@@ -129,7 +146,7 @@ public class ContestService {
         if (user.getRole() != Role.STUDENT) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Yalnız şagirdlər yarışa qoşula bilər");
         }
-        Contest contest = getEntity(contestId);
+        Contest contest = getVisibleEntity(contestId, user);
         if (computeStatus(contest) == ContestStatusEnum.ENDED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Bu yarış artıq bitib, qoşulmaq mümkün deyil");
         }
@@ -147,8 +164,8 @@ public class ContestService {
     // Mürəkkəb JPQL GROUP BY sorğusu əvəzinə hər şeyi Java-da hesablayırıq —
     // bu layihədə (bax: SubmissionService.progress) üstünlük verilən üsuldur.
     @Transactional(readOnly = true)
-    public List<LeaderboardEntryDto> leaderboard(Long contestId) {
-        Contest contest = getEntity(contestId);
+    public List<LeaderboardEntryDto> leaderboard(Long contestId, User user) {
+        Contest contest = getVisibleEntity(contestId, user);
 
         // Əvvəlcə hər iştirakçını 0 balla "başlanğıc sətri" kimi qeyd edirik ki,
         // hələ heç bir məsələni həll etməyənlər də cədvəldə görünsün.

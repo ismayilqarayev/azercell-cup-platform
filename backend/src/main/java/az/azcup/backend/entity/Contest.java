@@ -56,6 +56,12 @@ public class Contest {
     @JoinColumn(name = "created_by_id")
     private User createdBy;
 
+    // true olduqda yarışı YALNIZ admin görür (şagird/müəllim siyahıda görmür, açmağa çalışsa 404 alır) —
+    // məs. avtomatik yaradılan nümunə yarış (bax: SampleContestSeeder). Sütun sonradan əlavə olunduğu üçün
+    // köhnə sətirlərdə null-dur; null = false (hamıya görünür).
+    @Column(name = "admin_only")
+    private Boolean adminOnly;
+
     // Bax: User.onCreate() — eyni məntiq, sətir bazaya yazılmazdan əvvəl
     // vaxt möhürünü avtomatik təyin edir.
     @PrePersist
@@ -73,6 +79,21 @@ public class Contest {
     // createdBy sahəsinə yeni dəyər təyin edir.
     public void setCreatedBy(User createdBy) {
         this.createdBy = createdBy;
+    }
+
+    // Yarış yalnız adminə görünürmü (null = yox).
+    public boolean isAdminOnly() {
+        return Boolean.TRUE.equals(adminOnly);
+    }
+
+    // Xam dəyər: null = heç vaxt təyin olunmayıb (SampleContestSeeder bunu "hələ qərar verilməyib" kimi oxuyur).
+    public Boolean getAdminOnly() {
+        return adminOnly;
+    }
+
+    // adminOnly sahəsinə yeni dəyər təyin edir.
+    public void setAdminOnly(Boolean adminOnly) {
+        this.adminOnly = adminOnly;
     }
 
     // id sahəsinin dəyərini qaytarır.

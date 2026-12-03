@@ -41,6 +41,7 @@ class SampleContestSeederTest {
             .findFirst()
             .orElseThrow();
         assertThat(contest.getCreatedBy()).isNull();
+        assertThat(contest.isAdminOnly()).isTrue(); // yalnız admin görür
         assertThat(contest.getStartTime()).isBeforeOrEqualTo(java.time.Instant.now());
         assertThat(contest.getEndTime()).isAfter(contest.getStartTime());
 
@@ -88,5 +89,30 @@ class SampleContestSeederTest {
         assertThat(fixed.getStatement()).doesNotContainIgnoringCase("dövr");
         assertThat(fixed.getStatement()).contains("Rəşad yeni açdığı çay dükanında");
         assertThat(fixed.getPoints()).isEqualTo(55); // başqa sahəyə toxunulmayıb
+    }
+
+    // Bu qaydadan əvvəl yaradılmış nümunə yarışda adminOnly null-dur (hamıya görünürdü) —
+    // növbəti boot onu gizlətməlidir; admin açıq şəkildə false edibsə, toxunmamalıdır.
+    @Test
+    void nextRunHidesALegacySampleContestButRespectsAnExplicitChoice() {
+        Contest contest = contestRepository.findAll().stream()
+            .filter(c -> SAMPLE_TITLE.equals(c.getTitle()))
+            .findFirst()
+            .orElseThrow();
+
+        contest.setAdminOnly(null);
+        contestRepository.save(contest);
+        sampleContestSeeder.run();
+        assertThat(contestRepository.findById(contest.getId()).orElseThrow().isAdminOnly()).isTrue();
+
+        Contest reloaded = contestRepository.findById(contest.getId()).orElseThrow();
+        reloaded.setAdminOnly(false);
+        contestRepository.save(reloaded);
+        sampleContestSeeder.run();
+        assertThat(contestRepository.findById(contest.getId()).orElseThrow().getAdminOnly()).isFalse();
+
+        reloaded = contestRepository.findById(contest.getId()).orElseThrow();
+        reloaded.setAdminOnly(true); // digər testlər üçün ilkin vəziyyət
+        contestRepository.save(reloaded);
     }
 }

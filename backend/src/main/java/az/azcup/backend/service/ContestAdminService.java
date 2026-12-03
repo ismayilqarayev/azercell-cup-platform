@@ -183,9 +183,15 @@ public class ContestAdminService {
     }
 
     // Admin hər yarışı idarə edir; müəllim öz yaratdığını və sahibi qeyd olunmamış (bu qayda əlavə olunmazdan əvvəl yaradılmış) yarışı.
+    // Yalnız-admin yarış (məs. nümunə yarış) müəllimə nə siyahıda görünür, nə də idarə olunur.
     private static boolean canManage(Contest contest, User requester) {
-        return requester.getRole() == Role.ADMIN
-            || contest.getCreatedBy() == null
+        if (requester.getRole() == Role.ADMIN) {
+            return true;
+        }
+        if (contest.isAdminOnly()) {
+            return false;
+        }
+        return contest.getCreatedBy() == null
             || contest.getCreatedBy().getId().equals(requester.getId());
     }
 

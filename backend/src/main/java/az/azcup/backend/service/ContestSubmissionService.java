@@ -71,6 +71,10 @@ public class ContestSubmissionService {
         ContestProblem contestProblem = contestProblemRepository.findById(contestProblemId)
             .orElseThrow(() -> new NotFoundException("Yarış məsələsi tapılmadı: " + contestProblemId));
         Contest contest = contestProblem.getContest();
+        // Yalnız-admin yarış (admin kod göndərmir) — şagird üçün "yoxdur".
+        if (!ContestService.isVisibleTo(contest, user)) {
+            throw new NotFoundException("Yarış məsələsi tapılmadı: " + contestProblemId);
+        }
 
         // ƏSAS TƏHLÜKƏSİZLİK YOXLAMASI: yarışın statusu SERVER TƏRƏFİNDƏ,
         // HƏR göndərmədə YENİDƏN hesablanır — bax: ContestService.computeStatus.

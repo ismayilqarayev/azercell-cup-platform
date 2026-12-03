@@ -34,10 +34,10 @@ import java.util.Map;
  * "dövr ilə oxu", "for/while istifadə et", "şərt (if) yoxla" kimi ifadələr
  * BİLƏRƏKDƏN mətndə YOXDUR, yalnız hekayə və tapşırığın NƏ olduğu izah olunur.
  *
- * createdBy BİLƏRƏKDƏN null saxlanılır: Contest.createdBy-ın null olduğu
- * "köhnə" yarışlar ContestAdminService.requireManage-də bütün müəllimlərə
- * açıqdır (bax: Contest-dəki şərh), ona görə bu nümunə yarışı HƏR HANSI
- * müəllim/admin idarə edə bilir — konkret bir hesaba bağlı deyil.
+ * Yarış adminOnly=true ilə yaradılır: onu YALNIZ admin görür və idarə edir —
+ * şagird/müəllim siyahısında görünmür, birbaşa ID ilə açmağa çalışsa 404/403
+ * alır (bax: ContestService.isVisibleTo, ContestAdminService.canManage).
+ * createdBy null saxlanılır — konkret bir hesaba bağlı deyil.
  *
  * İdempotentdir: eyni başlıqlı yarış artıq varsa, YENİDƏN yaratmır — amma hər
  * boot-da fixLegacyStatements() ilə onun 5 məsələsinin mətnini (başlığına görə
@@ -114,6 +114,8 @@ public class SampleContestSeeder implements CommandLineRunner {
                 "Dövr (for/while) və şərt (if/else) mövzularını hekayə şəklində tətbiq edən 5 hazır "
                     + "sual — başlama/bitmə vaxtını admin paneldən istədiyiniz kimi dəyişə bilərsiniz."
             );
+            // Nümunə yarış yalnız adminə görünür (şagird və müəllim siyahısında yoxdur).
+            contest.setAdminOnly(true);
             Instant start = Instant.now();
             contest.setStartTime(start);
             contest.setEndTime(start.plus(90, ChronoUnit.DAYS));
@@ -151,6 +153,13 @@ public class SampleContestSeeder implements CommandLineRunner {
                 .orElse(null);
             if (contest == null) {
                 return;
+            }
+            // Bu qaydadan əvvəl yaradılmış nümunə yarış hamıya görünürdü: adminOnly hələ təyin olunmayıbsa (null)
+            // gizlədirik. Admin sonradan bunu açıq şəkildə false etsə, ona toxunulmur.
+            if (contest.getAdminOnly() == null) {
+                contest.setAdminOnly(true);
+                contestRepository.save(contest);
+                log.info("Sample contest '{}' is now visible to admins only", SAMPLE_TITLE);
             }
             List<ContestProblem> problems = contestProblemRepository.findByContestOrderByOrderIndexAsc(contest);
             int updated = 0;

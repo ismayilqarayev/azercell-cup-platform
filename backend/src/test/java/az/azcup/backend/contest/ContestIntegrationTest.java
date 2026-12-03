@@ -379,4 +379,49 @@ class ContestIntegrationTest {
             )
             .andExpect(status().isCreated());
     }
+
+    // Yalnız-admin yarış (məs. nümunə yarış): admin siyahıda görür və açır; şagird və müəllim
+    // nə siyahıda görür, nə ID ilə aça, nə qoşula, nə də idarə edə bilir.
+    @Test
+    void adminOnlyContestIsHiddenFromStudentsAndTeachers() throws Exception {
+        String adminAuth = createUserAndGetAuthHeader(Role.ADMIN);
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+
+        Contest hidden = new Contest();
+        hidden.setTitle("Gizli yarış " + UUID.randomUUID());
+        hidden.setStartTime(Instant.now().minus(1, ChronoUnit.MINUTES));
+        hidden.setEndTime(Instant.now().plus(1, ChronoUnit.HOURS));
+        hidden.setAdminOnly(true);
+        long id = contestRepository.save(hidden).getId();
+        String idPath = "$[?(@.id == " + id + ")]";
+
+        mockMvc.perform(get("/api/contests").header("Authorization", adminAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(idPath).isNotEmpty());
+        mockMvc.perform(get("/api/contests/" + id).header("Authorization", adminAuth))
+            .andExpect(status().isOk());
+        mockMvc.perform(get("/api/teacher/contests").header("Authorization", adminAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(idPath).isNotEmpty());
+
+        mockMvc.perform(get("/api/contests").header("Authorization", studentAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(idPath).isEmpty());
+        mockMvc.perform(get("/api/contests/" + id).header("Authorization", studentAuth))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(post("/api/contests/" + id + "/join").header("Authorization", studentAuth))
+            .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/contests/" + id + "/leaderboard").header("Authorization", studentAuth))
+            .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/api/contests").header("Authorization", teacherAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(idPath).isEmpty());
+        mockMvc.perform(get("/api/teacher/contests").header("Authorization", teacherAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(idPath).isEmpty());
+        mockMvc.perform(get("/api/teacher/contests/" + id).header("Authorization", teacherAuth))
+            .andExpect(status().isForbidden());
+    }
 }
