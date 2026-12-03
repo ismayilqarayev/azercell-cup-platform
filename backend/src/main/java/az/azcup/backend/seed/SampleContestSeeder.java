@@ -1,11 +1,17 @@
 package az.azcup.backend.seed;
 
 import az.azcup.backend.entity.Contest;
+import az.azcup.backend.entity.ContestParticipant;
 import az.azcup.backend.entity.ContestProblem;
+import az.azcup.backend.entity.ContestSubmission;
 import az.azcup.backend.entity.ContestTestCase;
+import az.azcup.backend.entity.Role;
+import az.azcup.backend.repository.ContestParticipantRepository;
 import az.azcup.backend.repository.ContestProblemRepository;
 import az.azcup.backend.repository.ContestRepository;
+import az.azcup.backend.repository.ContestSubmissionRepository;
 import az.azcup.backend.repository.ContestTestCaseRepository;
+import az.azcup.backend.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
@@ -15,37 +21,36 @@ import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 
 /**
- * Tətbiq ilk dəfə (bu dəyişiklik deploy olunandan sonra) işə düşəndə, dövr
- * (for/while) və şərt (if/else) mövzularını hekayə formasında təqdim edən
- * HAZIR BİR NÜMUNƏ YARIŞ yaradır — 5 məsələ, hər birinin nümunə+gizli test
- * halları ilə birlikdə. Müəllim admin panelində bu yarışı dərhal "Canlı"
- * (ACTIVE) vəziyyətdə görür — başlama vaxtı seeder işə düşən anın özüdür,
- * bitmə vaxtı isə 90 gün sonrayadır — ona görə vaxt sahələrinə TOXUNMADAN da
- * yarış artıq başlamış olur. İstəsə, müəllim bütün sahələri (vaxt daxil)
- * sonradan admin paneldən sərbəst redaktə edə bilər — bax: ContestAdminService.
+ * Əsas yarışı yaradır: dövr (for/while) və şərt (if/else) mövzularında 5
+ * hekayəli məsələ, hər birinin nümunə+gizli test halları ilə birlikdə.
+ * Vaxt: 5 dekabr 2026, 09:30–11:00 Bakı vaxtı (SCHEDULED_START/END); o gün
+ * keçibsə (məs. yeni quraşdırma) — dərhal başlayan 90 günlük yarış.
+ *
+ * Yarış hamıya görünür (şagird, müəllim, admin siyahıda görür), amma başlamamış
+ * məsələləri YALNIZ admin görür və yoxlaya bilir; şagird qoşula bilmir, müəllim
+ * məsələləri görmür (bax: ContestService.getDetail/join). createdBy = admin,
+ * ona görə müəllimlər onu idarəetmə panelində görmür/dəyişə bilmir.
  *
  * ƏN VACİB: məsələ mətnləri şagirdə HANSI qurluşu (dövr/şərt) istifadə
  * etməli olduğunu demir — bu, şagirdin özünün tapmalı olduğu şeydir, ona görə
  * "dövr ilə oxu", "for/while istifadə et", "şərt (if) yoxla" kimi ifadələr
  * BİLƏRƏKDƏN mətndə YOXDUR, yalnız hekayə və tapşırığın NƏ olduğu izah olunur.
  *
- * Yarış adminOnly=true ilə yaradılır: onu YALNIZ admin görür və idarə edir —
- * şagird/müəllim siyahısında görünmür, birbaşa ID ilə açmağa çalışsa 404/403
- * alır (bax: ContestService.isVisibleTo, ContestAdminService.canManage).
- * createdBy null saxlanılır — konkret bir hesaba bağlı deyil.
+ * Köhnə "Nümunə yarış — Dövrlər və şərt" (yalnız admin, sınaq üçün) canlıda
+ * artıq varsa, bir dəfəlik ƏSAS yarışa çevrilir: başlıq/təsvir/vaxt yenilənir,
+ * hamıya açılır, nümunə dövründəki qoşulma və göndərişlər SİLİNİR (əsas
+ * reytinq sıfırdan başlasın). Köhnə başlıq dəyişdiyi üçün bu yalnız bir dəfə işləyir.
  *
- * İdempotentdir: eyni başlıqlı yarış artıq varsa, YENİDƏN yaratmır — amma hər
- * boot-da fixLegacyStatements() ilə onun 5 məsələsinin mətnini (başlığına görə
- * uyğunlaşdıraraq) bu sinifdəki ƏN YENİ mətnlə sinxronlaşdırır. Bu, artıq
- * canlıda yaradılmış nümunə yarışın mətni (məs. bu düzəlişdən əvvəlki
- * "spoiler" versiyası) sonrakı deploy-larda köhnəlmiş qalmasının qarşısını
- * alır — admin/müəllimin ƏL İLƏ dəyişdiyi sahələrə (başlıq, vaxt, balı və s.)
- * TOXUNMUR, yalnız statement sahəsini bu sinifdəki mətnlə YENİLƏYİR.
+ * İdempotentdir: əsas yarış artıq varsa, YENİDƏN yaratmır — yalnız 5 məsələnin
+ * mətnini bu sinifdəki ƏN YENİ (spoiler-sız) mətnlə sinxronlaşdırır; adminin
+ * ƏL İLƏ dəyişdiyi başqa sahələrə (başlıq, vaxt, bal və s.) TOXUNMUR.
  */
 @Component
 @Order(10)
@@ -53,8 +58,22 @@ public class SampleContestSeeder implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(SampleContestSeeder.class);
 
-    // Nümunə yarışın başlığı — idempotentlik yoxlaması da elə bununla aparılır.
-    private static final String SAMPLE_TITLE = "Nümunə yarış — Dövrlər və şərt";
+    // Əsas yarışın başlığı — idempotentlik yoxlaması da elə bununla aparılır.
+    static final String MAIN_TITLE = "Yarış — Dövrlər və şərt";
+    // Əvvəlki deploy-ların yaratdığı nümunə yarışın başlığı (bir dəfəlik çevirmə üçün).
+    static final String LEGACY_SAMPLE_TITLE = "Nümunə yarış — Dövrlər və şərt";
+
+    private static final String DESCRIPTION =
+        "5 hekayəli məsələ, 1 saat 30 dəqiqə. Hər məsələ 100 bal: bütün testləri (gizlilər də daxil) "
+            + "keçən həll balı qazanır. Bərabər balda kim tez çatıbsa, o öndədir.";
+
+    // Azercell Cup kimi 09:30-da başlayır (Bakı vaxtı, UTC+4). Müddət 1 saat 30 dəqiqədir, 3 saat yox:
+    // 5 məsələ dövr/şərt mövzusunda başlanğıc səviyyədir (cəm, say, müqayisə, cüt say, maksimum),
+    // hər birinə oxuma + yazma + sınaq ilə ~10–20 dəq (cəmi ~60–75 dəq) + kompilyasiya səhvləri və
+    // təkrar göndəriş üçün ehtiyat. 3 saat bu səviyyə üçün çox uzundur. Nəticə: 09:30–11:00.
+    static final Instant SCHEDULED_START =
+        ZonedDateTime.of(2026, 12, 5, 9, 30, 0, 0, ZoneId.of("Asia/Baku")).toInstant();
+    static final Instant SCHEDULED_END = SCHEDULED_START.plus(90, ChronoUnit.MINUTES);
 
     private static final String TEA_STATEMENT =
         "Rəşad yeni açdığı çay dükanında işləyir. Gün ərzində dükana N nəfər müştəri gəlir və "
@@ -86,39 +105,46 @@ public class SampleContestSeeder implements CommandLineRunner {
     private final ContestRepository contestRepository;
     private final ContestProblemRepository contestProblemRepository;
     private final ContestTestCaseRepository contestTestCaseRepository;
+    private final ContestParticipantRepository contestParticipantRepository;
+    private final ContestSubmissionRepository contestSubmissionRepository;
+    private final UserRepository userRepository;
     private final TransactionTemplate transactionTemplate;
 
     public SampleContestSeeder(
         ContestRepository contestRepository,
         ContestProblemRepository contestProblemRepository,
         ContestTestCaseRepository contestTestCaseRepository,
+        ContestParticipantRepository contestParticipantRepository,
+        ContestSubmissionRepository contestSubmissionRepository,
+        UserRepository userRepository,
         PlatformTransactionManager transactionManager
     ) {
         this.contestRepository = contestRepository;
         this.contestProblemRepository = contestProblemRepository;
         this.contestTestCaseRepository = contestTestCaseRepository;
+        this.contestParticipantRepository = contestParticipantRepository;
+        this.contestSubmissionRepository = contestSubmissionRepository;
+        this.userRepository = userRepository;
         this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     @Override
     public void run(String... args) {
-        if (contestRepository.existsByTitle(SAMPLE_TITLE)) {
+        transactionTemplate.executeWithoutResult(status -> {
+            Contest legacy = findByTitle(LEGACY_SAMPLE_TITLE);
+            if (legacy != null && !contestRepository.existsByTitle(MAIN_TITLE)) {
+                promoteLegacySample(legacy);
+            }
+        });
+
+        if (contestRepository.existsByTitle(MAIN_TITLE)) {
             fixLegacyStatements();
             return;
         }
 
         transactionTemplate.executeWithoutResult(status -> {
             Contest contest = new Contest();
-            contest.setTitle(SAMPLE_TITLE);
-            contest.setDescription(
-                "Dövr (for/while) və şərt (if/else) mövzularını hekayə şəklində tətbiq edən 5 hazır "
-                    + "sual — başlama/bitmə vaxtını admin paneldən istədiyiniz kimi dəyişə bilərsiniz."
-            );
-            // Nümunə yarış yalnız adminə görünür (şagird və müəllim siyahısında yoxdur).
-            contest.setAdminOnly(true);
-            Instant start = Instant.now();
-            contest.setStartTime(start);
-            contest.setEndTime(start.plus(90, ChronoUnit.DAYS));
+            applyMainSettings(contest);
             contest = contestRepository.save(contest);
 
             List<ProblemSeed> problemSeeds = buildProblemSeeds(contest);
@@ -130,13 +156,48 @@ public class SampleContestSeeder implements CommandLineRunner {
                 }
             }
 
-            log.info("Seeded sample contest '{}' with {} problems", SAMPLE_TITLE, problemSeeds.size());
+            log.info("Seeded contest '{}' with {} problems", MAIN_TITLE, problemSeeds.size());
         });
     }
 
-    // Artıq yaradılmış nümunə yarışın məsələ mətnlərini bu sinifdəki ƏN YENİ
-    // (spoiler-sız) mətnlə sinxronlaşdırır — bax: sinif-üstü şərh. Yalnız
-    // statement sahəsinə toxunur, başqa heç nəyə (başlıq, vaxt, bal və s.).
+    // Başlıq, təsvir, görünürlük, sahib (admin) və vaxt — həm yeni yaradılanda, həm köhnə nümunədən çevriləndə.
+    private void applyMainSettings(Contest contest) {
+        contest.setTitle(MAIN_TITLE);
+        contest.setDescription(DESCRIPTION);
+        contest.setAdminOnly(false);
+        contest.setCreatedBy(userRepository.findAllByRole(Role.ADMIN).stream().findFirst().orElse(null));
+        if (Instant.now().isBefore(SCHEDULED_END)) {
+            contest.setStartTime(SCHEDULED_START);
+            contest.setEndTime(SCHEDULED_END);
+        } else {
+            // Planlaşdırılmış gün artıq keçibsə (məs. yeni quraşdırma) — dərhal başlayan uzun yarış.
+            Instant start = Instant.now();
+            contest.setStartTime(start);
+            contest.setEndTime(start.plus(90, ChronoUnit.DAYS));
+        }
+    }
+
+    // Köhnə nümunə yarışı əsas yarışa çevirir və nümunə dövründəki qoşulma/göndərişləri silir.
+    private void promoteLegacySample(Contest contest) {
+        List<ContestSubmission> submissions = contestSubmissionRepository.findByContestOrderBySubmittedAtAsc(contest);
+        List<ContestParticipant> participants = contestParticipantRepository.findByContest(contest);
+        contestSubmissionRepository.deleteAll(submissions);
+        contestParticipantRepository.deleteAll(participants);
+        applyMainSettings(contest);
+        contestRepository.save(contest);
+        log.info("Promoted sample contest to '{}' ({} – {}); removed {} submission(s) and {} participant(s) from the sample period",
+            MAIN_TITLE, contest.getStartTime(), contest.getEndTime(), submissions.size(), participants.size());
+    }
+
+    private Contest findByTitle(String title) {
+        return contestRepository.findAll().stream()
+            .filter(c -> title.equals(c.getTitle()))
+            .findFirst()
+            .orElse(null);
+    }
+
+    // Əsas yarışın məsələ mətnlərini bu sinifdəki ƏN YENİ (spoiler-sız) mətnlə
+    // sinxronlaşdırır. Yalnız statement sahəsinə toxunur.
     private void fixLegacyStatements() {
         Map<String, String> correctedByTitle = Map.of(
             "Çay dükanı", TEA_STATEMENT,
@@ -147,19 +208,9 @@ public class SampleContestSeeder implements CommandLineRunner {
         );
 
         transactionTemplate.executeWithoutResult(status -> {
-            Contest contest = contestRepository.findAll().stream()
-                .filter(c -> SAMPLE_TITLE.equals(c.getTitle()))
-                .findFirst()
-                .orElse(null);
+            Contest contest = findByTitle(MAIN_TITLE);
             if (contest == null) {
                 return;
-            }
-            // Bu qaydadan əvvəl yaradılmış nümunə yarış hamıya görünürdü: adminOnly hələ təyin olunmayıbsa (null)
-            // gizlədirik. Admin sonradan bunu açıq şəkildə false etsə, ona toxunulmur.
-            if (contest.getAdminOnly() == null) {
-                contest.setAdminOnly(true);
-                contestRepository.save(contest);
-                log.info("Sample contest '{}' is now visible to admins only", SAMPLE_TITLE);
             }
             List<ContestProblem> problems = contestProblemRepository.findByContestOrderByOrderIndexAsc(contest);
             int updated = 0;
@@ -172,7 +223,7 @@ public class SampleContestSeeder implements CommandLineRunner {
                 }
             }
             if (updated > 0) {
-                log.info("Fixed {} legacy sample-contest problem statement(s)", updated);
+                log.info("Fixed {} legacy contest problem statement(s)", updated);
             }
         });
     }

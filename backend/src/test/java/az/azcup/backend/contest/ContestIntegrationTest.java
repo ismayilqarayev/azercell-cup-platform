@@ -380,6 +380,54 @@ class ContestIntegrationTest {
             .andExpect(status().isCreated());
     }
 
+    // Başlamamış yarış: hamı siyahıda görür; məsələləri yalnız admin görür (yoxlamaq üçün);
+    // müəllim məsələləri görmür, şagird məsələləri görmür və vaxt çatmamış qoşula bilmir.
+    @Test
+    void upcomingContestShowsProblemsOnlyToAdminAndBlocksJoining() throws Exception {
+        String adminAuth = createUserAndGetAuthHeader(Role.ADMIN);
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+
+        Map<String, Object> contestBody = new HashMap<>();
+        contestBody.put("title", "Gələcək yarış " + UUID.randomUUID());
+        contestBody.put("startTime", Instant.now().plus(1, ChronoUnit.DAYS).toString());
+        contestBody.put("endTime", Instant.now().plus(1, ChronoUnit.DAYS).plus(90, ChronoUnit.MINUTES).toString());
+        long id = objectMapper.readTree(mockMvc.perform(post("/api/teacher/contests")
+                .header("Authorization", adminAuth).contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(contestBody)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+
+        Map<String, Object> problemBody = new HashMap<>();
+        problemBody.put("orderIndex", 0);
+        problemBody.put("title", "Cəm");
+        problemBody.put("statement", "İki ədədin cəmi.");
+        problemBody.put("points", 100);
+        mockMvc.perform(post("/api/teacher/contests/" + id + "/problems")
+                .header("Authorization", adminAuth).contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(problemBody)))
+            .andExpect(status().isCreated());
+        String idPath = "$[?(@.id == " + id + ")]";
+
+        mockMvc.perform(get("/api/contests/" + id).header("Authorization", adminAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("UPCOMING"))
+            .andExpect(jsonPath("$.problems.length()").value(1));
+
+        mockMvc.perform(get("/api/contests").header("Authorization", teacherAuth))
+            .andExpect(jsonPath(idPath).isNotEmpty());
+        mockMvc.perform(get("/api/contests/" + id).header("Authorization", teacherAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.problems.length()").value(0));
+
+        mockMvc.perform(get("/api/contests").header("Authorization", studentAuth))
+            .andExpect(jsonPath(idPath).isNotEmpty());
+        mockMvc.perform(get("/api/contests/" + id).header("Authorization", studentAuth))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.problems.length()").value(0));
+        mockMvc.perform(post("/api/contests/" + id + "/join").header("Authorization", studentAuth))
+            .andExpect(status().isBadRequest());
+    }
+
     // Yalnız-admin yarış (məs. nümunə yarış): admin siyahıda görür və açır; şagird və müəllim
     // nə siyahıda görür, nə ID ilə aça, nə qoşula, nə də idarə edə bilir.
     @Test

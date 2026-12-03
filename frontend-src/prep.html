@@ -121,6 +121,8 @@
   }
   /* Şagirdin profil şəklini və altındakı adı şaquli düzən sütun.
      flex-shrink:0 — konteyner daralanda bu sütunun kiçilməsinin qarşısını alır. */
+  /* Müəllif şəkli + adı yalnız ADMIN-ə görünür (şagird/müəllim panelində gizli) — bax: applyRoleVisibility(). */
+  html:not(.az-role-admin) .profile-photo-col{ display:none; }
   .profile-photo-col{
     flex-shrink:0;
     display:flex;
@@ -3402,8 +3404,15 @@ loadProgress();
    sadəcə sakitcə heç nə göstərmir; login bitəndən sonra refreshIframeData()
    funksiyası bunu yenidən çağırır (bax: index.html).
    ============================================================================ */
+// Rola görə görünən hissələr: müəllif şəkli yalnız admin üçün. Login/logout-dan sonra
+// loadMyActivity() yenidən çağırıldığı üçün (bax: index.html refreshIframeData) sinif də yenilənir.
+function applyRoleVisibility(user){
+  document.documentElement.classList.toggle('az-role-admin', !!user && user.role === 'ADMIN');
+}
+
 async function loadMyActivity(){
   const user = window.parent.AzcupAuth && window.parent.AzcupAuth.getUser();
+  applyRoleVisibility(user);
   const card = document.getElementById('myActivityCard');
   if (!user || !card) return;
   card.style.display = '';

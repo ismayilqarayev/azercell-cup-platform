@@ -125,7 +125,9 @@ public class ContestService {
         }
 
         List<ContestProblemDto> problems = new ArrayList<>();
-        boolean showProblems = user.getRole() != Role.STUDENT || status != ContestStatusEnum.UPCOMING;
+        // Başlamamış yarışın məsələlərini yalnız admin görür (yoxlamaq üçün); şagird və müəllim
+        // yarışı siyahıda görür, amma məsələlər vaxt çatanda açılır.
+        boolean showProblems = user.getRole() == Role.ADMIN || status != ContestStatusEnum.UPCOMING;
         if (showProblems) {
             for (ContestProblem cp : contestProblemRepository.findByContestOrderByOrderIndexAsc(contest)) {
                 problems.add(toStudentProblemDto(cp, user));
@@ -147,7 +149,11 @@ public class ContestService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Yalnız şagirdlər yarışa qoşula bilər");
         }
         Contest contest = getVisibleEntity(contestId, user);
-        if (computeStatus(contest) == ContestStatusEnum.ENDED) {
+        ContestStatusEnum status = computeStatus(contest);
+        if (status == ContestStatusEnum.UPCOMING) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Yarış hələ başlamayıb — başlama vaxtı çatanda qoşula bilərsiniz");
+        }
+        if (status == ContestStatusEnum.ENDED) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Bu yarış artıq bitib, qoşulmaq mümkün deyil");
         }
         if (contestParticipantRepository.findByContestAndUser(contest, user).isPresent()) {

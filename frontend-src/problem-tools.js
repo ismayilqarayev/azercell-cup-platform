@@ -1045,7 +1045,8 @@
 
   // Yarış səhifəsi üçün müstəqil redaktor: mövzu səhifələrindəki ilə eyni rəngləmə, sətir nömrələri,
   // səhv yoxlaması, qaralama, nümunə ilə sınaq və öz giriş. Göndərişi çağıran özü edir (opts.onSubmit).
-  // opts: { host, id, initial, draftKey?, samples:[{input, output}], submitBtn, onSubmit, doc?, win? }
+  // opts: { host, id, initial, draftKey?, samples:[{input, output}], submitBtn? | actions?, doc?, win? }
+  // submitBtn yoxdursa (məs. admin başlamamış yarışı yoxlayır) — sınaq rejimi: düymələr opts.actions-a düşür.
   function mountEditor(opts) {
     var doc = opts.doc || root.document;
     var win = opts.win || root;
@@ -1082,8 +1083,8 @@
     var draftEl = meta.querySelector('.pt-draft');
     var resetBtn = meta.querySelector('.pt-reset');
 
-    /* ---- düymələr: göndər düyməsinin yanında */
-    var submitBtn = opts.submitBtn;
+    /* ---- düymələr: göndər düyməsinin yanında (sınaq rejimində — göndərişsiz — opts.actions sırasında) */
+    var submitBtn = opts.submitBtn || null;
     var sampleBtn = doc.createElement('button');
     sampleBtn.type = 'button';
     sampleBtn.className = 'pt-btn';
@@ -1095,9 +1096,17 @@
     customBtn.className = 'pt-btn ghost';
     customBtn.textContent = 'Öz giriş ilə…';
     customBtn.setAttribute('aria-expanded', 'false');
-    submitBtn.insertAdjacentElement('afterend', customBtn);
-    submitBtn.insertAdjacentElement('afterend', sampleBtn);
-    var actionsRow = submitBtn.parentElement;
+    var actionsRow;
+    if (submitBtn) {
+      submitBtn.insertAdjacentElement('afterend', customBtn);
+      submitBtn.insertAdjacentElement('afterend', sampleBtn);
+      actionsRow = submitBtn.parentElement;
+    } else {
+      actionsRow = opts.actions;
+      actionsRow.appendChild(sampleBtn);
+      actionsRow.appendChild(customBtn);
+      keys.innerHTML = '<span>Tab = 4 boşluq · Esc, sonra Tab = redaktordan çıx</span><span>Ctrl+Shift+Enter = nümunə ilə sına</span>';
+    }
 
     var custom = doc.createElement('div');
     custom.className = 'pt-custom pt-standalone-custom';
@@ -1140,7 +1149,7 @@
     }
 
     var core = createEditorCore(doc, win, ta, hl, gutter, checkEl, {
-      onSubmit: function () { if (!submitBtn.disabled) submitBtn.click(); },
+      onSubmit: function () { if (submitBtn && !submitBtn.disabled) submitBtn.click(); },
       onSample: function () { sampleBtn.click(); },
       onInput: function () { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 600); },
       onBlur: function () { clearTimeout(draftTimer); saveDraftNow(); },
@@ -1218,7 +1227,8 @@
           }
         }
         if (passed === samples.length && samples.length) {
-          html += '<div class="pt-meta">Nümunə keçdi. Gizli testlər də var — kənar halları (məs. ən kiçik/ən böyük giriş) düşün, sonra "Kodu göndər".</div>';
+          html += '<div class="pt-meta">Nümunə keçdi. Gizli testlər də var — kənar halları (məs. ən kiçik/ən böyük giriş) düşün'
+            + (submitBtn ? ', sonra "Kodu göndər".' : '.') + '</div>';
         }
         run.innerHTML = html;
         run.classList.add('show');

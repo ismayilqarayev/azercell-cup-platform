@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
@@ -21,7 +22,9 @@ import org.springframework.stereotype.Component;
  * bazada artıq bir admin sətri varsa, bu dəyişiklik YENİ admin YARADILMASINA
  * səbəb olmur — mövcud admin sətrini əl ilə yeniləmək lazımdır.
  */
+// @Order(5): SampleContestSeeder-dən (@Order(10)) ƏVVƏL işləyir ki, yarış admin hesabına bağlana bilsin.
 @Component
+@Order(5)
 public class AdminBootstrapRunner implements CommandLineRunner {
 
     private static final Logger log = LoggerFactory.getLogger(AdminBootstrapRunner.class);
