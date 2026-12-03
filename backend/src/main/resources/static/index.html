@@ -6057,6 +6057,80 @@ async function loadYarishLeaderboard(contestId, status){
 
 // ---------- Müəllim/Admin idarəetmə tərəfi ----------
 
+// Hazır sual şablonları — dövr (for/while) və şərt (if/else) mövzularını
+// hekayə formasında təqdim edən 5 nümunə məsələ. Müəllim "Yeni məsələ əlavə et"
+// formasında bunlardan birini seçəndə bütün sahələr və test halları (nümunə +
+// gizli) avtomatik doldurulur, beləliklə yarış qurmaq üçün sıfırdan yazmağa
+// ehtiyac qalmır. Nümunə/gizli çıxışlar bu C++ həllərini compile edib işlədərək
+// yoxlanılıb (dövrlər/sayma-cem.cpp, dövrlər/şərt-müqayisə.cpp s.).
+const CONTEST_PROBLEM_TEMPLATES = [
+  {
+    key: 'tea',
+    title: 'Çay dükanı',
+    points: 100,
+    statement: 'Rəşad yeni açdığı çay dükanında işləyir. Gün ərzində dükana N nəfər müştəri gəlir və hər bir müştəri bir neçə stəkan çay sifariş edir.\n\nSənin tapşırığın — gün ərzində sifariş olunan bütün stəkanların ümumi sayını hesablamaqdır.\n\nBu məsələni dövr (for və ya while) istifadə edərək həll et: hər müştərinin sifarişini növbə ilə oxu və cəmə əlavə et.',
+    inputSpec: 'Birinci sətirdə müştərilərin sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər müştərinin sifariş etdiyi stəkan sayı verilir.',
+    outputSpec: 'Bütün müştərilərin sifariş etdiyi stəkanların ümumi sayını çap et.',
+    testCases: [
+      { input: '4\n2 1 3 2', expectedOutput: '8', hidden: false },
+      { input: '5\n1 1 1 1 1', expectedOutput: '5', hidden: true },
+      { input: '6\n4 2 5 1 3 6', expectedOutput: '21', hidden: true },
+    ],
+  },
+  {
+    key: 'bus',
+    title: 'Avtobusdakı şagirdlər',
+    points: 100,
+    statement: 'Şəhər avtobusunda N sərnişin gedir. Sürücü sərnişinlərin yaşını bir-bir elan edir və bilmək istəyir ki, onların arasında neçəsi 18 yaşından kiçikdir (yəni şagirddir).\n\nHər sərnişinin yaşını dövr ilə oxu, şərt (if) yoxla və 18-dən kiçik olanların sayını hesabla.',
+    inputSpec: 'Birinci sətirdə sərnişinlərin sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər sərnişinin yaşı verilir.',
+    outputSpec: 'Yaşı 18-dən kiçik olan sərnişinlərin sayını çap et.',
+    testCases: [
+      { input: '5\n20 15 30 12 17', expectedOutput: '3', hidden: false },
+      { input: '4\n25 30 40 50', expectedOutput: '0', hidden: true },
+      { input: '6\n10 11 12 13 14 15', expectedOutput: '6', hidden: true },
+    ],
+  },
+  {
+    key: 'fruit',
+    title: 'Meyvə bazarında müqayisə',
+    points: 100,
+    statement: 'Bazarda iki meyvə satıcısı var. Birinci satıcının səbətində A ədəd alma, ikinci satıcının səbətində isə B ədəd alma var.\n\nHansı satıcının səbətində daha çox alma olduğunu müəyyən et. Əgər iki səbətdə bərabər sayda alma varsa, bunu da bildir.\n\nBu məsələ şərt (if / else if / else) qurluşunun klassik nümunəsidir — dövrə ehtiyac yoxdur.',
+    inputSpec: 'Bir sətirdə ara boşluğu ilə ayrılmış iki tam ədəd A və B (0 ≤ A, B ≤ 10000) verilir.',
+    outputSpec: 'A böyükdürsə "Birinci", B böyükdürsə "Ikinci", bərabərdirsə "Beraber" sözünü çap et.',
+    testCases: [
+      { input: '5 3', expectedOutput: 'Birinci', hidden: false },
+      { input: '2 7', expectedOutput: 'Ikinci', hidden: true },
+      { input: '4 4', expectedOutput: 'Beraber', hidden: true },
+    ],
+  },
+  {
+    key: 'boxes',
+    title: 'Zavodun qutuları',
+    points: 100,
+    statement: 'Zavoda N qutu paylanıb, hər qutunun üzərində bir nömrə yazılıb. Anbar müdiri bilmək istəyir ki, bu qutulardan neçəsinin nömrəsi cütdür (2-yə qalıqsız bölünür).\n\nHər qutunun nömrəsini dövr ilə oxu, şərt ilə cüt olub-olmadığını yoxla (% əməliyyatından istifadə et) və cüt olanların sayını hesabla.',
+    inputSpec: 'Birinci sətirdə qutuların sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər qutunun nömrəsi verilir.',
+    outputSpec: 'Nömrəsi cüt olan qutuların sayını çap et.',
+    testCases: [
+      { input: '5\n2 3 4 5 6', expectedOutput: '3', hidden: false },
+      { input: '4\n1 3 5 7', expectedOutput: '0', hidden: true },
+      { input: '6\n10 11 12 13 14 15', expectedOutput: '3', hidden: true },
+    ],
+  },
+  {
+    key: 'buildings',
+    title: 'Şəhərin ən hündür binası',
+    points: 100,
+    statement: 'Şəhərdə N bina tikilib və hər binanın hündürlüyü (metrlə) məlumdur. Memarlar bilmək istəyir ki, bu binalardan ən hündür olanının hündürlüyü neçə metrdir.\n\nHər binanın hündürlüyünü dövr ilə oxu, şərt ilə indiyədək tapılan ən böyük qiymətlə müqayisə et və lazım gəldikdə yenilə.',
+    inputSpec: 'Birinci sətirdə binaların sayı N (1 ≤ N ≤ 1000) verilir. İkinci sətirdə N ədəd tam ədəd — hər binanın hündürlüyü verilir.',
+    outputSpec: 'Ən hündür binanın hündürlüyünü çap et.',
+    testCases: [
+      { input: '5\n12 45 30 8 50', expectedOutput: '50', hidden: false },
+      { input: '3\n5 5 5', expectedOutput: '5', hidden: true },
+      { input: '6\n100 20 99 150 149 1', expectedOutput: '150', hidden: true },
+    ],
+  },
+];
+
 let yarishManageContestsCache = [];
 let yarishManageCurrentContestId = null;
 
@@ -6096,6 +6170,14 @@ function renderYarishManageList(){
     + '<button type="button" class="contest-action-btn" onclick="submitCreateContest()">Yarış yarat</button>'
     + '</div>'
     + '<div class="contest-manage-list">' + (items || '<div class="teacher-panel-empty">Hələ heç bir yarış yoxdur.</div>') + '</div>';
+
+  // Başlama/bitmə vaxtlarını boş saxlamaq əvəzinə məntiqli defolt dəyərlərlə
+  // doldururuq (indidən 5 dəq sonra başlasın, 2 saat davam etsin) — müəllim
+  // hər iki tarix-vaxt sahəsini sıfırdan doldurmaq məcburiyyətində qalmır.
+  const defaultStart = new Date(Date.now() + 5 * 60000);
+  const defaultEnd = new Date(defaultStart.getTime() + 2 * 60 * 60000);
+  document.getElementById('newContestStart').value = isoToDatetimeLocalValue(defaultStart.toISOString());
+  document.getElementById('newContestEnd').value = isoToDatetimeLocalValue(defaultEnd.toISOString());
 }
 
 async function submitCreateContest(){
@@ -6156,6 +6238,11 @@ function renderYarishManageDetail(detail){
     + problemsHtml
     + '<div class="contest-form">'
     + '<h3 style="margin:0 0 4px;color:var(--ink);font-size:14px;">Yeni məsələ əlavə et</h3>'
+    + '<label class="teacher-panel-sub">Hazır sual seç (istəyə bağlı) — seçsən bütün sahələr və nümunə/gizli test halları avtomatik doldurulur</label>'
+    + '<select class="auth-input" id="newProblemTemplate-' + detail.id + '" onchange="applyContestProblemTemplate(this.value, ' + detail.id + ')">'
+    + '<option value="">— Sərbəst yaz —</option>'
+    + CONTEST_PROBLEM_TEMPLATES.map(t => '<option value="' + t.key + '">' + escapeHtml(t.title) + '</option>').join('')
+    + '</select>'
     + '<input class="auth-input" id="newProblemOrder-' + detail.id + '" type="number" value="' + detail.problems.length + '" placeholder="Sıra">'
     + '<input class="auth-input" id="newProblemTitle-' + detail.id + '" placeholder="Başlıq">'
     + '<textarea class="contest-textarea" id="newProblemStatement-' + detail.id + '" placeholder="Məsələ mətni"></textarea>'
@@ -6164,6 +6251,17 @@ function renderYarishManageDetail(detail){
     + '<input class="auth-input" id="newProblemPoints-' + detail.id + '" type="number" value="100" placeholder="Bal">'
     + '<button type="button" class="contest-action-btn" onclick="submitAddProblem(' + detail.id + ')">Məsələ əlavə et</button>'
     + '</div>';
+}
+
+// Seçilmiş hazır sual şablonunun sahələrini "Yeni məsələ əlavə et" formasına köçürür.
+function applyContestProblemTemplate(key, contestId){
+  const tpl = CONTEST_PROBLEM_TEMPLATES.find(t => t.key === key);
+  if (!tpl) return;
+  document.getElementById('newProblemTitle-' + contestId).value = tpl.title;
+  document.getElementById('newProblemStatement-' + contestId).value = tpl.statement;
+  document.getElementById('newProblemInputSpec-' + contestId).value = tpl.inputSpec;
+  document.getElementById('newProblemOutputSpec-' + contestId).value = tpl.outputSpec;
+  document.getElementById('newProblemPoints-' + contestId).value = tpl.points;
 }
 
 function renderYarishManageProblem(p, contestId){
@@ -6195,6 +6293,8 @@ function renderYarishManageProblem(p, contestId){
 }
 
 async function submitAddProblem(contestId){
+  const templateSelect = document.getElementById('newProblemTemplate-' + contestId);
+  const templateKey = templateSelect ? templateSelect.value : '';
   const orderIndex = parseInt(document.getElementById('newProblemOrder-' + contestId).value, 10) || 0;
   const title = document.getElementById('newProblemTitle-' + contestId).value.trim();
   const statement = document.getElementById('newProblemStatement-' + contestId).value.trim();
@@ -6211,6 +6311,19 @@ async function submitAddProblem(contestId){
       body: JSON.stringify({ orderIndex, title, statement, inputSpec, outputSpec, points }),
     });
     if (!res.ok) throw new Error('add failed');
+    const created = await res.json();
+    // Hazır sual şablonundan yaradılıbsa, onun nümunə/gizli test hallarını
+    // dərhal əlavə et — müəllim onları əl ilə yazmaq məcburiyyətində qalmır.
+    const tpl = CONTEST_PROBLEM_TEMPLATES.find(t => t.key === templateKey);
+    if (tpl) {
+      for (let i = 0; i < tpl.testCases.length; i++) {
+        const tc = tpl.testCases[i];
+        await azcupApiFetch('/api/teacher/contests/' + contestId + '/problems/' + created.id + '/test-cases', {
+          method: 'POST',
+          body: JSON.stringify({ orderIndex: i, input: tc.input, expectedOutput: tc.expectedOutput, hidden: tc.hidden }),
+        });
+      }
+    }
     openYarishManageDetail(contestId);
   } catch (err) {
     AzcupUI.alert('Məsələ əlavə etmək mümkün olmadı.');
