@@ -375,6 +375,19 @@
     '  border-radius:4px; font-family:var(--mono); font-size:12.5px; line-height:1.5; tab-size:4; white-space:pre; overflow:auto; max-height:280px; }',
     '.pt-hist-code.show{ display:block; }',
     '@media (max-width:560px){ .pt-keys{ display:none; } }',
+    // Müstəqil redaktor (yarış səhifəsi, bax: mountEditor) — orada mövzu səhifələrinin .code-* stilləri yoxdur.
+    '.pt-standalone{ margin-top:6px; }',
+    '.pt-standalone .code-gutter{ position:absolute; top:0; left:0; bottom:0; width:34px; border:1px solid transparent; border-right:none;',
+    '  border-radius:4px 0 0 4px; font-family:var(--mono); font-size:12.5px; line-height:1.5; text-align:right; padding:10px 6px 10px 0;',
+    '  overflow:hidden; white-space:pre; user-select:none; pointer-events:none; box-sizing:border-box; }',
+    '.pt-standalone .code-input{ width:100%; min-height:380px; margin:0; font-family:var(--mono); font-size:12.5px; line-height:1.5;',
+    '  border:1px solid transparent; border-radius:4px; padding:10px 12px 26px 44px; resize:vertical; outline:none; box-sizing:border-box;',
+    '  white-space:pre; overflow:auto; }',
+    '.pt-actions{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:12px; }',
+    '.pt-standalone-run{ display:none; margin-top:10px; } .pt-standalone-run.show{ display:block; }',
+    '.pt-case{ margin-top:8px; } .pt-case .contest-verdict{ margin-top:0; }',
+    '.pt-case .contest-io-grid{ margin:8px 0 0; } .pt-case pre{ max-height:240px; overflow:auto; }',
+    '.pt-standalone-custom .pt-stdin{ background:var(--blueprint-deep, #0b1220); }',
   ].join('\n');
 
   var RUN_LABELS = {
@@ -535,6 +548,146 @@
     } catch (e) { return null; }
   }
 
+  // Redaktorun ortaq nüvəsi: rəngləmə, sətir nömrələri, səhv işarələri, klaviş davranışı və səhv yoxlamaları
+  // (brauzerdə yüngül + serverdə g++ -fsyntax-only). Mövzu səhifələri (enhanceProblem) və yarış (mountEditor) bunu işlədir.
+  // hooks: { onSubmit, onSample, onInput?, onBlur? }
+  function createEditorCore(doc, win, ta, hl, gutter, checkEl, hooks) {
+    var compilerResult = null; // { text, errors: {sətir: mesaj} }
+    var liteErrors = {};
+    var liteTimer = null, compileTimer = null;
+    var inFlightCheck = false, lastCheckAt = 0, lastCheckedText = null;
+    var lastText = ta.value;
+
+    function effectiveErrors(text, lineCount) {
+      if (!text.trim()) return {};
+      var src;
+      if (compilerResult && compilerResult.text === text) src = compilerResult.errors;
+      else src = Object.assign({}, compilerResult ? compilerResult.errors : {}, liteErrors);
+      var o = {};
+      Object.keys(src).forEach(function (k) { if (+k <= lineCount) o[k] = src[k]; });
+      return o;
+    }
+
+    function render() {
+      var text = ta.value;
+      var lines = text.split('\n');
+      var errs = effectiveErrors(text, lines.length);
+      var html = highlightCppLines(text).map(function (h, i) {
+        return errs[i + 1] ? '<span class="pt-err">' + (h || ' ') + '</span>' : h;
+      }).join('\n');
+      hl.innerHTML = html + '\n';
+      var g = '';
+      for (var n = 1; n <= lines.length; n++) g += (errs[n] ? '<span class="pt-gut-err">' + n + '</span>' : n) + '\n';
+      gutter.innerHTML = g;
+      renderCheckMsg(errs);
+      syncScroll();
+    }
+
+    function renderCheckMsg(errs) {
+      var ks = Object.keys(errs).map(Number).sort(function (a, b) { return a - b; });
+      if (ks.length) {
+        checkEl.className = 'pt-check bad';
+        checkEl.innerHTML = ks.slice(0, 3).map(function (k) { return 'Sətir ' + k + ': ' + escapeHtml(errs[k]); }).join('<br>')
+          + (ks.length > 3 ? '<br>… və daha ' + (ks.length - 3) + ' səhv' : '');
+      } else if (compilerResult && compilerResult.text === ta.value && ta.value.trim()) {
+        checkEl.className = 'pt-check ok';
+        checkEl.textContent = '✓ Sintaksis səhvi tapılmadı';
+      } else {
+        checkEl.className = 'pt-check';
+        checkEl.textContent = '';
+      }
+    }
+
+    function syncScroll() {
+      hl.scrollTop = ta.scrollTop;
+      hl.scrollLeft = ta.scrollLeft;
+      gutter.scrollTop = ta.scrollTop;
+    }
+
+    function scheduleChecks() {
+      clearTimeout(liteTimer);
+      liteTimer = setTimeout(function () { liteErrors = liteCheckCpp(ta.value); render(); }, 400);
+      clearTimeout(compileTimer);
+      compileTimer = setTimeout(runCompilerCheck, 2500);
+    }
+    async function runCompilerCheck() {
+      var text = ta.value;
+      if (!text.trim() || !root.azcupApiFetch) return;
+      if (compilerResult && compilerResult.text === text) return;
+      if (text === lastCheckedText) return;
+      if (inFlightCheck || doc.hidden) return;
+      if (Object.keys(liteCheckCpp(text)).length) return; // bariz mötərizə səhvi var: serveri yükləməyə dəyməz
+      var wait = 4000 - (Date.now() - lastCheckAt);
+      if (wait > 0) { clearTimeout(compileTimer); compileTimer = setTimeout(runCompilerCheck, wait); return; }
+      inFlightCheck = true; lastCheckAt = Date.now(); lastCheckedText = text;
+      try {
+        var res = await root.azcupApiFetch('/api/run/check', { method: 'POST', body: JSON.stringify({ sourceCode: text }) });
+        if (res.ok) {
+          var data = await res.json();
+          // checked=false (server məşğul / g++ yoxdur) "səhv yoxdur" demək deyil
+          if (data.checked) { compilerResult = { text: text, errors: mapCompilerErrors(text, data.errors) }; render(); }
+        }
+      } catch (e) { /* şəbəkə xətası — növbəti yazıdan sonra yenidən yoxlanacaq */ }
+      finally { inFlightCheck = false; }
+    }
+
+    // Undo yığınını qorumaq üçün execCommand, alınmazsa birbaşa dəyər.
+    function applyEdit(edit) {
+      if (edit.skip) { ta.setSelectionRange(edit.selStart, edit.selEnd); return; }
+      var before = ta.value;
+      var expected = before.slice(0, edit.start) + edit.text + before.slice(edit.end);
+      ta.setSelectionRange(edit.start, edit.end);
+      var ok = false;
+      try { ok = edit.text === '' ? doc.execCommand('delete') : doc.execCommand('insertText', false, edit.text); } catch (e) { ok = false; }
+      if (!ok || ta.value !== expected) {
+        ta.value = expected;
+        ta.dispatchEvent(new win.Event('input', { bubbles: true }));
+      }
+      ta.setSelectionRange(edit.selStart, edit.selEnd);
+    }
+
+    var escPressed = false;
+    ta.addEventListener('keydown', function (e) {
+      if (e.isComposing) return;
+      var mod = e.ctrlKey || e.metaKey;
+      if (e.key === 'Escape') { escPressed = true; return; }
+      var releasing = escPressed;
+      escPressed = false;
+      if (mod && e.key === 'Enter') {
+        e.preventDefault();
+        if (e.shiftKey) hooks.onSample(); else hooks.onSubmit();
+        return;
+      }
+      if (mod || e.altKey) return;
+      if (e.key === 'Tab' && releasing) return; // Esc → Tab: fokus redaktordan çıxır
+      var edit = editForKey(ta.value, ta.selectionStart, ta.selectionEnd, e.key, { shift: e.shiftKey });
+      if (!edit) return;
+      e.preventDefault();
+      applyEdit(edit);
+    });
+    ta.addEventListener('blur', function () { escPressed = false; if (hooks.onBlur) hooks.onBlur(); });
+    ta.addEventListener('scroll', syncScroll);
+    ta.addEventListener('input', function () {
+      if (compilerResult) compilerResult = { text: compilerResult.text, errors: reconcileErrors(lastText, ta.value, compilerResult.errors) };
+      lastText = ta.value;
+      render();
+      if (hooks.onInput) hooks.onInput();
+      scheduleChecks();
+    });
+
+    return {
+      render: render,
+      // Mətn proqramla dəyişdiriləndən sonra (məs. "Şablona qaytar"): köhnə səhvləri unut.
+      reset: function () { compilerResult = null; liteErrors = {}; lastText = ta.value; render(); },
+      // Kompilyatorun səhv siyahısını (parseCompileErrors) sətirlərə işarələ.
+      setCompileErrors: function (text, list) {
+        if (!list || !list.length) return;
+        compilerResult = { text: text, errors: mapCompilerErrors(text, list) };
+        render();
+      },
+    };
+  }
+
   function enhanceProblem(frameEl, doc, win, problemEl) {
     if (problemEl.getAttribute('data-pt') === '1') return;
     var m = /^problem-(\d+)$/.exec(problemEl.id || '');
@@ -623,59 +776,11 @@
     var hintEl = doc.getElementById('hint-' + idx);
 
     /* ---- vəziyyət */
-    var compilerResult = null; // { text, errors: {sətir: mesaj} }
-    var liteErrors = {};
-    var liteTimer = null, compileTimer = null, draftTimer = null;
-    var inFlightCheck = false, lastCheckAt = 0, lastCheckedText = null;
+    var draftTimer = null;
     var key = null;
     var user = getUser();
     if (user && user.id !== undefined) key = draftKey(user.id, frameEl.id, num, title);
-
-    function effectiveErrors(text, lineCount) {
-      if (!text.trim()) return {};
-      var src;
-      if (compilerResult && compilerResult.text === text) src = compilerResult.errors;
-      else src = Object.assign({}, compilerResult ? compilerResult.errors : {}, liteErrors);
-      var o = {};
-      Object.keys(src).forEach(function (k) { if (+k <= lineCount) o[k] = src[k]; });
-      return o;
-    }
-
-    function render() {
-      var text = ta.value;
-      var lines = text.split('\n');
-      var errs = effectiveErrors(text, lines.length);
-      var html = highlightCppLines(text).map(function (h, i) {
-        return errs[i + 1] ? '<span class="pt-err">' + (h || ' ') + '</span>' : h;
-      }).join('\n');
-      hl.innerHTML = html + '\n';
-      var g = '';
-      for (var n = 1; n <= lines.length; n++) g += (errs[n] ? '<span class="pt-gut-err">' + n + '</span>' : n) + '\n';
-      gutter.innerHTML = g;
-      renderCheckMsg(errs);
-      syncScroll();
-    }
-
-    function renderCheckMsg(errs) {
-      var ks = Object.keys(errs).map(Number).sort(function (a, b) { return a - b; });
-      if (ks.length) {
-        checkEl.className = 'pt-check bad';
-        checkEl.innerHTML = ks.slice(0, 3).map(function (k) { return 'Sətir ' + k + ': ' + escapeHtml(errs[k]); }).join('<br>')
-          + (ks.length > 3 ? '<br>… və daha ' + (ks.length - 3) + ' səhv' : '');
-      } else if (compilerResult && compilerResult.text === ta.value && ta.value.trim()) {
-        checkEl.className = 'pt-check ok';
-        checkEl.textContent = '✓ Sintaksis səhvi tapılmadı';
-      } else {
-        checkEl.className = 'pt-check';
-        checkEl.textContent = '';
-      }
-    }
-
-    function syncScroll() {
-      hl.scrollTop = ta.scrollTop;
-      hl.scrollLeft = ta.scrollLeft;
-      gutter.scrollTop = ta.scrollTop;
-    }
+    var core = null; // qaralama bərpa olunandan sonra qurulur (aşağıda)
 
     /* ---- qaralama */
     function saveDraftNow() {
@@ -707,84 +812,16 @@
       if (!(await ask(win, 'Yazdığın kod silinəcək və redaktor başlanğıc şablonla əvəz olunacaq.',
         { title: 'Kod şablona qaytarılsın?', okText: 'Şablona qaytar', danger: true }))) return;
       ta.value = starter;
-      compilerResult = null; liteErrors = {}; lastText = starter;
+      core.reset();
       saveDraftNow();
-      render();
       ta.focus();
     });
 
-    /* ---- səhv yoxlaması */
-    function scheduleChecks() {
-      clearTimeout(liteTimer);
-      liteTimer = setTimeout(function () { liteErrors = liteCheckCpp(ta.value); render(); }, 400);
-      clearTimeout(compileTimer);
-      compileTimer = setTimeout(runCompilerCheck, 2500);
-    }
-    async function runCompilerCheck() {
-      var text = ta.value;
-      if (!text.trim() || !root.azcupApiFetch) return;
-      if (compilerResult && compilerResult.text === text) return;
-      if (text === lastCheckedText) return;
-      if (inFlightCheck || doc.hidden) return;
-      if (Object.keys(liteCheckCpp(text)).length) return; // bariz mötərizə səhvi var: serveri yükləməyə dəyməz
-      var wait = 4000 - (Date.now() - lastCheckAt);
-      if (wait > 0) { clearTimeout(compileTimer); compileTimer = setTimeout(runCompilerCheck, wait); return; }
-      inFlightCheck = true; lastCheckAt = Date.now(); lastCheckedText = text;
-      try {
-        var res = await root.azcupApiFetch('/api/run/check', { method: 'POST', body: JSON.stringify({ sourceCode: text }) });
-        if (res.ok) {
-          var data = await res.json();
-          // checked=false (server məşğul / g++ yoxdur) "səhv yoxdur" demək deyil
-          if (data.checked) { compilerResult = { text: text, errors: mapCompilerErrors(text, data.errors) }; render(); }
-        }
-      } catch (e) { /* şəbəkə xətası — növbəti yazıdan sonra yenidən yoxlanacaq */ }
-      finally { inFlightCheck = false; }
-    }
-
-    /* ---- redaktə: undo yığınını qorumaq üçün execCommand, alınmazsa setRangeText */
-    function applyEdit(edit) {
-      if (edit.skip) { ta.setSelectionRange(edit.selStart, edit.selEnd); return; }
-      var before = ta.value;
-      var expected = before.slice(0, edit.start) + edit.text + before.slice(edit.end);
-      ta.setSelectionRange(edit.start, edit.end);
-      var ok = false;
-      try { ok = edit.text === '' ? doc.execCommand('delete') : doc.execCommand('insertText', false, edit.text); } catch (e) { ok = false; }
-      if (!ok || ta.value !== expected) {
-        ta.value = expected;
-        ta.dispatchEvent(new win.Event('input', { bubbles: true }));
-      }
-      ta.setSelectionRange(edit.selStart, edit.selEnd);
-    }
-
-    var escPressed = false;
-    ta.addEventListener('keydown', function (e) {
-      if (e.isComposing) return;
-      var mod = e.ctrlKey || e.metaKey;
-      if (e.key === 'Escape') { escPressed = true; return; }
-      var releasing = escPressed;
-      escPressed = false;
-      if (mod && e.key === 'Enter') {
-        e.preventDefault();
-        if (e.shiftKey) sampleBtn.click(); else submitBtn.click();
-        return;
-      }
-      if (mod || e.altKey) return;
-      if (e.key === 'Tab' && releasing) return; // Esc → Tab: fokus redaktordan çıxır
-      var edit = editForKey(ta.value, ta.selectionStart, ta.selectionEnd, e.key, { shift: e.shiftKey });
-      if (!edit) return;
-      e.preventDefault();
-      applyEdit(edit);
-    });
-    ta.addEventListener('blur', function () { escPressed = false; clearTimeout(draftTimer); saveDraftNow(); });
-    ta.addEventListener('scroll', syncScroll);
-    var lastText = ta.value;
-    ta.addEventListener('input', function () {
-      if (compilerResult) compilerResult = { text: compilerResult.text, errors: reconcileErrors(lastText, ta.value, compilerResult.errors) };
-      lastText = ta.value;
-      render();
-      clearTimeout(draftTimer);
-      draftTimer = setTimeout(saveDraftNow, 600);
-      scheduleChecks();
+    core = createEditorCore(doc, win, ta, hl, gutter, checkEl, {
+      onSubmit: function () { submitBtn.click(); },
+      onSample: function () { sampleBtn.click(); },
+      onInput: function () { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 600); },
+      onBlur: function () { clearTimeout(draftTimer); saveDraftNow(); },
     });
 
     /* ---- göndərmədən sonra kompilyasiya xətası: sətirləri işarələ (səhifənin öz kodu STDERR-i yazır) */
@@ -794,10 +831,7 @@
     if (verdictEl && badgeEl && stderrEl) {
       new win.MutationObserver(function () {
         if (!/\bCOMPILE_ERROR\b/.test(badgeEl.className)) return;
-        var list = parseCompileErrors(stderrEl.textContent);
-        if (!list.length) return;
-        compilerResult = { text: ta.value, errors: mapCompilerErrors(ta.value, list) };
-        render();
+        core.setCompileErrors(ta.value, parseCompileErrors(stderrEl.textContent));
       }).observe(verdictEl, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['class'] });
     }
 
@@ -825,10 +859,7 @@
         if (!res.ok) { setHint(data.message || 'İcra uğursuz oldu.'); return; }
         setHint('');
         showRunResult(kind, data);
-        if (data.status === 'COMPILE_ERROR') {
-          var list = parseCompileErrors(data.stderr);
-          if (list.length) { compilerResult = { text: sourceCode, errors: mapCompilerErrors(sourceCode, list) }; render(); }
-        }
+        if (data.status === 'COMPILE_ERROR') core.setCompileErrors(sourceCode, parseCompileErrors(data.stderr));
       } catch (e) {
         setHint('Serverə qoşulmaq mümkün olmadı.');
       } finally {
@@ -995,7 +1026,7 @@
       }
     }
 
-    render();
+    core.render();
     updateDraftNote(false);
     if (ta.value !== starter && key) draftEl.textContent = 'Qaralama bərpa olundu.';
   }
@@ -1012,8 +1043,233 @@
     }).join('\n');
   }
 
+  // Yarış səhifəsi üçün müstəqil redaktor: mövzu səhifələrindəki ilə eyni rəngləmə, sətir nömrələri,
+  // səhv yoxlaması, qaralama, nümunə ilə sınaq və öz giriş. Göndərişi çağıran özü edir (opts.onSubmit).
+  // opts: { host, id, initial, draftKey?, samples:[{input, output}], submitBtn, onSubmit, doc?, win? }
+  function mountEditor(opts) {
+    var doc = opts.doc || root.document;
+    var win = opts.win || root;
+    injectStyles(doc);
+    var starter = opts.initial || '';
+    var samples = (opts.samples || []).filter(function (s) { return s && s.input != null; });
+    var uid = String(opts.id);
+
+    var editor = doc.createElement('div');
+    editor.className = 'pt-editor pt-standalone';
+    editor.innerHTML = '<pre class="pt-hl" aria-hidden="true"></pre><div class="code-gutter" aria-hidden="true"></div>'
+      + '<textarea class="code-input" spellcheck="false" wrap="off" autocapitalize="off" autocorrect="off" autocomplete="off"></textarea>';
+    var hl = editor.querySelector('.pt-hl');
+    var gutter = editor.querySelector('.code-gutter');
+    var ta = editor.querySelector('.code-input');
+    ta.id = uid;
+    ta.value = starter;
+    ta.setAttribute('aria-label', 'C++ kodu');
+    ta.setAttribute('aria-describedby', 'pt-keys-' + uid);
+
+    var meta = doc.createElement('div');
+    meta.className = 'pt-meta';
+    meta.innerHTML = '<div class="pt-check" aria-live="polite"></div>'
+      + '<div class="pt-hint"><span class="pt-draft"></span> <button type="button" class="pt-link pt-reset" hidden>Şablona qaytar</button></div>';
+    var keys = doc.createElement('div');
+    keys.className = 'pt-meta pt-keys';
+    keys.id = 'pt-keys-' + uid;
+    keys.innerHTML = '<span>Tab = 4 boşluq · Esc, sonra Tab = redaktordan çıx</span><span>Ctrl+Enter = göndər · Ctrl+Shift+Enter = nümunə ilə sına</span>';
+    opts.host.innerHTML = '';
+    opts.host.appendChild(editor);
+    opts.host.appendChild(meta);
+    opts.host.appendChild(keys);
+    var checkEl = meta.querySelector('.pt-check');
+    var draftEl = meta.querySelector('.pt-draft');
+    var resetBtn = meta.querySelector('.pt-reset');
+
+    /* ---- düymələr: göndər düyməsinin yanında */
+    var submitBtn = opts.submitBtn;
+    var sampleBtn = doc.createElement('button');
+    sampleBtn.type = 'button';
+    sampleBtn.className = 'pt-btn';
+    sampleBtn.textContent = samples.length > 1 ? '▶ Nümunələrlə sına (' + samples.length + ')' : '▶ Nümunə ilə sına';
+    sampleBtn.title = 'Kodu nümunə giriş ilə işə salır və çıxışı gözlənilənlə müqayisə edir (Ctrl+Shift+Enter). Bal vermir.';
+    sampleBtn.disabled = !samples.length;
+    var customBtn = doc.createElement('button');
+    customBtn.type = 'button';
+    customBtn.className = 'pt-btn ghost';
+    customBtn.textContent = 'Öz giriş ilə…';
+    customBtn.setAttribute('aria-expanded', 'false');
+    submitBtn.insertAdjacentElement('afterend', customBtn);
+    submitBtn.insertAdjacentElement('afterend', sampleBtn);
+    var actionsRow = submitBtn.parentElement;
+
+    var custom = doc.createElement('div');
+    custom.className = 'pt-custom pt-standalone-custom';
+    custom.innerHTML = '<label class="pt-label" for="pt-stdin-' + uid + '">Öz girişin (stdin)</label>'
+      + '<textarea class="pt-stdin" id="pt-stdin-' + uid + '" spellcheck="false" placeholder="Məs.: 3&#10;5 2 7"></textarea>'
+      + '<button type="button" class="pt-btn pt-run-custom">▶ İşə sal</button>';
+    var run = doc.createElement('div');
+    run.className = 'pt-standalone-run';
+    run.setAttribute('aria-live', 'polite');
+    actionsRow.insertAdjacentElement('afterend', run);
+    actionsRow.insertAdjacentElement('afterend', custom);
+    var stdinTa = custom.querySelector('.pt-stdin');
+    var runCustomBtn = custom.querySelector('.pt-run-custom');
+
+    /* ---- qaralama */
+    var key = opts.draftKey || null;
+    var draftTimer = null;
+    function updateDraftNote(restored) {
+      var changed = ta.value !== starter;
+      resetBtn.hidden = !changed;
+      if (restored) draftEl.textContent = 'Qaralama bərpa olundu.';
+      else if (changed && key) draftEl.textContent = 'Qaralama yadda saxlanıldı.';
+      else draftEl.textContent = '';
+    }
+    function saveDraftNow() {
+      if (!key) return;
+      try {
+        if (ta.value === starter || !ta.value.trim()) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify({ code: ta.value, t: Date.now() }));
+        updateDraftNote(false);
+      } catch (e) { /* saxlama qadağası — sükutla keç */ }
+    }
+    var restored = false;
+    if (key) {
+      try {
+        var raw = localStorage.getItem(key);
+        var saved = raw ? JSON.parse(raw) : null;
+        if (saved && typeof saved.code === 'string' && saved.code !== starter) { ta.value = saved.code; restored = true; }
+      } catch (e) { /* zədəli qaralama — nəzərə alma */ }
+    }
+
+    var core = createEditorCore(doc, win, ta, hl, gutter, checkEl, {
+      onSubmit: function () { if (!submitBtn.disabled) submitBtn.click(); },
+      onSample: function () { sampleBtn.click(); },
+      onInput: function () { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraftNow, 600); },
+      onBlur: function () { clearTimeout(draftTimer); saveDraftNow(); },
+    });
+
+    resetBtn.addEventListener('click', async function () {
+      if (!(await ask(win, 'Yazdığın kod silinəcək və redaktor başlanğıc şablonla əvəz olunacaq.',
+        { title: 'Kod şablona qaytarılsın?', okText: 'Şablona qaytar', danger: true }))) return;
+      ta.value = starter;
+      core.reset();
+      saveDraftNow();
+      ta.focus();
+    });
+
+    customBtn.addEventListener('click', function () {
+      var open = !custom.classList.contains('show');
+      custom.classList.toggle('show', open);
+      customBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (open) stdinTa.focus();
+    });
+
+    /* ---- işə salma */
+    var running = false;
+    function showMessage(msg) {
+      run.innerHTML = '<div class="contest-verdict show pending">' + escapeHtml(msg) + '</div>';
+      run.classList.add('show');
+    }
+    function caseHtml(title, ok, label, timeMs, bodyHtml) {
+      var time = typeof timeMs === 'number' ? ' · ' + timeMs + ' ms' : '';
+      return '<div class="pt-case"><div class="contest-verdict show ' + (ok ? 'accepted' : 'rejected') + '">'
+        + escapeHtml(title + label + time) + '</div>' + (bodyHtml || '') + '</div>';
+    }
+    function ioGrid(aLabel, aHtml, bLabel, bHtml) {
+      return '<div class="contest-io-grid">'
+        + '<div class="contest-io-box"><div class="lbl">' + aLabel + '</div><pre>' + aHtml + '</pre></div>'
+        + '<div class="contest-io-box"><div class="lbl">' + bLabel + '</div><pre>' + bHtml + '</pre></div></div>';
+    }
+    async function execute(sourceCode, stdin) {
+      var res = await root.azcupApiFetch('/api/run', { method: 'POST', body: JSON.stringify({ sourceCode: sourceCode, stdin: stdin }) });
+      var data = null;
+      try { data = await res.json(); } catch (e) { data = null; }
+      if (!res.ok) throw new Error((data && data.message) || (res.status === 429 ? 'Bir az gözlə — əvvəlki icra hələ bitməyib.' : 'İcra uğursuz oldu.'));
+      return data;
+    }
+    function compileFailed(sourceCode, data) {
+      core.setCompileErrors(sourceCode, parseCompileErrors(data.stderr));
+      return caseHtml('', false, RUN_LABELS.COMPILE_ERROR, null,
+        '<div class="contest-io-grid" style="grid-template-columns:1fr"><div class="contest-io-box"><div class="lbl">Kompilyator</div><pre>'
+        + escapeHtml(clip(data.stderr)) + '</pre></div></div>');
+    }
+
+    async function runSamples() {
+      var sourceCode = ta.value;
+      if (running || !samples.length) return;
+      if (!sourceCode.trim()) { showMessage('Kod boşdur.'); return; }
+      if (!root.azcupApiFetch || !getUser()) { showMessage('Davam etmək üçün yenidən daxil ol.'); return; }
+      running = true; sampleBtn.disabled = true; runCustomBtn.disabled = true;
+      var html = '', passed = 0;
+      try {
+        for (var i = 0; i < samples.length; i++) {
+          showMessage('Nümunə ' + (i + 1) + '/' + samples.length + ' icra olunur...');
+          var data = await execute(sourceCode, samples[i].input || '');
+          var title = samples.length > 1 ? 'Nümunə ' + (i + 1) + ': ' : '';
+          if (data.status === 'COMPILE_ERROR') { html = compileFailed(sourceCode, data); passed = -1; break; }
+          if (data.status !== 'ACCEPTED') {
+            html += caseHtml(title, false, RUN_LABELS[data.status] || data.status, data.executionTimeMs,
+              ioGrid('Giriş', escapeHtml(clip(samples[i].input)), 'STDERR', escapeHtml(clip(data.stderr)) || ' '));
+            continue;
+          }
+          var cmp = compareOutputs(samples[i].output, data.stdout);
+          if (cmp.equal) { passed++; html += caseHtml(title, true, '✓ NÜMUNƏ KEÇDİ', data.executionTimeMs, ''); }
+          else {
+            html += caseHtml(title, false, '✗ NÜMUNƏ UYĞUN GƏLMİR · ' + cmp.line + '-ci sətir', data.executionTimeMs,
+              ioGrid('Gözlənilən', diffLines(cmp.expected, cmp.line), 'Sənin çıxışın', diffLines(cmp.actual, cmp.line)));
+          }
+        }
+        if (passed === samples.length && samples.length) {
+          html += '<div class="pt-meta">Nümunə keçdi. Gizli testlər də var — kənar halları (məs. ən kiçik/ən böyük giriş) düşün, sonra "Kodu göndər".</div>';
+        }
+        run.innerHTML = html;
+        run.classList.add('show');
+      } catch (e) {
+        showMessage(e && e.message ? e.message : 'Serverə qoşulmaq mümkün olmadı.');
+      } finally {
+        running = false; sampleBtn.disabled = !samples.length; runCustomBtn.disabled = false;
+      }
+    }
+
+    async function runCustom() {
+      var sourceCode = ta.value;
+      if (running) return;
+      if (!sourceCode.trim()) { showMessage('Kod boşdur.'); return; }
+      if (!root.azcupApiFetch || !getUser()) { showMessage('Davam etmək üçün yenidən daxil ol.'); return; }
+      running = true; sampleBtn.disabled = true; runCustomBtn.disabled = true;
+      showMessage('Kompilyasiya edilir və icra olunur...');
+      try {
+        var data = await execute(sourceCode, stdinTa.value);
+        if (data.status === 'COMPILE_ERROR') run.innerHTML = compileFailed(sourceCode, data);
+        else {
+          run.innerHTML = caseHtml('', data.status === 'ACCEPTED', RUN_LABELS[data.status] || data.status, data.executionTimeMs,
+            ioGrid('STDOUT', escapeHtml(clip(data.stdout)) || ' ', 'STDERR', escapeHtml(clip(data.stderr)) || ' '));
+        }
+        run.classList.add('show');
+      } catch (e) {
+        showMessage(e && e.message ? e.message : 'Serverə qoşulmaq mümkün olmadı.');
+      } finally {
+        running = false; sampleBtn.disabled = !samples.length; runCustomBtn.disabled = false;
+      }
+    }
+
+    sampleBtn.addEventListener('click', function () { if (!sampleBtn.disabled) runSamples(); });
+    runCustomBtn.addEventListener('click', runCustom);
+
+    core.render();
+    updateDraftNote(restored);
+
+    return {
+      textarea: ta,
+      // Göndərişdən sonra kompilyasiya xətası: sətirləri qırmızı işarələ.
+      showCompileErrors: function (stderr) { core.setCompileErrors(ta.value, parseCompileErrors(stderr)); },
+      // Uğurlu göndərişdən sonra qaralama artıq lazım deyil (kod serverdə saxlanılıb) — amma redaktorda qalır.
+      saveDraft: saveDraftNow,
+      focus: function () { ta.focus(); },
+    };
+  }
+
   var api = {
     attachFrame: attachFrame,
+    mountEditor: mountEditor,
     editForKey: editForKey,
     highlightCppLines: highlightCppLines,
     liteCheckCpp: liteCheckCpp,
