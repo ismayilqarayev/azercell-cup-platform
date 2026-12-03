@@ -10,8 +10,4 @@ public interface ContestRepository extends JpaRepository<Contest, Long> {
     // Yarışları başlama vaxtına görə ƏN YENİDƏN ƏN KÖHNƏYƏ sıralayır —
     // siyahıda ən aktual (yaxın vaxtda başlayan/başlamış) yarışlar öndə olsun.
     List<Contest> findAllByOrderByStartTimeDesc();
-
-    // SampleContestSeeder-in nümunə yarışı artıq yaradılıbmı deyə yoxlaması
-    // üçün — bax: sinif-üstü şərh (idempotentlik).
-    boolean existsByTitle(String title);
 }

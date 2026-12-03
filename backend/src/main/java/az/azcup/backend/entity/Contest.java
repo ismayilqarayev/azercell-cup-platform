@@ -57,7 +57,7 @@ public class Contest {
     private User createdBy;
 
     // true olduqda yarışı YALNIZ admin görür (şagird/müəllim siyahıda görmür, açmağa çalışsa 404 alır) —
-    // məs. avtomatik yaradılan nümunə yarış (bax: SampleContestSeeder). Sütun sonradan əlavə olunduğu üçün
+    // məs. admin hələ hazırlayıb yoxladığı yarış. Sütun sonradan əlavə olunduğu üçün
     // köhnə sətirlərdə null-dur; null = false (hamıya görünür).
     @Column(name = "admin_only")
     private Boolean adminOnly;
@@ -86,7 +86,7 @@ public class Contest {
         return Boolean.TRUE.equals(adminOnly);
     }
 
-    // Xam dəyər: null = heç vaxt təyin olunmayıb (SampleContestSeeder bunu "hələ qərar verilməyib" kimi oxuyur).
+    // Xam dəyər: null = heç vaxt təyin olunmayıb (köhnə sətirlər).
     public Boolean getAdminOnly() {
         return adminOnly;
     }

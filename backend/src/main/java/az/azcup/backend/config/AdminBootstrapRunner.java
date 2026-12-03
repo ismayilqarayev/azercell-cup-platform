@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * bazada artıq bir admin sətri varsa, bu dəyişiklik YENİ admin YARADILMASINA
  * səbəb olmur — mövcud admin sətrini əl ilə yeniləmək lazımdır.
  */
-// @Order(5): SampleContestSeeder-dən (@Order(10)) ƏVVƏL işləyir ki, yarış admin hesabına bağlana bilsin.
+// @Order(5): digər başlanğıc işlərindən (seed/*, @Order(10)) əvvəl admin hesabı hazır olsun.
 @Component
 @Order(5)
 public class AdminBootstrapRunner implements CommandLineRunner {
