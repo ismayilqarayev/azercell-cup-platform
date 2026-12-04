@@ -77,25 +77,30 @@ public class SampleContestCleanup implements CommandLineRunner {
         });
     }
 
-    // "Azercell cup" admin paneldən 05.12.2026 09:22–11:07 kimi daxil edilib; nəzərdə tutulan vaxt
-    // 09:30–11:00 (Bakı) idi. Yalnız məhz 09:22-də başlayan nüsxə düzəldilir — düzəldiləndən sonra
-    // (və ya admin vaxtı başqa cür dəyişsə) bu şərt bir daha ödənmir.
+    // "Azercell cup" 05.12.2026 tarixində 10:00-da başlamalıdır (Bakı), bitmə vaxtı 11:00. Admin paneldən
+    // əvvəl 09:22 kimi daxil edilmişdi, sonra 09:30-a düzəldilmişdi. Yalnız məhz bu iki köhnə vaxtdan
+    // birində başlayan nüsxə köçürülür — köçürüləndən sonra (və ya admin vaxtı başqa cür dəyişsə)
+    // bu şərt bir daha ödənmir.
     static final Instant MAIN_WRONG_START_FROM = Instant.parse("2026-12-05T05:22:00Z");
-    static final Instant MAIN_START = Instant.parse("2026-12-05T05:30:00Z");
+    static final Instant MAIN_OLD_START = Instant.parse("2026-12-05T05:30:00Z");
+    static final Instant MAIN_START = Instant.parse("2026-12-05T06:00:00Z");
     static final Instant MAIN_END = Instant.parse("2026-12-05T07:00:00Z");
 
     private void fixMainContestTime() {
         for (Contest contest : contestRepository.findAll()) {
             Instant start = contest.getStartTime();
             if ("azercell cup".equalsIgnoreCase(contest.getTitle().trim())
-                && !start.isBefore(MAIN_WRONG_START_FROM)
-                && start.isBefore(MAIN_WRONG_START_FROM.plusSeconds(60))) {
+                && (startsWithinMinute(start, MAIN_WRONG_START_FROM) || startsWithinMinute(start, MAIN_OLD_START))) {
                 contest.setStartTime(MAIN_START);
                 contest.setEndTime(MAIN_END);
                 contestRepository.save(contest);
                 log.info("Rescheduled contest '{}' (id={}) to {} – {}", contest.getTitle(), contest.getId(), MAIN_START, MAIN_END);
             }
         }
+    }
+
+    private static boolean startsWithinMinute(Instant start, Instant from) {
+        return !start.isBefore(from) && start.isBefore(from.plusSeconds(60));
     }
 
     private void delete(Contest contest) {
