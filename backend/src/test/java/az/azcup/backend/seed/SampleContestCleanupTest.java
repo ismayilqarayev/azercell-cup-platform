@@ -92,9 +92,9 @@ class SampleContestCleanupTest {
         assertThat(contestRepository.findById(main.getId())).isPresent();
     }
 
-    // "Azercell cup" 09:22 və ya 09:30-da başlayırsa → 10:00–11:00 olur; başqa vaxtlı nüsxəyə toxunulmur.
+    // "Azercell cup"-un köhnə vaxtları (09:22, 09:30, 10:00–11:00) → 10:00–12:00 olur; başqa vaxtlı nüsxəyə toxunulmur.
     @Test
-    void movesTheAzercellCupTo1000OnlyFromItsOldStartTimes() {
+    void movesTheAzercellCupTo1000To1200OnlyFromItsOldTimes() {
         Contest previous = contest("Azercell cup", Instant.parse("2026-12-03T08:00:00Z")); // 09:30
         Contest wrong = contest("Azercell cup", Instant.parse("2026-12-03T08:00:00Z"));
         wrong.setStartTime(Instant.parse("2026-12-05T05:22:00Z"));
@@ -104,13 +104,16 @@ class SampleContestCleanupTest {
         other.setStartTime(Instant.parse("2026-12-06T05:00:00Z"));
         other.setEndTime(Instant.parse("2026-12-06T07:00:00Z"));
         contestRepository.save(other);
+        Contest oneHour = contest("Azercell cup", Instant.parse("2026-12-03T08:00:00Z")); // 10:00–11:00
+        oneHour.setStartTime(Instant.parse("2026-12-05T06:00:00Z"));
+        contestRepository.save(oneHour);
 
         cleanup.run();
 
-        for (Contest moved : new Contest[] {wrong, previous}) {
+        for (Contest moved : new Contest[] {wrong, previous, oneHour}) {
             Contest fixed = contestRepository.findById(moved.getId()).orElseThrow();
             assertThat(fixed.getStartTime()).isEqualTo(Instant.parse("2026-12-05T06:00:00Z"));
-            assertThat(fixed.getEndTime()).isEqualTo(Instant.parse("2026-12-05T07:00:00Z"));
+            assertThat(fixed.getEndTime()).isEqualTo(Instant.parse("2026-12-05T08:00:00Z"));
         }
         assertThat(contestRepository.findById(other.getId()).orElseThrow().getStartTime())
             .isEqualTo(Instant.parse("2026-12-06T05:00:00Z"));

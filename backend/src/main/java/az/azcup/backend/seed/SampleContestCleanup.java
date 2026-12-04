@@ -107,20 +107,22 @@ public class SampleContestCleanup implements CommandLineRunner {
         }
     }
 
-    // "Azercell cup" 05.12.2026 tarixində 10:00-da başlamalıdır (Bakı), bitmə vaxtı 11:00. Admin paneldən
-    // əvvəl 09:22 kimi daxil edilmişdi, sonra 09:30-a düzəldilmişdi. Yalnız məhz bu iki köhnə vaxtdan
-    // birində başlayan nüsxə köçürülür — köçürüləndən sonra (və ya admin vaxtı başqa cür dəyişsə)
+    // "Azercell cup" 05.12.2026 tarixində 10:00–12:00 (Bakı), yəni 2 saat olmalıdır. Admin paneldən
+    // əvvəl 09:22 kimi daxil edilmişdi, sonra 09:30-a, sonra 10:00–11:00-a düzəldilmişdi. Yalnız məhz bu
+    // köhnə vaxtları olan nüsxə dəyişdirilir — dəyişdiriləndən sonra (və ya admin vaxtı başqa cür qursa)
     // bu şərt bir daha ödənmir.
     static final Instant MAIN_WRONG_START_FROM = Instant.parse("2026-12-05T05:22:00Z");
     static final Instant MAIN_OLD_START = Instant.parse("2026-12-05T05:30:00Z");
     static final Instant MAIN_START = Instant.parse("2026-12-05T06:00:00Z");
-    static final Instant MAIN_END = Instant.parse("2026-12-05T07:00:00Z");
+    static final Instant MAIN_OLD_END = Instant.parse("2026-12-05T07:00:00Z");
+    static final Instant MAIN_END = Instant.parse("2026-12-05T08:00:00Z");
 
     private void fixMainContestTime() {
         for (Contest contest : contestRepository.findAll()) {
             Instant start = contest.getStartTime();
-            if ("azercell cup".equalsIgnoreCase(contest.getTitle().trim())
-                && (startsWithinMinute(start, MAIN_WRONG_START_FROM) || startsWithinMinute(start, MAIN_OLD_START))) {
+            boolean oldStart = isWithinMinute(start, MAIN_WRONG_START_FROM) || isWithinMinute(start, MAIN_OLD_START);
+            boolean oneHour = isWithinMinute(start, MAIN_START) && isWithinMinute(contest.getEndTime(), MAIN_OLD_END);
+            if ("azercell cup".equalsIgnoreCase(contest.getTitle().trim()) && (oldStart || oneHour)) {
                 contest.setStartTime(MAIN_START);
                 contest.setEndTime(MAIN_END);
                 contestRepository.save(contest);
@@ -129,8 +131,8 @@ public class SampleContestCleanup implements CommandLineRunner {
         }
     }
 
-    private static boolean startsWithinMinute(Instant start, Instant from) {
-        return !start.isBefore(from) && start.isBefore(from.plusSeconds(60));
+    private static boolean isWithinMinute(Instant time, Instant from) {
+        return !time.isBefore(from) && time.isBefore(from.plusSeconds(60));
     }
 
     private void delete(Contest contest) {
