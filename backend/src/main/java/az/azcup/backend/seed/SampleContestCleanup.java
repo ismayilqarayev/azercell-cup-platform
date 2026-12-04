@@ -74,7 +74,37 @@ public class SampleContestCleanup implements CommandLineRunner {
                 delete(contest);
             }
             fixMainContestTime();
+            removeSolutionHints();
         });
+    }
+
+    // Hekayə məsələlərinin köhnə şablonlarında şagirdə hansı qurluşdan istifadə etməli olduğunu deyən abzaslar var idi.
+    // Şablonlar təmizlənib, amma o vaxt admin paneldən yaradılmış məsələlərin mətnində (bazada) qalıblar.
+    static final List<String> SOLUTION_HINTS = List.of(
+        "Bu məsələni dövr (for və ya while) istifadə edərək həll et: hər müştərinin sifarişini növbə ilə oxu və cəmə əlavə et.",
+        "Hər sərnişinin yaşını dövr ilə oxu, şərt (if) yoxla və 18-dən kiçik olanların sayını hesabla.",
+        "Bu məsələ şərt (if / else if / else) qurluşunun klassik nümunəsidir — dövrə ehtiyac yoxdur.",
+        "Hər qutunun nömrəsini dövr ilə oxu, şərt ilə cüt olub-olmadığını yoxla (% əməliyyatından istifadə et) və cüt olanların sayını hesabla.",
+        "Hər binanın hündürlüyünü dövr ilə oxu, şərt ilə indiyədək tapılan ən böyük qiymətlə müqayisə et və lazım gəldikdə yenilə."
+    );
+
+    // Yalnız məhz bu abzaslar silinir; mətnin qalanına (admin dəyişiklikləri daxil) toxunulmur.
+    private void removeSolutionHints() {
+        for (ContestProblem problem : contestProblemRepository.findAll()) {
+            String statement = problem.getStatement();
+            if (statement == null) {
+                continue;
+            }
+            String cleaned = statement;
+            for (String hint : SOLUTION_HINTS) {
+                cleaned = cleaned.replace(hint, "");
+            }
+            if (!cleaned.equals(statement)) {
+                problem.setStatement(cleaned.replaceAll("(\r?\n){3,}", "\n\n").strip());
+                contestProblemRepository.save(problem);
+                log.info("Removed solution hint from contest problem '{}' (id={})", problem.getTitle(), problem.getId());
+            }
+        }
     }
 
     // "Azercell cup" 05.12.2026 tarixində 10:00-da başlamalıdır (Bakı), bitmə vaxtı 11:00. Admin paneldən

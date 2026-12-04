@@ -115,4 +115,18 @@ class SampleContestCleanupTest {
         assertThat(contestRepository.findById(other.getId()).orElseThrow().getStartTime())
             .isEqualTo(Instant.parse("2026-12-06T05:00:00Z"));
     }
+
+    // Bazada qalmış köməkçi abzas silinir, mətnin qalanı dəyişmir.
+    @Test
+    void removesSolutionHintsFromContestProblems() {
+        Contest main = contest("Azercell cup", Instant.parse("2026-12-03T08:00:00Z"));
+        ContestProblem problem = contestProblemRepository.findByContestOrderByOrderIndexAsc(main).get(0);
+        problem.setStatement("Hekayə.\n\nTapşırıq.\n\n" + SampleContestCleanup.SOLUTION_HINTS.get(0));
+        contestProblemRepository.save(problem);
+
+        cleanup.run();
+
+        assertThat(contestProblemRepository.findById(problem.getId()).orElseThrow().getStatement())
+            .isEqualTo("Hekayə.\n\nTapşırıq.");
+    }
 }
