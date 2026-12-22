@@ -1,5 +1,8 @@
 package az.azcup.backend.repository;
 
+import java.time.Instant;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
 import az.azcup.backend.entity.Contest;
 import az.azcup.backend.entity.ContestProblem;
 import az.azcup.backend.entity.ContestSubmission;
@@ -10,11 +13,30 @@ import java.util.List;
 
 public interface ContestSubmissionRepository extends JpaRepository<ContestSubmission, Long> {
 
-    // Bir yarışın BÜTÜN təqdimatları — reytinq cədvəlini Java tərəfində
-    // (JPQL GROUP BY əvəzinə) hesablamaq üçün istifadə olunur, çünki bu
-    // layihədə mürəkkəb sorğular yerinə sadə "çək + Java-da topla" üsulu
-    // üstünlük təşkil edir (bax: SubmissionService.progress-dəki eyni yanaşma).
-    List<ContestSubmission> findByContestOrderBySubmittedAtAsc(Contest contest);
+    // Reytinq üçün YALNIZ bal qazandıran cəhdlər, vaxta görə artan sırada. Entity yox, dörd sahə çəkilir: cədvəl hər açıq
+    // səhifədən 15 saniyədə bir soruşulur, entity ilə isə hər dəfə bütün cəhdlərin kodu və çıxışı (@Lob) da oxunurdu.
+    @Query("""
+        select u.id as userId, u.fullName as fullName, s.pointsAwarded as pointsAwarded, s.submittedAt as submittedAt
+        from ContestSubmission s join s.user u
+        where s.contest = :contest and s.pointsAwarded > 0
+        order by s.submittedAt asc, s.id asc
+        """)
+    List<ScoredAttempt> findScoredAttempts(@Param("contest") Contest contest);
+
+    interface ScoredAttempt {
+        Long getUserId();
+
+        String getFullName();
+
+        int getPointsAwarded();
+
+        Instant getSubmittedAt();
+    }
+
+    // Silmədən əvvəl: yarışa / məsələyə göndərilmiş cəhdlərin sayı (bax: ContestAdminService).
+    long countByContest(Contest contest);
+
+    long countByContestProblem(ContestProblem contestProblem);
 
     // Bu şagirdin bu yarış məsələsinə göndərdiyi bütün cəhdlər (ən yenisi
     // əvvəldə) — "Tarixçə" funksiyası üçün.

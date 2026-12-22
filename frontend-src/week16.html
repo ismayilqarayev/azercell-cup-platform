@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>16</span> — Test Vərəqi</h1>
-    <p>Mövzu: sərhəd halları (boş giriş, tək elementli massiv), mənfi ədədlər və sıfır, təkrarlanan dəyərlər, int daşması (overflow), sıfıra bölmə, off-by-one səhvləri, kodun diqqətlə izlənməsi. Aşağıdakı 100 məsələ yalnız Mövzu 16-nın mövzularına əsaslanır — hər məsələdə "naiv" həllin niyə sınacağına diqqət edin.</p>
+    <p>Mövzu: sərhəd halları (boş giriş, tək elementli massiv), mənfi ədədlər və sıfır, təkrarlanan dəyərlər, int daşması (overflow), sıfıra bölmə, off-by-one səhvləri, kodun diqqətlə izlənməsi. Aşağıdakı 103 məsələ yalnız Mövzu 16-nın mövzularına əsaslanır — hər məsələdə "naiv" həllin niyə sınacağına diqqət edin.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2189,6 +2189,76 @@ int main(){
     it++;
     cout << *it << "\\n";
 }`},
+  {
+    title: "Buz üzərində gümüş medal",
+    difficulty: "easy",
+    tags: ["hekayə", "sərhəd halı", "mənfi ədədlər"],
+    statement: "Buz üzərində qəribə yarış keçirilir: hakimlər mənfi bal da verə bilər. Ən yüksək balı toplayan hər kəs qızıl medal alır (belələri bir neçə nəfər ola bilər). Gümüş medal isə qızıldan sonrakı ən yüksək fərqli bala verilir.<br><br>Gümüş medal üçün neçə bal lazım olub? Ola da bilər ki, gümüş medalı alan heç kim yoxdur.",
+    input: "Birinci sətirdə iştirakçıların sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: ballar (−10^9-dan 10^9-a qədər).",
+    output: "Gümüş medalın balı. Belə iştirakçı yoxdursa, \"YOXDUR\".",
+    example: {in:"5\n-3 -1 -7 -1 -3", out:"-3"},
+    approach: "Üç tələ var: bütün ballar mənfi ola bilər (maksimumu 0-dan başlamaq olmaz), ən yüksək bal təkrarlana bilər (sadəcə sıralamada ikincini götürmək səhvdir) və bütün ballar eyni ola bilər. Tapılıb-tapılmadığını ayrıca dəyişəndə saxlayın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    long long gold = *max_element(a.begin(), a.end());
+
+    bool found = false;
+    long long silver = 0;
+    for (long long x : a)
+        if (x != gold && (!found || x > silver)) {
+            silver = x;
+            found = true;
+        }
+    if (found) cout << silver << "\\n";
+    else cout << "YOXDUR\\n";
+}`},
+  {
+    title: "İki sehrli daş",
+    difficulty: "mid",
+    tags: ["hekayə", "sərhəd halı", "overflow"],
+    statement: "Sehrbazın sandığında N daş var və hər daşda bir ədəd yazılıb. İki daşı bir-birinə vuranda qığılcım çıxır və qığılcımın gücü daşlardakı ədədlərin hasilinə bərabərdir. Bəzi daşlar qaranlıqdır, onlarda mənfi ədəd yazılıb. Qəribədir, amma iki qaranlıq daş çox parlaq qığılcım verə bilir.<br><br>Sehrbaz düz iki daş seçməlidir. Ən güclü qığılcımın gücü nə qədər olar?",
+    input: "Birinci sətirdə N (2 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: daşlardakı ədədlər (−10^9-dan 10^9-a qədər).",
+    output: "İki fərqli daşın hasilinin ən böyük qiyməti.",
+    example: {in:"5\n4 -10 3 -9 5", out:"90"},
+    approach: "Ən böyük hasil ya iki ən böyük, ya da iki ən kiçik (ən mənfi) ədəddən alınır, hər ikisini yoxlayın. Cavab mənfi də ola bilər, ona görə başlanğıc qiyməti 0 götürməyin. Hasil 10^18-ə çatır, int kifayət etmir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    sort(a.begin(), a.end());
+    cout << max(a[0] * a[1], a[n - 2] * a[n - 1]) << "\\n";
+}`},
+  {
+    title: "Hasarın dirəkləri",
+    difficulty: "mid",
+    tags: ["hekayə", "off-by-one", "şərt"],
+    statement: "Fermer hasar çəkir və dirəklərin arasındakı məsafə D metrdən çox olmamalıdır, yoxsa qoyunlar qaçar. İki sifariş var. Birinci növ hasar düzdür: uzunluğu L metrdir və hər iki ucunda mütləq dirək olmalıdır. İkinci növ hasar isə dairəvidir: çevrəsinin uzunluğu L metrdir və ucu yoxdur, amma ən azı bir dirək lazımdır.<br><br>Fermerə ən azı neçə dirək lazımdır?",
+    input: "Bir sətirdə üç tam ədəd: hasarın növü T (1 düz, 2 dairəvi), L və D (1 ≤ L, D ≤ 10^18).",
+    output: "Dirəklərin ən az sayı.",
+    example: {in:"1 10 5", out:"3"},
+    approach: "Aralıqların sayı yuxarı yuvarlaqlaşdırılmış L / D-dir. Düz hasarda dirəklər aralıqlardan bir ədəd çoxdur, dairəvi hasarda isə sayları bərabərdir. (L + D − 1) / D yazanda L + D 2 · 10^18-ə çatır: bu long long-a sığır, int-ə isə yox.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long t, len, d;
+    cin >> t >> len >> d;
+    long long gaps = (len + d - 1) / d;
+    cout << (t == 1 ? gaps + 1 : gaps) << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2331,6 +2401,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/098_ikinci_boyuk.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/099_ikinci_boyuk.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/100_ikinci_boyuk.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/101_gumus_medal.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/102_iki_sehrli_das.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu16/103_hasarin_direkleri.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>07</span> — Test Vərəqi</h1>
-    <p>Mövzu: massivi artan/azalan sıralamaq (sort), xətti və binar axtarış (linear/binary search), iki göstərici (two-pointer) üsulu, median, k-ci ən böyük element, sözləri və hərfləri sort etmək, inversiya sayı. Aşağıdakı 100 məsələ yalnız Mövzu 7-nin mövzularına əsaslanır.</p>
+    <p>Mövzu: massivi artan/azalan sıralamaq (sort), xətti və binar axtarış (linear/binary search), iki göstərici (two-pointer) üsulu, median, k-ci ən böyük element, sözləri və hərfləri sort etmək, inversiya sayı. Aşağıdakı 103 məsələ yalnız Mövzu 7-nin mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2359,6 +2359,92 @@ int main(){
     auto last = unique(a.begin(), a.end());
     cout << distance(a.begin(), last) << "\\n";
 }`},
+  {
+    title: "Bal sevən ayı",
+    difficulty: "mid",
+    tags: ["hekayə", "binar axtarış"],
+    statement: "Ayı Məstan arıçının pətəklərini tapıb. N pətək var və i-ci pətəkdə A[i] qaşıq bal var. Arıçı düz H saatdan sonra qayıdacaq. Məstan bir sürət seçir: saatda K qaşıq. Hər saat bir pətəyin başında oturur və ondan K qaşıq yeyir. Pətəkdə K qaşıqdan az qalıbsa, onu bitirir və həmin saatın sonuna qədər dincəlir.<br><br>Məstan qarnını ağrıtmaq istəmir. Arıçı qayıdana qədər bütün balı yeyib bitirmək üçün ən kiçik K nə qədər olmalıdır?",
+    input: "Birinci sətirdə N və H (1 ≤ N ≤ 100000, N ≤ H ≤ 10^9). İkinci sətirdə N tam ədəd A[i] (1 ≤ A[i] ≤ 10^9).",
+    output: "Ən kiçik uyğun K (tam ədəd).",
+    example: {in:"4 8\n3 6 7 11", out:"4"},
+    approach: "Sürət artdıqca lazım olan vaxt yalnız azalır, ona görə cavabı binar axtarışla tapmaq olar. Verilmiş K üçün vaxt hər pətəyin yuxarı yuvarlaqlaşdırılmış A[i] / K qiymətlərinin cəmidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long h;
+    cin >> n >> h;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+
+    long long lo = 1, hi = *max_element(a.begin(), a.end());
+    while (lo < hi) {
+        long long mid = (lo + hi) / 2;
+        long long hours = 0;
+        for (long long x : a) hours += (x + mid - 1) / mid;
+        if (hours <= h) hi = mid;
+        else lo = mid + 1;
+    }
+    cout << lo << "\\n";
+}`},
+  {
+    title: "Yallı dəstəsi",
+    difficulty: "easy",
+    tags: ["hekayə", "sort", "pəncərə"],
+    statement: "Məktəbin bayramı üçün yallı dəstəsi yığılır. N şagird yazılıb, səhnəyə isə düz K nəfər çıxacaq. Rəqs müəllimi istəyir ki, dəstə səliqəli görünsün: ən hündür və ən alçaq rəqqasın boy fərqi mümkün qədər kiçik olsun.<br><br>Bu fərq ən azı neçə santimetr ola bilər?",
+    input: "Birinci sətirdə N və K (1 ≤ K ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: şagirdlərin boyları (1-dən 10^9-a qədər).",
+    output: "Seçilmiş dəstədə ən böyük və ən kiçik boyun ən kiçik mümkün fərqi.",
+    example: {in:"6 3\n150 172 149 160 171 170", out:"2"},
+    approach: "Boyları sıralayın. Ən yaxşı dəstə həmişə sıralanmış massivdə yan-yana duran K nəfərdir, ona görə bütün belə pəncərələrin son və ilk elementinin fərqini yoxlamaq kifayətdir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, k;
+    cin >> n >> k;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+    sort(a.begin(), a.end());
+
+    int best = INT_MAX;
+    for (int i = 0; i + k <= n; i++)
+        best = min(best, a[i + k - 1] - a[i]);
+    cout << best << "\\n";
+}`},
+  {
+    title: "Küsülü pişiklər",
+    difficulty: "mid",
+    tags: ["hekayə", "sort", "binar axtarış"],
+    statement: "Sevinc nənənin K pişiyi var və hamısı bir-birindən küsüb. Uzun hasarın üstündə pişiklərin oturduğu N yastıq var, hər yastığın yeri məlumdur. Pişiklər bir-birinə nə qədər yaxın otursa, o qədər çox mırıldayırlar, ona görə nənə ən yaxın iki pişiyin arasındakı məsafəni mümkün qədər böyütmək istəyir.<br><br>Hər yastıqda ən çoxu bir pişik otura bilər. Nənə ən yaxşı halda hansı məsafəni təmin edə bilər?",
+    input: "Birinci sətirdə N və K (2 ≤ K ≤ N ≤ 100000). İkinci sətirdə N fərqli tam ədəd: yastıqların yerləri (0-dan 10^9-a qədər).",
+    output: "Ən yaxın iki pişik arasındakı məsafənin ən böyük mümkün qiyməti.",
+    example: {in:"5 3\n1 9 2 8 4", out:"3"},
+    approach: "Məsafəni D götürün və soruşun: pişikləri aralarında ən azı D olmaqla yerləşdirmək olarmı? Yastıqları sıralayıb hər pişiyi mümkün ən sol yastığa qoymaqla bu yoxlanır. D böyüdükcə iş yalnız çətinləşir, deməli D-ni binar axtarışla tapmaq olar.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, k;
+    cin >> n >> k;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+    sort(a.begin(), a.end());
+
+    int lo = 1, hi = a[n - 1] - a[0];
+    while (lo < hi) {
+        int mid = lo + (hi - lo + 1) / 2;
+        int placed = 1, last = a[0];
+        for (int x : a)
+            if (x - last >= mid) { placed++; last = x; }
+        if (placed >= k) lo = mid;
+        else hi = mid - 1;
+    }
+    cout << lo << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2501,6 +2587,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/098_unikal_say.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/099_unikal_say.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/100_unikal_say.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/101_bal_seven_ayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/102_yalli_desti.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu07/103_kusulu_pisikler.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

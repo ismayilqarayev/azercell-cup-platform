@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>04</span> — Test Vərəqi</h1>
-    <p>Mövzu: ədədin rəqəmlərinə ayrılması, modul aritmetika, sürətli qüvvətə yüksəltmə, faktorial və kombinatorika (C(n,k)), tam ədəd daşması (overflow), ədədin bölənlərinin tapılması. Aşağıdakı 100 məsələ yalnız Mövzu 4-ün mövzularına əsaslanır.</p>
+    <p>Mövzu: ədədin rəqəmlərinə ayrılması, modul aritmetika, sürətli qüvvətə yüksəltmə, faktorial və kombinatorika (C(n,k)), tam ədəd daşması (overflow), ədədin bölənlərinin tapılması. Aşağıdakı 103 məsələ yalnız Mövzu 4-ün mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2824,6 +2824,75 @@ int main(){
 
     cout << (sum == n ? "BELE" : "XEYR") << "\\n";
 }`},
+  {
+    title: "Gecə növbətçiləri",
+    difficulty: "mid",
+    tags: ["hekayə", "bölənlər", "riyaziyyat"],
+    statement: "Muzeyin dəhlizində 1-dən N-ə qədər nömrələnmiş N lampa var və əvvəldə hamısı sönülüdür. Gecə dəhlizdən N növbətçi keçir. 1-ci növbətçi hər lampanın düyməsini basır, 2-ci növbətçi hər ikinci lampanın (2, 4, 6, ...), 3-cü növbətçi hər üçüncü lampanın (3, 6, 9, ...) və beləcə davam edir. Düymə yanan lampanı söndürür, sönülü lampanı yandırır.<br><br>Səhər direktor gələndə neçə lampa yanır?",
+    input: "Bir tam ədəd N (1 ≤ N ≤ 10^12).",
+    output: "Səhər yanan lampaların sayı.",
+    example: {in:"10", out:"3"},
+    approach: "k nömrəli lampanın düyməsi k-nın bölənlərinin sayı qədər basılır. Bölənlər cüt-cüt gəlir (d və k/d), ona görə say yalnız k tam kvadrat olanda tək olur. Cavab N-dən böyük olmayan tam kvadratların sayıdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+    long long k = 0;
+    while ((k + 1) * (k + 1) <= n) k++;
+    cout << k << "\\n";
+}`},
+  {
+    title: "Sıfır sevən robot",
+    difficulty: "mid",
+    tags: ["hekayə", "faktorial", "bölənlər"],
+    statement: "Robot Zero yalnız sıfırları sevir. Ona bir ədəd göstərəndə sondan başlayıb ardıcıl gələn sıfırların hər birinə görə bir dəfə \"bip\" edir və ilk başqa rəqəmdə susur. Məsələn, 5000 üçün 3 dəfə, 1020 üçün 1 dəfə \"bip\" edir.<br><br>Lalə robota 1 · 2 · 3 · ... · N hasilini göstərmək istəyir. Hasil o qədər böyükdür ki, ekrana sığmır, amma Lalə robotun neçə dəfə \"bip\" edəcəyini əvvəlcədən bilir. Bəs siz?",
+    input: "Bir tam ədəd N (1 ≤ N ≤ 10^18).",
+    output: "Robotun neçə dəfə \"bip\" edəcəyi.",
+    example: {in:"10", out:"2"},
+    approach: "Sondakı hər sıfır bir 2 və bir 5 vuruğundan yaranır, 2-lər isə həmişə artıqlaması ilə var. Ona görə 5 vuruqlarını sayın: N/5 ədəd 5-in, N/25 ədəd 25-in (daha bir vuruq) bölünəni var və s.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+    long long zeros = 0;
+    while (n > 0) {
+        n /= 5;
+        zeros += n;
+    }
+    cout << zeros << "\\n";
+}`},
+  {
+    title: "Kənddəki şayiə",
+    difficulty: "mid",
+    tags: ["hekayə", "modul", "sürətli qüvvət"],
+    statement: "Bazar ertəsi səhər sirri yalnız Gülnaz xala bilir. Hər gün sirri bilən hər kəs onu hələ bilməyən K yeni adama danışır və hamı fərqli adamlara danışır. Öyrənənlər ertəsi gündən onlar da danışmağa başlayır.<br><br>N gün keçəndən sonra sirri neçə nəfər biləcək? Dünyada adam çatışmazlığı olmadığını fərz edin. Cavab böyük ola bildiyi üçün onu 10^9 + 7-yə bölünəndə alınan qalıq kimi çap edin.",
+    input: "Bir sətirdə iki tam ədəd N (0 ≤ N ≤ 10^18) və K (1 ≤ K ≤ 10^9).",
+    output: "N gündən sonra sirri bilənlərin sayının 10^9 + 7-yə qalığı.",
+    example: {in:"3 2", out:"27"},
+    approach: "Bir gündə bilənlərin sayı K + 1 dəfə artır: köhnə bilənlər qalır, hər biri K yeni adam əlavə edir. Cavab (K + 1)^N-dir. N çox böyükdür, ona görə sürətli qüvvətə yüksəltmə lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+const long long MOD = 1000000007;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+    long long base = (k + 1) % MOD, result = 1;
+    while (n > 0) {
+        if (n % 2 == 1) result = result * base % MOD;
+        base = base * base % MOD;
+        n /= 2;
+    }
+    cout << result << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2966,6 +3035,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/098_mukemmel_eded_yoxlama.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/099_mukemmel_eded_yoxlama.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/100_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/101_gece_novbetcileri.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/102_sifir_seven_robot.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/103_kenddeki_sayie.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

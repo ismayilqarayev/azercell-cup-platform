@@ -21,7 +21,9 @@ import az.azcup.backend.repository.SubmissionRepository;
 import az.azcup.backend.repository.TopicRepository;
 import az.azcup.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -55,6 +57,8 @@ public class SubmissionService {
     private final UserRepository userRepository;
     // Tapşırıqlardakı kod nümunəsi tamamlanmaları da fəaliyyət xəritəsinə (heatmap) sayılır.
     private final ExampleCompletionRepository exampleCompletionRepository;
+    // Yoxlamadan əvvəlki qısa tranzaksiya üçün (bax: submit).
+    private final TransactionTemplate transactionTemplate;
 
     // Fəaliyyət xəritəsi neçə günü (GitHub-dakı kimi ~ son 53 həftə) əhatə edir.
     private static final int ACTIVITY_DAYS = 371;
@@ -72,8 +76,10 @@ public class SubmissionService {
         ProblemTestCaseRepository problemTestCaseRepository,
         JudgeService judgeService,
         UserRepository userRepository,
-        ExampleCompletionRepository exampleCompletionRepository
+        ExampleCompletionRepository exampleCompletionRepository,
+        PlatformTransactionManager transactionManager
     ) {
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
         this.exampleCompletionRepository = exampleCompletionRepository;
         this.submissionRepository = submissionRepository;
         this.problemService = problemService;
@@ -94,13 +100,18 @@ public class SubmissionService {
     // test halları kimi bir siyahıya toplanır. Əksər problemlərdə əlavə test
     // halı YOXDUR — bu halda siyahıda cəmi bir element olur və davranış
     // əvvəlki (tək test halı) davranışı ilə eynidir.
-    @Transactional
+    //
+    // Metod BİLƏRƏKDƏN @Transactional deyil: yoxlama gedən müddətdə baza bağlantısı tutulmamalıdır
+    // (bax: ContestSubmissionService.submit). Yazma isə save()-in öz tranzaksiyasındadır.
     public SubmissionResponse submit(Long problemId, User user, String sourceCode) {
-        // getEntity() daxildə "bu problem hələ açıq olmayan mövzudadırsa,
-        // STUDENT ona kod göndərə bilməz" qaydasını da tətbiq edir.
-        Problem problem = problemService.getEntity(problemId, user);
-        List<TestCaseInput> testCases = buildTestCases(problem);
-        MultiJudgeResult result = judgeService.judgeMultiple(sourceCode, testCases);
+        PreparedSubmission prepared = transactionTemplate.execute(status -> {
+            // getEntity() daxildə "bu problem hələ açıq olmayan mövzudadırsa,
+            // STUDENT ona kod göndərə bilməz" qaydasını da tətbiq edir.
+            Problem found = problemService.getEntity(problemId, user);
+            return new PreparedSubmission(found, buildTestCases(found));
+        });
+        Problem problem = prepared.problem();
+        MultiJudgeResult result = judgeService.judgeMultiple(sourceCode, prepared.testCases());
 
         Submission submission = new Submission();
         submission.setUser(user);
@@ -114,7 +125,11 @@ public class SubmissionService {
         submission.setStderr(result.getStderr());
         submission.setExecutionTimeMs(result.getExecutionTimeMs());
         submissionRepository.save(submission);
-        return toResponse(submission);
+        return toResponse(submission, user);
+    }
+
+    // Yoxlamaya lazım olan məlumat — tranzaksiyadan kənarda istifadə olunur.
+    private record PreparedSubmission(Problem problem, List<TestCaseInput> testCases) {
     }
 
     // Problemin nümunə cütünü 0-cı test halı kimi, admin tərəfindən əlavə
@@ -139,7 +154,7 @@ public class SubmissionService {
         // Hər Submission entity-sini API-ya göstərilən SubmissionResponse formasına çevirir.
         List<SubmissionResponse> result = new ArrayList<>();
         for (Submission s : submissions) {
-            result.add(toResponse(s));
+            result.add(toResponse(s, user));
         }
         return result;
     }
@@ -217,7 +232,11 @@ public class SubmissionService {
     }
 
     // Submission entity-sini API-ya göstərilən SubmissionResponse DTO-suna çevirən köməkçi metod.
-    private SubmissionResponse toResponse(Submission s) {
+    // Proqram öz girişini çap edə bilər, ona görə GİZLİ testdə (0-cı nümunədən sonrakılar) uğursuz olan cəhdin
+    // stdout/stderr-i admindən başqa heç kimə qaytarılmır — əks halda gizli testlərin girişi sızardı.
+    private SubmissionResponse toResponse(Submission s, User viewer) {
+        Integer failedOrder = s.getFirstFailedTestCaseOrder();
+        boolean showOutput = failedOrder == null || failedOrder == 0 || viewer.getRole() == Role.ADMIN;
         // problem əlaqəsi nəzəri olaraq null ola bilər (məs. problem silinibsə) —
         // bu halda problemId də null qalır.
         Long problemId;
@@ -229,7 +248,7 @@ public class SubmissionService {
         return new SubmissionResponse(
             s.getId(), problemId, s.getSourceCode(), s.getStatus(),
             s.getPassedTestCases(), s.getTotalTestCases(), s.getFirstFailedTestCaseOrder(),
-            s.getStdout(), s.getStderr(), s.getExecutionTimeMs(), s.getSubmittedAt()
+            showOutput ? s.getStdout() : "", showOutput ? s.getStderr() : "", s.getExecutionTimeMs(), s.getSubmittedAt()
         );
     }
 }

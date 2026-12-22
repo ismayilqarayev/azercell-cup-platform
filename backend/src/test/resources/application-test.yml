@@ -7,6 +7,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: create-drop
+  # H2 sxemi entity-lərdən qurulur; miqrasiyalar Postgres üçündür (onları BackendApplicationTests yoxlayır).
+  flyway:
+    enabled: false
 
 app:
   admin:

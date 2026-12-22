@@ -7401,6 +7401,63 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    char c1, c2;\n    cin >> c1 >> c2;\n\n    // Hər simvolun daxili (ASCII) kodu var (məs. 'a' = 97). (int) ilə\n    // simvolu bu ədədə çeviririk, sonra sadəcə ədədlər kimi çıxırıq.\n    cout << (int)c1 - (int)c2 << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week1",
+      "orderIndex": 401,
+      "subgroupLabel": "Əsas Məsələlər",
+      "title": "Güzgüdəki saat",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "şərt",
+        "%"
+      ],
+      "statement": "Aysel bərbərdə oturub və divardakı əqrəbli saatı yalnız güzgüdə görür. Saatın üzərində rəqəmlər yoxdur, ona görə güzgüdəki görüntü adi saat kimi görünür, amma göstərdiyi vaxt yanlışdır.\n\nAysel güzgüdə H saat M dəqiqə görür. Əslində saat neçədir?",
+      "inputSpec": "Bir sətirdə iki tam ədəd: güzgüdə görünən saat H (1 ≤ H ≤ 12) və dəqiqə M (0 ≤ M ≤ 59).",
+      "outputSpec": "Həqiqi vaxtın saatı (1-dən 12-yə qədər) və dəqiqəsi, ara boşluğu ilə.",
+      "exampleInput": "3 0",
+      "exampleOutput": "9 0",
+      "approach": "Güzgü saatı 12-lik oxuna görə çevirir: görünən vaxtla həqiqi vaxtın cəmi tam 12 saat (720 dəqiqə) edir. Vaxtı dəqiqəyə çevirib 720-dən çıxın, 0 saatını isə 12 kimi yazın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int h, m;\n    cin >> h >> m;\n\n    int seen = (h % 12) * 60 + m;\n    int real = (720 - seen) % 720;\n\n    int hour = real / 60;\n    if (hour == 0) hour = 12;\n    cout << hour << \" \" << real % 60 << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week1",
+      "orderIndex": 402,
+      "subgroupLabel": "Əsas Məsələlər",
+      "title": "Şam ustası",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "while",
+        "%"
+      ],
+      "statement": "Qış axşamlarında işıq kəsilir və Kərim baba hər axşam bir şam yandırır. Şam yanıb qurtaranda ondan bir qalıq qalır. Baba qənaətcildir: K qalığı əridib bir yeni şam düzəldir. Yeni şam da yananda qalıq verir.\n\nBabanın əvvəldə N şamı var. O, evi ən çoxu neçə axşam işıqlandıra bilər?",
+      "inputSpec": "Bir sətirdə iki tam ədəd: şamların sayı N (1 ≤ N ≤ 10^9) və bir yeni şam üçün lazım olan qalıqların sayı K (2 ≤ K ≤ 100).",
+      "outputSpec": "Evin işıqlı olacağı axşamların ən böyük sayı.",
+      "exampleInput": "10 3",
+      "exampleOutput": "14",
+      "approach": "Prosesi olduğu kimi təqlid edin: qalıqlardan neçə yeni şam çıxır (qalıq / K) və neçə qalıq artıq qalır (qalıq % K). Yeni yananların qalıqlarını da əlavə etməyi unutmayın. Dövr qalıqların sayı K-dan az olana qədər davam edir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n, k;\n    cin >> n >> k;\n\n    long long evenings = n;\n    long long stubs = n;\n    while (stubs >= k) {\n        long long fresh = stubs / k;\n        evenings += fresh;\n        stubs = stubs % k + fresh;\n    }\n    cout << evenings << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week1",
+      "orderIndex": 403,
+      "subgroupLabel": "Əsas Məsələlər",
+      "title": "Quyudakı ilbiz",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "riyaziyyat",
+        "şərt"
+      ],
+      "statement": "Balaca ilbiz dərinliyi H metr olan quyunun dibinə düşüb. Gündüz A metr yuxarı dırmaşır, gecə yatanda isə B metr geri sürüşür. Quyunun ağzına çatan kimi çölə çıxır və bir daha geri düşmür.\n\nİlbiz neçənci gün quyudan çıxacaq?",
+      "inputSpec": "Bir sətirdə üç tam ədəd H, A və B (1 ≤ H ≤ 10^15, 0 ≤ B < A ≤ 10^9).",
+      "outputSpec": "İlbizin quyudan çıxdığı günün nömrəsi (birinci gün 1-dir).",
+      "exampleInput": "10 3 2",
+      "exampleOutput": "8",
+      "approach": "Son gün xüsusidir: həmin gün geri sürüşmə yoxdur. Ona görə əvvəl H − A metri gündə A − B sürəti ilə keçmək, sonra bir gün də əlavə etmək lazımdır. H 10^15 ola bildiyi üçün günləri bir-bir saymaq çox yavaşdır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long h, a, b;\n    cin >> h >> a >> b;\n\n    if (h <= a) {\n        cout << 1 << \"\\n\";\n    } else {\n        long long rest = h - a;\n        long long speed = a - b;\n        cout << (rest + speed - 1) / speed + 1 << \"\\n\";\n    }\n}"
+    },
+    {
       "topicSlug": "week2",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -9216,6 +9273,64 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    string s;\n    cin >> s;\n\n    string rev = \"\";\n    for (int i = (int)s.size() - 1; i >= 0; i--) {\n        rev += s[i];\n    }\n\n    cout << rev << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week2",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Günəş görməyən evlər",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "massiv",
+        "maksimum"
+      ],
+      "statement": "Küçədə qərbdən şərqə bir sırada N bina var. Səhər üfüqi günəş şüaları şərqdən, axşam isə qərbdən gəlir. Binanın damındakı bağa şüa yalnız o halda düşür ki, günəş tərəfdə ondan hündür və ya onunla eyni hündürlükdə bina olmasın.\n\nBəzi bağlar nə səhər, nə də axşam şüa alır. Belə binaların sayını tapın.",
+      "inputSpec": "Birinci sətirdə binaların sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: binaların qərbdən şərqə hündürlükləri (1-dən 10^9-a qədər).",
+      "outputSpec": "Nə səhər, nə də axşam şüa alan binaların sayı.",
+      "exampleInput": "6\n3 1 2 5 4 5",
+      "exampleOutput": "3",
+      "approach": "Soldan sağa gedərək indiyədək görülən maksimumu saxlayın: bina ondan ciddi böyükdürsə, axşam şüa alır. Eyni şeyi sağdan sola da edin. Heç bir keçiddə işarələnməyən binaları sayın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n\n    vector<bool> sunny(n, false);\n    int best = 0;\n    for (int i = 0; i < n; i++)\n        if (a[i] > best) { best = a[i]; sunny[i] = true; }\n    best = 0;\n    for (int i = n - 1; i >= 0; i--)\n        if (a[i] > best) { best = a[i]; sunny[i] = true; }\n\n    int dark = 0;\n    for (int i = 0; i < n; i++)\n        if (!sunny[i]) dark++;\n    cout << dark << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week2",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Yalançılar şəhəri",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "massiv",
+        "sayma",
+        "məntiq"
+      ],
+      "statement": "Səyyah qəribə bir şəhərə gəlir. Burada hər kəs ya həmişə düz danışır, ya da həmişə yalan. Meydanda N nəfər dayanıb və səyyah hər birindən soruşur: \"Aranızda düz neçə yalançı var?\" Hər kəs bir ədəd deyir.\n\nBu cavablara zidd olmadan meydanda ən çoxu neçə nəfər düz danışan ola bilər? Bəzən isə cavablar elədir ki, heç cür mümkün deyil.",
+      "inputSpec": "Birinci sətirdə adamların sayı N (1 ≤ N ≤ 1000). İkinci sətirdə N tam ədəd: hər kəsin dediyi yalançı sayı (0-dan N-ə qədər).",
+      "outputSpec": "Düz danışanların ən böyük mümkün sayı. Cavablar heç bir halda mümkün deyilsə, -1.",
+      "exampleInput": "5\n3 1 3 4 2",
+      "exampleOutput": "2",
+      "approach": "Yalançıların həqiqi sayı K olsun. Onda düz danışanlar məhz K deyənlərdir, yəni K deyənlərin sayı N − K olmalıdır. Hər K üçün neçə nəfərin K dediyini sayma massivində saxlayıb K-nı 0-dan başlayaraq yoxlayın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<int> cnt(n + 1, 0);\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        cnt[x]++;\n    }\n\n    for (int liars = 0; liars <= n; liars++) {\n        if (cnt[liars] == n - liars) {\n            cout << n - liars << \"\\n\";\n            return 0;\n        }\n    }\n    cout << -1 << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week2",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Xalçaçı nənənin naxışı",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "2D massiv",
+        "simmetriya"
+      ],
+      "statement": "Xalçaçı nənə N sətir və M sütundan ibarət xalça toxuyub. Hər ilmə ya ağdır (.), ya da qırmızı (#). Naxış həm sol-sağ, həm də yuxarı-aşağı güzgü simmetriyasına malik olmalı idi, amma nənənin gözləri yorulub və bəzi ilmələr səhv düşüb.\n\nNaxışın hər iki simmetriyaya malik olması üçün ən az neçə ilmənin rəngini dəyişmək lazımdır?",
+      "inputSpec": "Birinci sətirdə N və M (1 ≤ N, M ≤ 500). Sonrakı N sətrin hər birində . və # simvollarından ibarət M uzunluqlu sətir.",
+      "outputSpec": "Rəngi dəyişdiriləcək ilmələrin ən az sayı.",
+      "exampleInput": "3 4\n#..#\n.#..\n#...",
+      "exampleOutput": "2",
+      "approach": "Simmetriya xanaları qruplara bölür: (i, j) xanası öz güzgü əksləri ilə eyni rəngdə olmalıdır, bu isə ən çoxu 4 fərqli xanadır. Hər qrupda azlıqda qalan rəngi dəyişmək ən ucuzudur. Ortadakı sətir və sütunda qrupun kiçik olduğuna diqqət edin.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, m;\n    cin >> n >> m;\n    vector<string> g(n);\n    for (string &row : g) cin >> row;\n\n    int changes = 0;\n    for (int i = 0; i < (n + 1) / 2; i++) {\n        for (int j = 0; j < (m + 1) / 2; j++) {\n            set<pair<int,int>> cells = {\n                {i, j}, {i, m - 1 - j}, {n - 1 - i, j}, {n - 1 - i, m - 1 - j}\n            };\n            int red = 0;\n            for (auto c : cells)\n                if (g[c.first][c.second] == '#') red++;\n            changes += min(red, (int)cells.size() - red);\n        }\n    }\n    cout << changes << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week3",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -11029,6 +11144,63 @@
       "exampleOutput": "15",
       "approach": "Horner sxemi, bu dəfə 8 əsası ilə: soldan sağa hər addımda indiki dəyəri 8-ə vurub yeni rəqəmi əlavə edirik.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    string s;\n    cin >> s;\n\n    long long n = 0;\n    for (char c : s) {\n        n = n * 8 + (c - '0');\n    }\n\n    cout << n << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week3",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Tək qalan əlcək",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "bit",
+        "XOR"
+      ],
+      "statement": "Bağçada tənəffüs bitdi və müəllimə yerə tökülmüş əlcəkləri yığdı. Hər cütün iki tayında da eyni nömrə yazılıb və ayrı-ayrı cütlərin nömrələri fərqlidir. Müəllimə gördü ki, bir əlcəyin tayı yoxdur, qalanların hamısı cütdür.\n\nTayı itən əlcəyin nömrəsini tapın. Bunu heç bir siyahı saxlamadan edə bilərsinizmi?",
+      "inputSpec": "Birinci sətirdə əlcəklərin sayı N (1 ≤ N ≤ 99999, N təkdir). İkinci sətirdə N tam ədəd: əlcəklərin nömrələri (1-dən 10^9-a qədər).",
+      "outputSpec": "Tayı olmayan əlcəyin nömrəsi.",
+      "exampleInput": "5\n7 3 7 9 3",
+      "exampleOutput": "9",
+      "approach": "XOR əməliyyatında x ^ x = 0 və x ^ 0 = x. Bütün nömrələri bir-birinə XOR etsəniz, cütlər yox olur və yalnız tək qalan nömrə qalır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    int result = 0;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        result ^= x;\n    }\n    cout << result << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week3",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Qarışqanın çəp yolu",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "ƏBOB",
+        "riyaziyyat"
+      ],
+      "statement": "Hamamın döşəməsi A sətir və B sütun kvadrat kaşı ilə döşənib. Qarışqa bir küncdən çapraz qarşıdakı küncə düz xətt boyunca gedir. O, bəzən iki kaşının arasındakı xətti, bəzən isə düz dörd kaşının birləşdiyi nöqtəni keçir.\n\nQarışqa neçə kaşının içindən keçəcək? Kaşının yalnız küncünə toxunmaq onun içindən keçmək sayılmır.",
+      "inputSpec": "Bir sətirdə iki tam ədəd A və B (1 ≤ A, B ≤ 10^9).",
+      "outputSpec": "Qarışqanın içindən keçdiyi kaşıların sayı.",
+      "exampleInput": "4 6",
+      "exampleOutput": "8",
+      "approach": "Hər dəfə xətt keçəndə qarışqa yeni kaşıya girir. Yatay və şaquli xətlərin sayını toplayın, amma künc nöqtələrində iki xətt eyni anda keçilir. Belə nöqtələrin sayı ƏBOB(A, B) ilə bağlıdır, nəticə A + B − ƏBOB(A, B) olur.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long a, b;\n    cin >> a >> b;\n    long long x = a, y = b;\n    while (y != 0) {\n        long long r = x % y;\n        x = y;\n        y = r;\n    }\n    cout << a + b - x << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week3",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Zəhərli küzə",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "bit",
+        "ikilik"
+      ],
+      "statement": "Şahın zirzəmisində N küzə şərbət var və xəbər gəlir ki, düz birinə yuxu dərmanı qatılıb. Ziyafətə bir gecə qalıb. Dərman bir gecə ərzində təsir edir, ona görə cəmi bir sınaq keçirmək olar: hər keşikçi axşam istənilən sayda küzədən bir qurtum içir, səhər isə kimin yatıb qaldığına baxılır.\n\nHansı küzədə dərman olduğunu mütləq tapmaq üçün ən azı neçə keşikçi lazımdır?",
+      "inputSpec": "Bir tam ədəd N (1 ≤ N ≤ 10^18).",
+      "outputSpec": "Lazım olan keşikçilərin ən az sayı.",
+      "exampleInput": "5",
+      "exampleOutput": "3",
+      "approach": "Hər keşikçinin səhər iki halı var: yatıb və ya yatmayıb. K keşikçi 2^K fərqli nəticə verir. Küzələri ikilik nömrələyin: i-ci keşikçi nömrəsinin i-ci biti 1 olan küzələrdən içir. Deməli, 2^K ≥ N olan ən kiçik K axtarılır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n;\n    cin >> n;\n    int guards = 0;\n    while ((1LL << guards) < n) guards++;\n    cout << guards << \"\\n\";\n}"
     },
     {
       "topicSlug": "week4",
@@ -12849,6 +13021,63 @@
       "exampleOutput": "XEYR",
       "approach": "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n;\n    cin >> n;\n\n    long long sum = 0;\n    for (long long i = 1; i * i <= n; i++) {\n        if (n % i == 0) {\n            if (i != n) sum += i;\n            long long other = n / i;\n            if (other != i && other != n) sum += other;\n        }\n    }\n\n    cout << (sum == n ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week4",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Gecə növbətçiləri",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "bölənlər",
+        "riyaziyyat"
+      ],
+      "statement": "Muzeyin dəhlizində 1-dən N-ə qədər nömrələnmiş N lampa var və əvvəldə hamısı sönülüdür. Gecə dəhlizdən N növbətçi keçir. 1-ci növbətçi hər lampanın düyməsini basır, 2-ci növbətçi hər ikinci lampanın (2, 4, 6, ...), 3-cü növbətçi hər üçüncü lampanın (3, 6, 9, ...) və beləcə davam edir. Düymə yanan lampanı söndürür, sönülü lampanı yandırır.\n\nSəhər direktor gələndə neçə lampa yanır?",
+      "inputSpec": "Bir tam ədəd N (1 ≤ N ≤ 10^12).",
+      "outputSpec": "Səhər yanan lampaların sayı.",
+      "exampleInput": "10",
+      "exampleOutput": "3",
+      "approach": "k nömrəli lampanın düyməsi k-nın bölənlərinin sayı qədər basılır. Bölənlər cüt-cüt gəlir (d və k/d), ona görə say yalnız k tam kvadrat olanda tək olur. Cavab N-dən böyük olmayan tam kvadratların sayıdır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n;\n    cin >> n;\n    long long k = 0;\n    while ((k + 1) * (k + 1) <= n) k++;\n    cout << k << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week4",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Sıfır sevən robot",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "faktorial",
+        "bölənlər"
+      ],
+      "statement": "Robot Zero yalnız sıfırları sevir. Ona bir ədəd göstərəndə sondan başlayıb ardıcıl gələn sıfırların hər birinə görə bir dəfə \"bip\" edir və ilk başqa rəqəmdə susur. Məsələn, 5000 üçün 3 dəfə, 1020 üçün 1 dəfə \"bip\" edir.\n\nLalə robota 1 · 2 · 3 · ... · N hasilini göstərmək istəyir. Hasil o qədər böyükdür ki, ekrana sığmır, amma Lalə robotun neçə dəfə \"bip\" edəcəyini əvvəlcədən bilir. Bəs siz?",
+      "inputSpec": "Bir tam ədəd N (1 ≤ N ≤ 10^18).",
+      "outputSpec": "Robotun neçə dəfə \"bip\" edəcəyi.",
+      "exampleInput": "10",
+      "exampleOutput": "2",
+      "approach": "Sondakı hər sıfır bir 2 və bir 5 vuruğundan yaranır, 2-lər isə həmişə artıqlaması ilə var. Ona görə 5 vuruqlarını sayın: N/5 ədəd 5-in, N/25 ədəd 25-in (daha bir vuruq) bölünəni var və s.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n;\n    cin >> n;\n    long long zeros = 0;\n    while (n > 0) {\n        n /= 5;\n        zeros += n;\n    }\n    cout << zeros << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week4",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Kənddəki şayiə",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "modul",
+        "sürətli qüvvət"
+      ],
+      "statement": "Bazar ertəsi səhər sirri yalnız Gülnaz xala bilir. Hər gün sirri bilən hər kəs onu hələ bilməyən K yeni adama danışır və hamı fərqli adamlara danışır. Öyrənənlər ertəsi gündən onlar da danışmağa başlayır.\n\nN gün keçəndən sonra sirri neçə nəfər biləcək? Dünyada adam çatışmazlığı olmadığını fərz edin. Cavab böyük ola bildiyi üçün onu 10^9 + 7-yə bölünəndə alınan qalıq kimi çap edin.",
+      "inputSpec": "Bir sətirdə iki tam ədəd N (0 ≤ N ≤ 10^18) və K (1 ≤ K ≤ 10^9).",
+      "outputSpec": "N gündən sonra sirri bilənlərin sayının 10^9 + 7-yə qalığı.",
+      "exampleInput": "3 2",
+      "exampleOutput": "27",
+      "approach": "Bir gündə bilənlərin sayı K + 1 dəfə artır: köhnə bilənlər qalır, hər biri K yeni adam əlavə edir. Cavab (K + 1)^N-dir. N çox böyükdür, ona görə sürətli qüvvətə yüksəltmə lazımdır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nconst long long MOD = 1000000007;\n\nint main(){\n    long long n, k;\n    cin >> n >> k;\n    long long base = (k + 1) % MOD, result = 1;\n    while (n > 0) {\n        if (n % 2 == 1) result = result * base % MOD;\n        base = base * base % MOD;\n        n /= 2;\n    }\n    cout << result << \"\\n\";\n}"
     },
     {
       "topicSlug": "week5",
@@ -14718,6 +14947,63 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    int left = 0, right = n - 1;\n    bool isPal = true;\n    while (left < right){\n        if (a[left] != a[right]) { isPal = false; break; }\n        left++; right--;\n    }\n    cout << (isPal ? \"PALINDROM\" : \"PALINDROM DEYIL\") << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week5",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Köhnə lövhədəki söz",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "sətir",
+        "iki göstərici"
+      ],
+      "statement": "Arxeoloqlar qədim məbəddə daş lövhə tapıblar. Məbədin ustaları yalnız soldan və sağdan eyni oxunan sözlər yazırdılar. Lakin bir usta yorğun imiş və ola bilsin ki, sözə bir artıq hərf həkk edib.\n\nLövhədəki söz ustaların qaydasına uyğundurmu, yaxud ondan düz bir hərf silməklə uyğunlaşdırmaq olarmı?",
+      "inputSpec": "Bir sətirdə kiçik latın hərflərindən ibarət söz (uzunluğu 1-dən 100000-ə qədər).",
+      "outputSpec": "Söz palindromdursa və ya bir hərf silməklə palindrom olursa \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "masam",
+      "exampleOutput": "BELE",
+      "approach": "İki göstərici ilə uclardan ortaya gedin. İlk uyğunsuzluqda artıq hərf ya soldakı, ya da sağdakıdır: hər iki halda qalan hissənin palindrom olduğunu bir dəfə yoxlamaq kifayətdir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nbool isPal(const string &s, int l, int r){\n    while (l < r) {\n        if (s[l] != s[r]) return false;\n        l++; r--;\n    }\n    return true;\n}\n\nint main(){\n    string s;\n    cin >> s;\n    int l = 0, r = (int)s.size() - 1;\n    while (l < r && s[l] == s[r]) { l++; r--; }\n\n    bool ok = l >= r || isPal(s, l + 1, r) || isPal(s, l, r - 1);\n    cout << (ok ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week5",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Oğurlanmış boyunbağı",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "sətir",
+        "fırlanma"
+      ],
+      "statement": "Muzeydən muncuq boyunbağı oğurlanıb. Polis bazarda oxşar bir boyunbağı tapır. Kataloqda muncuqların rəngləri hərflərlə yazılıb, amma boyunbağı dairəvidir: yazını istənilən muncuqdan başlamaq olar. Üstəlik, boyunbağını tərsinə çevirəndə rənglər əks istiqamətdə oxunur.\n\nBazardakı boyunbağı muzeydəki ola bilərmi?",
+      "inputSpec": "Birinci sətirdə kataloqdakı yazı, ikinci sətirdə bazardakı boyunbağının yazısı. Hər ikisi kiçik latın hərflərindən ibarətdir (uzunluq 1-dən 1000-ə qədər).",
+      "outputSpec": "Eyni boyunbağı ola bilərsə \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "qamsa\nmaqas",
+      "exampleOutput": "BELE",
+      "approach": "Uzunluqlar bərabər olmalıdır. Kataloq yazısını özünə birləşdirsəniz (s + s), onun bütün fırlanmaları alt-sətir kimi görünür. Bazardakı yazını və onun tərsini bu ikiqat sətirdə axtarın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    string a, b;\n    cin >> a >> b;\n    string twice = a + a;\n    string rev(b.rbegin(), b.rend());\n\n    bool ok = a.size() == b.size() &&\n        (twice.find(b) != string::npos || twice.find(rev) != string::npos);\n    cout << (ok ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week5",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "İlişən klaviatura",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "sətir",
+        "iki göstərici"
+      ],
+      "statement": "Elvin köhnə noutbukunda şifrəsini yazır, amma klaviatura ilişir: bir düyməni basanda hərf bir dəfə yox, bir neçə dəfə ardıcıl çıxa bilər. Hərf heç vaxt itmir və yeri dəyişmir.\n\nEkranda bir yazı görünür. Elvin doğrudan da öz şifrəsini yazmış ola bilərmi?",
+      "inputSpec": "Birinci sətirdə Elvinin şifrəsi, ikinci sətirdə ekrandakı yazı. Hər ikisi kiçik latın hərflərindən ibarətdir (uzunluq 1-dən 100000-ə qədər).",
+      "outputSpec": "Mümkündürsə \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "salam\nssalaaam",
+      "exampleOutput": "BELE",
+      "approach": "Hər sətirdə bir göstərici saxlayın. Hərflər uyğundursa, hər ikisini irəli çəkin; uyğun deyilsə, ekrandakı hərf yalnız əvvəlki hərfin təkrarı ola bilər. Sonda şifrənin bütün hərfləri istifadə olunmalıdır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    string want, seen;\n    cin >> want >> seen;\n\n    size_t i = 0;\n    bool ok = true;\n    for (size_t j = 0; j < seen.size(); j++) {\n        if (i < want.size() && want[i] == seen[j]) i++;\n        else if (j == 0 || seen[j] != seen[j - 1]) { ok = false; break; }\n    }\n    if (i < want.size()) ok = false;\n    cout << (ok ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week7",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -16516,6 +16802,62 @@
       "exampleOutput": "1",
       "approach": "Sort edildikdən sonra <b>unique</b> təkrarları sona yığır və massivin \"unikal hissəsinin\" sonuna işarə edən iterator qaytarır; <b>distance</b> ilə bu hissənin uzunluğu (unikal say) tapılır.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    sort(a.begin(), a.end());\n    auto last = unique(a.begin(), a.end());\n    cout << distance(a.begin(), last) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week7",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Bal sevən ayı",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "binar axtarış"
+      ],
+      "statement": "Ayı Məstan arıçının pətəklərini tapıb. N pətək var və i-ci pətəkdə A[i] qaşıq bal var. Arıçı düz H saatdan sonra qayıdacaq. Məstan bir sürət seçir: saatda K qaşıq. Hər saat bir pətəyin başında oturur və ondan K qaşıq yeyir. Pətəkdə K qaşıqdan az qalıbsa, onu bitirir və həmin saatın sonuna qədər dincəlir.\n\nMəstan qarnını ağrıtmaq istəmir. Arıçı qayıdana qədər bütün balı yeyib bitirmək üçün ən kiçik K nə qədər olmalıdır?",
+      "inputSpec": "Birinci sətirdə N və H (1 ≤ N ≤ 100000, N ≤ H ≤ 10^9). İkinci sətirdə N tam ədəd A[i] (1 ≤ A[i] ≤ 10^9).",
+      "outputSpec": "Ən kiçik uyğun K (tam ədəd).",
+      "exampleInput": "4 8\n3 6 7 11",
+      "exampleOutput": "4",
+      "approach": "Sürət artdıqca lazım olan vaxt yalnız azalır, ona görə cavabı binar axtarışla tapmaq olar. Verilmiş K üçün vaxt hər pətəyin yuxarı yuvarlaqlaşdırılmış A[i] / K qiymətlərinin cəmidir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    long long h;\n    cin >> n >> h;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n\n    long long lo = 1, hi = *max_element(a.begin(), a.end());\n    while (lo < hi) {\n        long long mid = (lo + hi) / 2;\n        long long hours = 0;\n        for (long long x : a) hours += (x + mid - 1) / mid;\n        if (hours <= h) hi = mid;\n        else lo = mid + 1;\n    }\n    cout << lo << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week7",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Yallı dəstəsi",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "sort",
+        "pəncərə"
+      ],
+      "statement": "Məktəbin bayramı üçün yallı dəstəsi yığılır. N şagird yazılıb, səhnəyə isə düz K nəfər çıxacaq. Rəqs müəllimi istəyir ki, dəstə səliqəli görünsün: ən hündür və ən alçaq rəqqasın boy fərqi mümkün qədər kiçik olsun.\n\nBu fərq ən azı neçə santimetr ola bilər?",
+      "inputSpec": "Birinci sətirdə N və K (1 ≤ K ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: şagirdlərin boyları (1-dən 10^9-a qədər).",
+      "outputSpec": "Seçilmiş dəstədə ən böyük və ən kiçik boyun ən kiçik mümkün fərqi.",
+      "exampleInput": "6 3\n150 172 149 160 171 170",
+      "exampleOutput": "2",
+      "approach": "Boyları sıralayın. Ən yaxşı dəstə həmişə sıralanmış massivdə yan-yana duran K nəfərdir, ona görə bütün belə pəncərələrin son və ilk elementinin fərqini yoxlamaq kifayətdir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, k;\n    cin >> n >> k;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    sort(a.begin(), a.end());\n\n    int best = INT_MAX;\n    for (int i = 0; i + k <= n; i++)\n        best = min(best, a[i + k - 1] - a[i]);\n    cout << best << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week7",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Küsülü pişiklər",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "sort",
+        "binar axtarış"
+      ],
+      "statement": "Sevinc nənənin K pişiyi var və hamısı bir-birindən küsüb. Uzun hasarın üstündə pişiklərin oturduğu N yastıq var, hər yastığın yeri məlumdur. Pişiklər bir-birinə nə qədər yaxın otursa, o qədər çox mırıldayırlar, ona görə nənə ən yaxın iki pişiyin arasındakı məsafəni mümkün qədər böyütmək istəyir.\n\nHər yastıqda ən çoxu bir pişik otura bilər. Nənə ən yaxşı halda hansı məsafəni təmin edə bilər?",
+      "inputSpec": "Birinci sətirdə N və K (2 ≤ K ≤ N ≤ 100000). İkinci sətirdə N fərqli tam ədəd: yastıqların yerləri (0-dan 10^9-a qədər).",
+      "outputSpec": "Ən yaxın iki pişik arasındakı məsafənin ən böyük mümkün qiyməti.",
+      "exampleInput": "5 3\n1 9 2 8 4",
+      "exampleOutput": "3",
+      "approach": "Məsafəni D götürün və soruşun: pişikləri aralarında ən azı D olmaqla yerləşdirmək olarmı? Yastıqları sıralayıb hər pişiyi mümkün ən sol yastığa qoymaqla bu yoxlanır. D böyüdükcə iş yalnız çətinləşir, deməli D-ni binar axtarışla tapmaq olar.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, k;\n    cin >> n >> k;\n    vector<int> a(n);\n    for (int &x : a) cin >> x;\n    sort(a.begin(), a.end());\n\n    int lo = 1, hi = a[n - 1] - a[0];\n    while (lo < hi) {\n        int mid = lo + (hi - lo + 1) / 2;\n        int placed = 1, last = a[0];\n        for (int x : a)\n            if (x - last >= mid) { placed++; last = x; }\n        if (placed >= k) lo = mid;\n        else hi = mid - 1;\n    }\n    cout << lo << \"\\n\";\n}"
     },
     {
       "topicSlug": "week8",
@@ -18318,6 +18660,62 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nlong long prodArr(vector<int>& a, int idx){\n    if (idx == (int)a.size()) return 1;\n    return a[idx] * prodArr(a, idx + 1);\n}\nint main(){\n    int n; cin >> n;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    cout << prodArr(a, 0) << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week8",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Qapılı bağ",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "rekursiya"
+      ],
+      "statement": "Şahzadə sehrli bağdan alma yığıb qayıdır. Çıxışa qədər N qapı var və hər qapıda bir keşikçi dayanıb. Hər keşikçi eyni şeyi tələb edir: \"Əlindəki almaların yarısını, üstəlik daha bir alma ver!\"\n\nŞahzadə bütün qapılardan keçəndən sonra əlində M alma qaldı. Heç bir alma kəsilməyib. Şahzadə bağdan neçə alma yığmışdı?",
+      "inputSpec": "Bir sətirdə iki tam ədəd: qapıların sayı N (1 ≤ N ≤ 40) və sonda qalan almaların sayı M (0 ≤ M ≤ 1000).",
+      "outputSpec": "Əvvəldə yığılmış almaların sayı.",
+      "exampleInput": "3 1",
+      "exampleOutput": "22",
+      "approach": "Hekayəni sondan əvvələ danışın. Qapıdan sonra x alma qalıbsa, qapıdan əvvəl 2 · (x + 1) alma olub. Baza: 0 qapı qalanda cavab M-dir. Rekursiv addım: bir qapını geri qaytarıb qalan N − 1 qapı üçün eyni sualı verin.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long before(int gates, long long apples){\n    if (gates == 0) return apples;\n    return before(gates - 1, 2 * (apples + 1));\n}\n\nint main(){\n    int n;\n    long long m;\n    cin >> n >> m;\n    cout << before(n, m) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week8",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Saxta sikkə",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "rekursiya",
+        "məntiq"
+      ],
+      "statement": "Zərgərin N qızıl sikkəsi var. Hamısı eyni görünür, amma biri saxtadır və digərlərindən bir az yüngüldür. Zərgərin yalnız iki gözlü tərəzisi var: hər çəkidə tərəzi hansı gözün yüngül olduğunu və ya gözlərin bərabər olduğunu göstərir. Çəki daşı yoxdur.\n\nZərgər bəxtə güvənmir. Ən pis halda belə saxta sikkəni mütləq tapmaq üçün ən azı neçə çəki lazımdır?",
+      "inputSpec": "Bir tam ədəd N: sikkələrin sayı (1 ≤ N ≤ 10^18).",
+      "outputSpec": "Lazım olan ən az çəki sayı.",
+      "exampleInput": "8",
+      "exampleOutput": "2",
+      "approach": "Bir çəkinin üç nəticəsi var, ona görə sikkələri iki yox, mümkün qədər bərabər üç hissəyə bölün: ikisi tərəziyə, biri kənara. Ən pis halda saxta sikkə ən böyük hissədə, yəni yuxarı yuvarlaqlaşdırılmış N / 3 sikkənin içində qalır. Baza: 1 sikkə üçün çəki lazım deyil.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint weighings(long long n){\n    if (n == 1) return 0;\n    return 1 + weighings((n + 2) / 3);\n}\n\nint main(){\n    long long n;\n    cin >> n;\n    cout << weighings(n) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week8",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Qatlanan kağız",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "rekursiya",
+        "simmetriya"
+      ],
+      "statement": "Nigar uzun kağız zolağı masaya qoyur və sağ yarısını sol yarısının üstünə qatlayır. Sonra alınan zolağı yenə eyni qaydada, sağdan sola, ortadan qatlayır. Bunu N dəfə təkrarlayır və kağızı ilkin vəziyyətinə qaytarıb açır.\n\nKağızda 2^N − 1 qat izi qalır. Bəzi izlər çuxur, bəziləri qabar formadadır. Bir dəfə qatlayanda yeganə iz çuxur olur. İki dəfə qatlayanda soldan sağa izlər belədir: çuxur, çuxur, qabar.\n\nSoldan K-cı iz hansı formadadır?",
+      "inputSpec": "Bir sətirdə iki tam ədəd N (1 ≤ N ≤ 60) və K (1 ≤ K ≤ 2^N − 1).",
+      "outputSpec": "Çuxur üçün \"CUXUR\", qabar üçün \"QABAR\".",
+      "exampleInput": "2 3",
+      "exampleOutput": "QABAR",
+      "approach": "Ortadakı iz həmişə çuxurdur, sol yarı N − 1 dəfə qatlanmış zolağın özüdür. Sağ yarı isə sol yarının üstünə qatlandığı üçün onun güzgü əksidir və formaları tərsinədir. K ortadan sağdadırsa, simmetrik yerə keçib cavabı çevirin.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\n// true = çuxur\nbool isValley(int n, long long k){\n    long long middle = 1LL << (n - 1);\n    if (k == middle) return true;\n    if (k < middle) return isValley(n - 1, k);\n    return !isValley(n - 1, 2 * middle - k);\n}\n\nint main(){\n    int n;\n    long long k;\n    cin >> n >> k;\n    cout << (isValley(n, k) ? \"CUXUR\" : \"QABAR\") << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week16",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -20116,6 +20514,63 @@
       "exampleOutput": "-3",
       "approach": "<b>Sərhəd hal:</b> N=1 olduqda, YA DA massivdəki BÜTÜN elementlər EYNİ olduqda, \"ikinci ən böyük fərqli ədəd\" YOXDUR. <b>set</b> təkrarları avtomatik aradan qaldırır — unikal dəyərlərin sayı 2-dən azdırsa \"YOX\" çap olunur, əks halda ən böyükdən sonrakı (ikinci) unikal dəyər cavabdır.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    set<int> s;\n    for (int i = 0; i < n; i++) { int x; cin >> x; s.insert(x); }\n    if (s.size() < 2) { cout << \"YOX\" << \"\\n\"; return 0; }\n    auto it = s.rbegin();\n    it++;\n    cout << *it << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week16",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Buz üzərində gümüş medal",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "sərhəd halı",
+        "mənfi ədədlər"
+      ],
+      "statement": "Buz üzərində qəribə yarış keçirilir: hakimlər mənfi bal da verə bilər. Ən yüksək balı toplayan hər kəs qızıl medal alır (belələri bir neçə nəfər ola bilər). Gümüş medal isə qızıldan sonrakı ən yüksək fərqli bala verilir.\n\nGümüş medal üçün neçə bal lazım olub? Ola da bilər ki, gümüş medalı alan heç kim yoxdur.",
+      "inputSpec": "Birinci sətirdə iştirakçıların sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: ballar (−10^9-dan 10^9-a qədər).",
+      "outputSpec": "Gümüş medalın balı. Belə iştirakçı yoxdursa, \"YOXDUR\".",
+      "exampleInput": "5\n-3 -1 -7 -1 -3",
+      "exampleOutput": "-3",
+      "approach": "Üç tələ var: bütün ballar mənfi ola bilər (maksimumu 0-dan başlamaq olmaz), ən yüksək bal təkrarlana bilər (sadəcə sıralamada ikincini götürmək səhvdir) və bütün ballar eyni ola bilər. Tapılıb-tapılmadığını ayrıca dəyişəndə saxlayın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    long long gold = *max_element(a.begin(), a.end());\n\n    bool found = false;\n    long long silver = 0;\n    for (long long x : a)\n        if (x != gold && (!found || x > silver)) {\n            silver = x;\n            found = true;\n        }\n    if (found) cout << silver << \"\\n\";\n    else cout << \"YOXDUR\\n\";\n}"
+    },
+    {
+      "topicSlug": "week16",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "İki sehrli daş",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "sərhəd halı",
+        "overflow"
+      ],
+      "statement": "Sehrbazın sandığında N daş var və hər daşda bir ədəd yazılıb. İki daşı bir-birinə vuranda qığılcım çıxır və qığılcımın gücü daşlardakı ədədlərin hasilinə bərabərdir. Bəzi daşlar qaranlıqdır, onlarda mənfi ədəd yazılıb. Qəribədir, amma iki qaranlıq daş çox parlaq qığılcım verə bilir.\n\nSehrbaz düz iki daş seçməlidir. Ən güclü qığılcımın gücü nə qədər olar?",
+      "inputSpec": "Birinci sətirdə N (2 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: daşlardakı ədədlər (−10^9-dan 10^9-a qədər).",
+      "outputSpec": "İki fərqli daşın hasilinin ən böyük qiyməti.",
+      "exampleInput": "5\n4 -10 3 -9 5",
+      "exampleOutput": "90",
+      "approach": "Ən böyük hasil ya iki ən böyük, ya da iki ən kiçik (ən mənfi) ədəddən alınır, hər ikisini yoxlayın. Cavab mənfi də ola bilər, ona görə başlanğıc qiyməti 0 götürməyin. Hasil 10^18-ə çatır, int kifayət etmir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    sort(a.begin(), a.end());\n    cout << max(a[0] * a[1], a[n - 2] * a[n - 1]) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week16",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Hasarın dirəkləri",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "off-by-one",
+        "şərt"
+      ],
+      "statement": "Fermer hasar çəkir və dirəklərin arasındakı məsafə D metrdən çox olmamalıdır, yoxsa qoyunlar qaçar. İki sifariş var. Birinci növ hasar düzdür: uzunluğu L metrdir və hər iki ucunda mütləq dirək olmalıdır. İkinci növ hasar isə dairəvidir: çevrəsinin uzunluğu L metrdir və ucu yoxdur, amma ən azı bir dirək lazımdır.\n\nFermerə ən azı neçə dirək lazımdır?",
+      "inputSpec": "Bir sətirdə üç tam ədəd: hasarın növü T (1 düz, 2 dairəvi), L və D (1 ≤ L, D ≤ 10^18).",
+      "outputSpec": "Dirəklərin ən az sayı.",
+      "exampleInput": "1 10 5",
+      "exampleOutput": "3",
+      "approach": "Aralıqların sayı yuxarı yuvarlaqlaşdırılmış L / D-dir. Düz hasarda dirəklər aralıqlardan bir ədəd çoxdur, dairəvi hasarda isə sayları bərabərdir. (L + D − 1) / D yazanda L + D 2 · 10^18-ə çatır: bu long long-a sığır, int-ə isə yox.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long t, len, d;\n    cin >> t >> len >> d;\n    long long gaps = (len + d - 1) / d;\n    cout << (t == 1 ? gaps + 1 : gaps) << \"\\n\";\n}"
     },
     {
       "topicSlug": "week9",
@@ -21918,6 +22373,63 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint n; vector<long long> a;\nlong long best = LLONG_MIN;\nvoid bt(int idx, long long prod, bool any){\n    if (idx == n) { if (any) best = max(best, prod); return; }\n    bt(idx + 1, prod * a[idx], true); // daxil et\n    bt(idx + 1, prod, any);           // keç\n}\nint main(){\n    cin >> n;\n    a.resize(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    bt(0, 1, false);\n    cout << best << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week9",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "İki qardaşın mirası",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "backtracking",
+        "alt çoxluq"
+      ],
+      "statement": "Ata iki oğluna N qədim əşya miras qoyub və bir şərt yazıb: \"Heç nəyi satmayın, heç nəyi sındırmayın. Elə bölün ki, aranızdakı fərq mümkün qədər az olsun\". Hər əşyanın qiyməti məlumdur.\n\nQardaşların aldığı payların qiymətləri arasındakı fərq ən azı nə qədər ola bilər?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 20). İkinci sətirdə N tam ədəd: əşyaların qiymətləri (1-dən 10^6-ya qədər).",
+      "outputSpec": "Payların qiymətləri arasındakı ən kiçik mümkün fərq.",
+      "exampleInput": "5\n8 7 6 5 4",
+      "exampleOutput": "0",
+      "approach": "Hər əşya üçün iki seçim var: birinci qardaşa və ya ikinci qardaşa. Fərqi arqument kimi daşıyan rekursiya bütün 2^N bölgünü yoxlayır. \"Ən bahalını az alana ver\" qaydası nümunədə belə səhv nəticə verir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n;\nvector<long long> a;\nlong long best = LLONG_MAX;\n\nvoid split(int i, long long diff){\n    if (i == n) {\n        best = min(best, llabs(diff));\n        return;\n    }\n    split(i + 1, diff + a[i]);\n    split(i + 1, diff - a[i]);\n}\n\nint main(){\n    cin >> n;\n    a.resize(n);\n    for (auto &x : a) cin >> x;\n    split(0, 0);\n    cout << best << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week9",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Toy şəkli",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "backtracking",
+        "permutasiya"
+      ],
+      "statement": "Toyda N qohum şəkil çəkdirmək üçün bir cərgədə düzülür. Fotoqrafa xəbərdarlıq ediblər: bəzi qohumlar bir-biri ilə danışmır və yan-yana dursalar, şəkildə üzləri turş çıxacaq.\n\nFotoqraf qohumları neçə fərqli qaydada düzə bilər ki, danışmayan heç bir cüt yan-yana durmasın? Cərgənin tərsinə çevrilmişi fərqli düzülüş sayılır.",
+      "inputSpec": "Birinci sətirdə N və M (1 ≤ N ≤ 9, 0 ≤ M ≤ 36). Sonrakı M sətrin hər birində danışmayan iki qohumun nömrəsi (1-dən N-ə qədər). Hər cüt ən çoxu bir dəfə verilir.",
+      "outputSpec": "Uyğun düzülüşlərin sayı.",
+      "exampleInput": "4 2\n1 2\n3 4",
+      "exampleOutput": "8",
+      "approach": "Cərgəni soldan sağa bir-bir doldurun. Hər yerə hələ istifadə olunmamış və əvvəlki qohumla danışan birini qoyun, sonra seçimi geri götürüb növbətisini sınayın. Yararsız budağı dərhal kəsmək işi xeyli azaldır.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, m;\nbool enemy[10][10], used[10];\nlong long ways = 0;\n\nvoid place(int count, int last){\n    if (count == n) { ways++; return; }\n    for (int x = 1; x <= n; x++) {\n        if (used[x] || enemy[last][x]) continue;\n        used[x] = true;\n        place(count + 1, x);\n        used[x] = false;\n    }\n}\n\nint main(){\n    cin >> n >> m;\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        enemy[a][b] = enemy[b][a] = true;\n    }\n    place(0, 0);\n    cout << ways << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week9",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Unudulmuş seyf kodu",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "backtracking",
+        "kəsmə"
+      ],
+      "statement": "Professor seyfinin kodunu unudub. Yadında yalnız bunlar qalıb: kod N rəqəmdən ibarətdir, hər rəqəm 1-dən K-ya qədərdir, yan-yana iki eyni rəqəm yoxdur və bütün rəqəmlərin cəmi S-dir.\n\nProfessor ən pis halda neçə kod yoxlamalı olacaq, yəni bu şərtlərə uyğun neçə kod var?",
+      "inputSpec": "Bir sətirdə üç tam ədəd N, K və S (1 ≤ N ≤ 8, 1 ≤ K ≤ 9, 1 ≤ S ≤ 72).",
+      "outputSpec": "Şərtlərə uyğun kodların sayı.",
+      "exampleInput": "3 3 6",
+      "exampleOutput": "6",
+      "approach": "Kodu rəqəm-rəqəm qurun və son rəqəmi, qalan cəmi yadda saxlayın. Qalan cəm mənfi olanda və ya qalan yerlərə ən böyük rəqəmləri yazsanız belə çatmayanda həmin budağı davam etdirməyə ehtiyac yoxdur.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint n, k;\nlong long found = 0;\n\nvoid build(int left, int last, int rest){\n    if (left == 0) {\n        if (rest == 0) found++;\n        return;\n    }\n    if (rest < left || rest > left * k) return;\n    for (int d = 1; d <= k; d++)\n        if (d != last) build(left - 1, d, rest - d);\n}\n\nint main(){\n    int s;\n    cin >> n >> k >> s;\n    build(n, 0, s);\n    cout << found << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week10",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -23656,6 +24168,61 @@
       "exampleOutput": "3",
       "approach": "<b>set&lt;string&gt;</b> hər sözü YALNIZ BİR DƏFƏ saxlayır; bütün sözlər set-ə yüklənəndən sonra set-in ölçüsü unikal söz sayıdır.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n; cin >> n;\n    set<string> s;\n    for (int i = 0; i < n; i++) { string w; cin >> w; s.insert(w); }\n    cout << s.size() << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week10",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Dalan xətti",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "stack"
+      ],
+      "statement": "Stansiyaya 1, 2, ..., N nömrəli vaqonlar bu sıra ilə gəlir. Çıxışdan əvvəl bir dalan var: vaqonu ora salmaq olar, amma dalandan yalnız ən son girən vaqon çıxa bilər. Hər vaqon dalana girməli və sonra çıxış yoluna keçməlidir, geri qayıtmaq olmaz.\n\nRəis vaqonların çıxışda hansı sıra ilə düzülməsini istədiyini deyir. Manevrçi bunu bacararmı?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə 1-dən N-ə qədər ədədlərin istənilən çıxış sırası.",
+      "outputSpec": "Mümkündürsə \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "5\n3 2 5 4 1",
+      "exampleOutput": "BELE",
+      "approach": "Dalan stack-dir. Vaqonları növbə ilə stack-ə salın və stack-in üstündəki vaqon çıxışda növbəti istənilən vaqondursa, onu dərhal çıxarın. Sonda stack boşdursa, sıra mümkündür.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<int> want(n);\n    for (int &x : want) cin >> x;\n\n    stack<int> siding;\n    int next = 0;\n    for (int wagon = 1; wagon <= n; wagon++) {\n        siding.push(wagon);\n        while (!siding.empty() && siding.top() == want[next]) {\n            siding.pop();\n            next++;\n            if (next == n) break;\n        }\n    }\n    cout << (siding.empty() ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week10",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Sehrbazın kartları",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "queue"
+      ],
+      "statement": "Sehrbaz üzərində 1-dən N-ə qədər ədədlər yazılmış kartları dəst halında tutur: 1 ən üstdə, N ən altdadır. Sonra eyni hərəkəti təkrarlayır: üstdəki kartı masaya atır, növbəti kartı isə dəstin altına qoyur. Əlində bir kart qalanda dayanır.\n\nTamaşaçı həmin kartı əvvəlcədən təxmin etməlidir. Hansı kart qalacaq?",
+      "inputSpec": "Bir tam ədəd N (1 ≤ N ≤ 100000).",
+      "outputSpec": "Sehrbazın əlində qalan kartın nömrəsi.",
+      "exampleInput": "6",
+      "exampleOutput": "4",
+      "approach": "Dəst növbə (queue) kimi işləyir: kartlar öndən götürülür, arxaya qoyulur. Bir element qalana qədər öndəkini atın, növbətini isə arxaya keçirin.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    queue<int> cards;\n    for (int i = 1; i <= n; i++) cards.push(i);\n\n    while (cards.size() > 1) {\n        cards.pop();\n        cards.push(cards.front());\n        cards.pop();\n    }\n    cout << cards.front() << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week10",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Konsert növbəsi",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "stack",
+        "monoton stack"
+      ],
+      "statement": "Konsert kassasının qarşısında N nəfər növbədə dayanıb. Hər kəs önə baxır və önündəki adamları bir-bir görür, ta ki boyu onun boyundan kiçik olmayan birinə rast gələnə qədər. Həmin adamı da görür, amma ondan irəlini artıq görmür.\n\nHər kəsin gördüyü adamların sayını toplasaq, neçə alınar?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: növbənin önündən başlayaraq adamların boyları (1-dən 10^9-a qədər).",
+      "outputSpec": "Hamının gördüyü adamların ümumi sayı.",
+      "exampleInput": "5\n5 3 4 2 6",
+      "exampleOutput": "8",
+      "approach": "i-ci adamın baxışını kəsən, öndəki ən yaxın \"boyu kiçik olmayan\" adamın yerini bilmək lazımdır. Boyları azalan sırada saxlayan stack-dən indiki adamdan kiçikləri silin: üstdə qalan həmin adamdır. Hər adam stack-ə bir dəfə girib bir dəfə çıxır. Cəm int-ə sığmaya bilər.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<int> h(n);\n    stack<int> st;          // indekslər\n    long long total = 0;\n    for (int i = 0; i < n; i++) {\n        cin >> h[i];\n        while (!st.empty() && h[st.top()] < h[i]) st.pop();\n        if (st.empty()) total += i;\n        else total += i - st.top();\n        st.push(i);\n    }\n    cout << total << \"\\n\";\n}"
     },
     {
       "topicSlug": "week11",
@@ -25458,6 +26025,62 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n, t; cin >> n >> t;\n    vector<pair<int,int>> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i].first >> a[i].second;\n    sort(a.begin(), a.end());\n    int covered = 0, cnt = 0, idx = 0;\n    while (covered < t) {\n        int best = covered;\n        while (idx < n && a[idx].first <= covered) { best = max(best, a[idx].second); idx++; }\n        covered = best;\n        cnt++;\n    }\n    cout << cnt << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week11",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Gecə körpüsü",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "greedy",
+        "sort"
+      ],
+      "statement": "N dost qaranlıq gecədə köhnə körpünün qarşısındadır. Körpü eyni anda ən çoxu iki nəfəri saxlayır, dostların isə cəmi bir fənəri var və fənərsiz körpüyə çıxmaq olmaz. Fənəri atmaq da olmaz, onu kimsə geri gətirməlidir.\n\nHər dostun körpünü keçmə vaxtı məlumdur. İki nəfər birlikdə gedəndə yavaş olanın sürəti ilə gedirlər. Hamının qarşı tərəfə keçməsi üçün ən azı neçə dəqiqə lazımdır?",
+      "inputSpec": "Birinci sətirdə dostların sayı N (1 ≤ N ≤ 1000). İkinci sətirdə N tam ədəd: hər dostun körpünü keçmə vaxtı, dəqiqə ilə (1-dən 10^6-ya qədər).",
+      "outputSpec": "Hamının keçməsi üçün lazım olan ən az vaxt.",
+      "exampleInput": "4\n1 2 5 10",
+      "exampleOutput": "17",
+      "approach": "Vaxtları sıralayın və hər addımda iki ən yavaş dostu keçirin. Bunun iki yolu var: ən sürətli dost hərəsini ayrıca ötürür, yaxud iki ən sürətli dost fənəri daşıyır və iki yavaş birlikdə keçir. Hər dəfə ucuzunu seçin, 3 və daha az dost qalanda ayrıca hesablayın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    sort(a.begin(), a.end());\n\n    long long total = 0;\n    while (n > 3) {\n        long long escort = 2 * a[0] + a[n - 2] + a[n - 1];\n        long long together = a[0] + 2 * a[1] + a[n - 1];\n        total += min(escort, together);\n        n -= 2;\n    }\n    if (n == 3) total += a[0] + a[1] + a[2];\n    else total += a[n - 1];\n    cout << total << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week11",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Səhrada karvan",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "greedy"
+      ],
+      "statement": "Karvan uzunluğu L kilometr olan səhranı keçir. Dəvələr doyunca su içəndən sonra ən çoxu T kilometr yol gedə bilir. Yolda N quyu var və hər quyuda dayanmaq vaxt aparır, ona görə karvanbaşı mümkün qədər az dayanmaq istəyir.\n\nKarvan yola çıxanda dəvələr doyunca su içib. Səhranı keçmək üçün ən azı neçə quyuda dayanmaq lazımdır?",
+      "inputSpec": "Birinci sətirdə N, L və T (1 ≤ N ≤ 100000, 2 ≤ L ≤ 10^9, 1 ≤ T ≤ 10^9). İkinci sətirdə N fərqli tam ədəd: quyuların başlanğıcdan məsafələri (1-dən L − 1-ə qədər, istənilən sırada).",
+      "outputSpec": "Dayanacaqların ən az sayı. Səhranı keçmək mümkün deyilsə, -1.",
+      "exampleInput": "5 25 10\n14 4 9 21 18",
+      "exampleOutput": "2",
+      "approach": "Quyuları sıralayın. Hər dəfə çata bildiyiniz ən uzaq quyuya qədər dayanmadan gedin: daha tez dayanmaq heç vaxt üstünlük vermir. Növbəti nöqtəyə (quyuya və ya səhranın sonuna) çatmaq mümkün deyilsə, sonuncu keçdiyiniz quyuda dayanın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    long long n, len, t;\n    cin >> n >> len >> t;\n    vector<long long> w(n);\n    for (auto &x : w) cin >> x;\n    sort(w.begin(), w.end());\n    w.push_back(len);\n\n    long long lastDrink = 0, prev = 0;\n    int stops = 0;\n    for (long long x : w) {\n        if (x - prev > t) { cout << -1 << \"\\n\"; return 0; }\n        if (x - lastDrink > t) { lastDrink = prev; stops++; }\n        prev = x;\n    }\n    cout << stops << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week11",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Limonad köşkü",
+      "difficulty": "easy",
+      "tags": [
+        "hekayə",
+        "greedy",
+        "qalıq pul"
+      ],
+      "statement": "Balaca Tural limonad satır. Bir stəkan 5 manatdır. Müştərilər növbə ilə gəlir, hər biri bir stəkan alır və 5, 10 və ya 20 manatlıq bir əskinas verir. Tural hər müştəriyə qalığı dərhal qaytarmalıdır, amma səhər kassası tamam boşdur.\n\nTural bütün müştərilərə qalığı qaytara biləcəkmi?",
+      "inputSpec": "Birinci sətirdə müştərilərin sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N ədəd: növbə ilə verilən əskinaslar (5, 10 və ya 20).",
+      "outputSpec": "Hamıya qalıq çatırsa \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "5\n5 5 5 10 20",
+      "exampleOutput": "BELE",
+      "approach": "5 manatlıq ən qiymətli əskinasdır, çünki hər qalıqda işə yarayır. Ona görə 20 manata qalıq verəndə əvvəl 10 + 5, yalnız o mümkün olmayanda 5 + 5 + 5 verin.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    int five = 0, ten = 0;\n    bool ok = true;\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        if (x == 5) five++;\n        else if (x == 10) { five--; ten++; }\n        else if (ten > 0) { ten--; five--; }\n        else five -= 3;\n        if (five < 0) ok = false;\n    }\n    cout << (ok ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week12",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -27256,6 +27879,63 @@
       "exampleOutput": "0",
       "approach": "<b>dp[i][j]</b> = (i,j)-ə çatmaq üçün minimum cəm. <b>dp[i][j] = grid[i][j] + min(dp[i-1][j], dp[i][j-1])</b> (sərhəddə yalnız bir istiqamətdən gəlmək mümkündür).",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int m, n; cin >> m >> n;\n    vector<vector<long long>> g(m, vector<long long>(n));\n    for (int i = 0; i < m; i++) for (int j = 0; j < n; j++) cin >> g[i][j];\n    vector<vector<long long>> dp(m, vector<long long>(n));\n    for (int i = 0; i < m; i++)\n        for (int j = 0; j < n; j++) {\n            if (i == 0 && j == 0) dp[i][j] = g[i][j];\n            else if (i == 0) dp[i][j] = dp[i][j-1] + g[i][j];\n            else if (j == 0) dp[i][j] = dp[i-1][j] + g[i][j];\n            else dp[i][j] = g[i][j] + min(dp[i-1][j], dp[i][j-1]);\n        }\n    cout << dp[m-1][n-1] << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week12",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Dairəvi bağdakı arılar",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DP",
+        "dairə"
+      ],
+      "statement": "Dairəvi bağda N alma ağacı var: 1-ci ağacın qonşuları 2-ci və N-ci ağaclardır. Hər ağacda bir arı yuvası var. Bağban bir ağacdan alma yığan kimi həm o ağacın, həm də qonşu ağacların arıları oyanır, ona görə qonşu iki ağacın hər ikisindən yığmaq olmaz.\n\nHər ağacdakı alma sayı məlumdur. Bağban ən çoxu neçə alma yığa bilər?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: ağaclardakı almaların sayı (0-dan 10^9-a qədər).",
+      "outputSpec": "Yığıla bilən almaların ən böyük sayı.",
+      "exampleInput": "5\n6 1 3 9 8",
+      "exampleOutput": "15",
+      "approach": "Bir sırada düzülmüş ağaclar üçün sadə DP var: hər ağacda \"yığ\" (əvvəlkindən əvvəlkinin cavabı + bu ağac) və ya \"keç\" seçimi. Dairəni açmaq üçün iki hala baxın: birinci ağac ümumiyyətlə istifadə olunmur, yaxud sonuncu ağac istifadə olunmur. N = 1 halını ayrıca yoxlayın.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nlong long bestLine(const vector<long long> &a, int from, int to){\n    long long skip = 0, take = 0;     // əvvəlkindən əvvəlki və əvvəlki cavab\n    for (int i = from; i < to; i++) {\n        long long now = max(take, skip + a[i]);\n        skip = take;\n        take = now;\n    }\n    return take;\n}\n\nint main(){\n    int n;\n    cin >> n;\n    vector<long long> a(n);\n    for (auto &x : a) cin >> x;\n    if (n == 1) cout << a[0] << \"\\n\";\n    else cout << max(bestLine(a, 0, n - 1), bestLine(a, 1, n)) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week12",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Qalanın sınıq pilləkəni",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DP",
+        "modul"
+      ],
+      "statement": "Qız qalasının gizli pilləkənində N pillə var, amma illər keçdikcə onlardan bəziləri çürüyüb və üstünə basmaq olmaz. Səyyah bir addımda 1, 2 və ya 3 pillə qalxa bilir. O, yerdən (0-cı pillə) başlayır və düz N-ci pilləyə çatmalıdır.\n\nSəyyah yuxarıya neçə fərqli yolla qalxa bilər? Cavabı 10^9 + 7-yə bölünəndə alınan qalıq kimi çap edin.",
+      "inputSpec": "Birinci sətirdə N və K (2 ≤ N ≤ 100000, 0 ≤ K < N). İkinci sətirdə K fərqli tam ədəd: çürük pillələrin nömrələri (1-dən N − 1-ə qədər). K = 0 olanda ikinci sətir boşdur.",
+      "outputSpec": "Yolların sayının 10^9 + 7-yə qalığı.",
+      "exampleInput": "5 1\n3",
+      "exampleOutput": "5",
+      "approach": "ways[i] i-ci pilləyə gəlmə yollarının sayı olsun. Son addım 1, 2 və ya 3 pillə ola bilər, ona görə ways[i] əvvəlki üç qiymətin cəmidir. Çürük pillə üçün ways[i] = 0 götürün, başlanğıcda ways[0] = 1.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    const long long MOD = 1000000007;\n    int n, k;\n    cin >> n >> k;\n    vector<bool> broken(n + 1, false);\n    for (int i = 0; i < k; i++) {\n        int x;\n        cin >> x;\n        broken[x] = true;\n    }\n\n    vector<long long> ways(n + 1, 0);\n    ways[0] = 1;\n    for (int i = 1; i <= n; i++) {\n        if (broken[i]) continue;\n        for (int step = 1; step <= 3 && step <= i; step++)\n            ways[i] = (ways[i] + ways[i - step]) % MOD;\n    }\n    cout << ways[n] << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week12",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Əjdahanın sikkələri",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DP",
+        "sikkə"
+      ],
+      "statement": "Körpünü qoruyan əjdaha keçid üçün düz S qızıl istəyir: nə az, nə çox, qalıq da qaytarmır. Bu ölkədə N növ sikkə var və cəngavərin hər növdən istədiyi qədər sikkəsi var. Amma əjdaha tənbəldir və sikkə saymağı sevmir, ona görə cəngavər mümkün qədər az sikkə verməlidir.\n\nCəngavər ən azı neçə sikkə ilə keçə bilər?",
+      "inputSpec": "Birinci sətirdə N və S (1 ≤ N ≤ 50, 1 ≤ S ≤ 100000). İkinci sətirdə N fərqli tam ədəd: sikkələrin dəyərləri (1-dən 100000-ə qədər).",
+      "outputSpec": "Sikkələrin ən az sayı. Düz S yığmaq mümkün deyilsə, -1.",
+      "exampleInput": "3 6\n1 3 4",
+      "exampleOutput": "2",
+      "approach": "best[x] məbləği üçün lazım olan ən az sikkə sayı olsun. Son verilən sikkə c-dirsə, qalan x − c məbləği də ən yaxşı şəkildə yığılmalıdır: best[x] = min(best[x − c]) + 1. Nümunədə acgöz seçim 4 + 1 + 1, düzgün cavab isə 3 + 3-dür.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, s;\n    cin >> n >> s;\n    vector<int> coin(n);\n    for (int &c : coin) cin >> c;\n\n    const int INF = 1000000000;\n    vector<int> best(s + 1, INF);\n    best[0] = 0;\n    for (int x = 1; x <= s; x++)\n        for (int c : coin)\n            if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;\n    cout << (best[s] >= INF ? -1 : best[s]) << \"\\n\";\n}"
     },
     {
       "topicSlug": "week13",
@@ -29061,6 +29741,63 @@
       "exampleOutput": "7",
       "approach": "<b>dp[c]</b> = cəmi DƏQİQ c olan alt çoxluqların sayı (əvvəlki \"say_yollari\" konsepti ilə eyni DP). Son cavab <b>dp[0]+dp[1]+...+dp[W]</b> cəmidir — bütün mümkün cəmlər (0-dan W-ya qədər) toplanır.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n, w; cin >> n >> w;\n    vector<int> a(n);\n    for (int i = 0; i < n; i++) cin >> a[i];\n    vector<long long> dp(w + 1, 0);\n    dp[0] = 1;\n    for (int x : a)\n        for (int c = w; c >= x; c--)\n            dp[c] += dp[c-x];\n    long long total = 0;\n    for (int c = 0; c <= w; c++) total += dp[c];\n    cout << total << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week13",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Ədviyyatçının tərəzisi",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "0/1 çanta",
+        "DP"
+      ],
+      "statement": "Ədviyyatçının iki gözlü tərəzisi və N çəki daşı var. Müştəri düz W qram zəfəran istəyir. Zəfəranı sol gözə qoyurlar, daşları isə hər iki gözə qoymaq olar: sol gözdəki daş zəfəranla birlikdə çəkilir. Hər daş ən çoxu bir dəfə istifadə olunur, bəzilərini kənarda saxlamaq da olar.\n\nƏdviyyatçı bu daşlarla düz W qram ölçə bilərmi?",
+      "inputSpec": "Birinci sətirdə N və W (1 ≤ N ≤ 100, 1 ≤ W ≤ 10000). İkinci sətirdə N tam ədəd: daşların çəkiləri (1-dən 100-ə qədər).",
+      "outputSpec": "Ölçə bilərsə \"BELE\", əks halda \"XEYR\".",
+      "exampleInput": "3 5\n1 3 9",
+      "exampleOutput": "BELE",
+      "approach": "Hər daşın üç halı var: sağ göz (+), sol göz (−), kənar (0). Məsələ \"işarəli cəm W ola bilərmi\" sualına çevrilir. DP cədvəli bütün mümkün fərqləri saxlayır; mənfi fərqlər üçün indeksi daşların ümumi çəkisi qədər sürüşdürün.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, w;\n    cin >> n >> w;\n    const int SHIFT = 10000;\n    vector<bool> can(2 * SHIFT + 1, false);\n    can[SHIFT] = true;                 // fərq 0\n    for (int i = 0; i < n; i++) {\n        int x;\n        cin >> x;\n        vector<bool> next = can;\n        for (int d = 0; d <= 2 * SHIFT; d++) {\n            if (!can[d]) continue;\n            if (d + x <= 2 * SHIFT) next[d + x] = true;\n            if (d - x >= 0) next[d - x] = true;\n        }\n        can = next;\n    }\n    cout << (can[SHIFT + w] ? \"BELE\" : \"XEYR\") << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week13",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "İki nənənin resepti",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "LCS",
+        "DP"
+      ],
+      "statement": "İki nənə eyni şorbanı bişirir, amma hər birinin öz resepti var: addımların ardıcıllığı hərflərlə yazılıb. Aşpaz Fidan heç bir nənəni incitmək istəmir. O, bir ümumi resept yazmaq istəyir ki, artıq addımları atanda oradan həm birinci, həm də ikinci nənənin resepti olduğu sıra ilə alınsın.\n\nBelə ümumi reseptdə ən azı neçə addım olmalıdır?",
+      "inputSpec": "İki sətir: hər birində kiçik latın hərflərindən ibarət bir resept (uzunluq 1-dən 2000-ə qədər).",
+      "outputSpec": "Ən qısa ümumi reseptin uzunluğu.",
+      "exampleInput": "dqsb\nqdsb",
+      "exampleOutput": "5",
+      "approach": "Hər iki reseptdə eyni sıra ilə gələn addımları bir dəfə yazmaq kifayətdir. Qənaət edilən addımların ən böyük sayı ortaq alt-ardıcıllığın (LCS) uzunluğudur, cavab isə n + m − LCS olur.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    string a, b;\n    cin >> a >> b;\n    int n = a.size(), m = b.size();\n    vector<vector<int>> lcs(n + 1, vector<int>(m + 1, 0));\n    for (int i = 1; i <= n; i++)\n        for (int j = 1; j <= m; j++) {\n            if (a[i - 1] == b[j - 1]) lcs[i][j] = lcs[i - 1][j - 1] + 1;\n            else lcs[i][j] = max(lcs[i - 1][j], lcs[i][j - 1]);\n        }\n    cout << n + m - lcs[n][m] << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week13",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Xəzinə və sehrli toz",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "0/1 çanta",
+        "DP"
+      ],
+      "statement": "Ələddin mağarada N xəzinə tapır. Hər birinin çəkisi və qiyməti var, çuvalı isə ən çoxu W kiloqram götürür. Cibində bir çimdik sehrli toz qalıb: onu yalnız bir əşyaya səpmək olar və həmin əşyanın çəkisi iki dəfə azalır (kəsr alınanda aşağı yuvarlaqlaşır). Qiyməti dəyişmir.\n\nƏləddin mağaradan ən çoxu nə qədər qiymətə malik xəzinə çıxara bilər?",
+      "inputSpec": "Birinci sətirdə N və W (1 ≤ N ≤ 100, 1 ≤ W ≤ 10000). Sonrakı N sətrin hər birində əşyanın çəkisi (1-dən 10000-ə qədər) və qiyməti (1-dən 10^6-ya qədər).",
+      "outputSpec": "Çıxarıla bilən xəzinənin ən böyük ümumi qiyməti.",
+      "exampleInput": "3 10\n12 100\n4 30\n5 40",
+      "exampleOutput": "130",
+      "approach": "Adi 0/1 çantanın halına bir işarə əlavə edin: toz istifadə olunub, ya yox. dp[0][w] tozsuz, dp[1][w] tozlu ən yaxşı qiymətdir. Hər əşya üçün keçidlər: götürmə, adi çəki ilə götür, yaxud toz hələ varsa yarı çəki ilə götür.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, W;\n    cin >> n >> W;\n    vector<long long> plain(W + 1, 0), dusted(W + 1, 0);\n    for (int i = 0; i < n; i++) {\n        int w;\n        long long price;\n        cin >> w >> price;\n        int half = w / 2;\n        for (int c = W; c >= 0; c--) {\n            if (c >= w) dusted[c] = max(dusted[c], dusted[c - w] + price);\n            if (c >= half) dusted[c] = max(dusted[c], plain[c - half] + price);\n            if (c >= w) plain[c] = max(plain[c], plain[c - w] + price);\n        }\n    }\n    cout << max(plain[W], dusted[W]) << \"\\n\";\n}"
     },
     {
       "topicSlug": "week14",
@@ -30873,6 +31610,63 @@
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    int n, m; cin >> n >> m;\n    vector<vector<int>> adj(n + 1);\n    for (int i = 0; i < m; i++) { int u, v; cin >> u >> v; adj[u].push_back(v); }\n    int vtx; cin >> vtx;\n    cout << adj[vtx].size() << \"\\n\";\n}"
     },
     {
+      "topicSlug": "week14",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "İki vedrə və bulaq",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "BFS",
+        "hallar qrafı"
+      ],
+      "statement": "Bulağın başında Rövşənin iki vedrəsi var: biri A litr, o biri B litr tutur. Vedrələrdə heç bir işarə yoxdur, ona görə Rövşən yalnız üç iş görə bilir: vedrəni ağzınacan doldurmaq, vedrəni tamam boşaltmaq, birindən o birinə su tökmək (ya birinci boşalana, ya da ikinci dolana qədər).\n\nVedrələr əvvəldə boşdur. Vedrələrin birində düz C litr su olması üçün ən azı neçə hərəkət lazımdır?",
+      "inputSpec": "Bir sətirdə üç tam ədəd A, B və C (1 ≤ A, B ≤ 500, 0 ≤ C ≤ 500).",
+      "outputSpec": "Hərəkətlərin ən az sayı. Mümkün deyilsə, -1.",
+      "exampleInput": "3 5 4",
+      "exampleOutput": "6",
+      "approach": "Burada qraf açıq verilməyib: təpələr (birinci vedrədəki su, ikinci vedrədəki su) cütləridir, kənarlar isə hərəkətlər. (0, 0) halından BFS başladın, vedrələrdən birində C litr olan ilk hal cavabı verir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int A, B, C;\n    cin >> A >> B >> C;\n    vector<vector<int>> dist(A + 1, vector<int>(B + 1, -1));\n    queue<pair<int,int>> q;\n    dist[0][0] = 0;\n    q.push({0, 0});\n    while (!q.empty()) {\n        int x = q.front().first, y = q.front().second;\n        q.pop();\n        if (x == C || y == C) { cout << dist[x][y] << \"\\n\"; return 0; }\n        int toB = min(x, B - y), toA = min(y, A - x);\n        vector<pair<int,int>> next = {\n            {A, y}, {x, B}, {0, y}, {x, 0}, {x - toB, y + toB}, {x + toA, y - toA}\n        };\n        for (auto s : next)\n            if (dist[s.first][s.second] == -1) {\n                dist[s.first][s.second] = dist[x][y] + 1;\n                q.push(s);\n            }\n    }\n    cout << -1 << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week14",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Tətil xəbəri",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "BFS",
+        "çoxmənbəli BFS"
+      ],
+      "statement": "Sabah məktəb bağlıdır! Bu xəbəri axşam K şagird eyni anda öyrənir. Hər dəqiqə xəbəri bilən hər kəs onu bütün dostlarına yazır və onlar növbəti dəqiqədən özləri də yaymağa başlayırlar.\n\nSinifdəki dostluqlar məlumdur. Neçə dəqiqədən sonra hamı xəbəri biləcək?",
+      "inputSpec": "Birinci sətirdə şagirdlərin sayı N, dostluqların sayı M və K (1 ≤ N ≤ 100000, 0 ≤ M ≤ 200000, 1 ≤ K ≤ N). İkinci sətirdə xəbəri əvvəldən bilən K fərqli şagirdin nömrəsi. Sonrakı M sətrin hər birində iki dostun nömrəsi.",
+      "outputSpec": "Hamının xəbəri bilməsi üçün lazım olan dəqiqələrin sayı. Kimsə xəbəri heç vaxt eşitməyəcəksə, -1.",
+      "exampleInput": "6 5 2\n1 6\n1 2\n2 3\n3 4\n4 5\n5 6",
+      "exampleOutput": "2",
+      "approach": "Hər başlanğıc şagird üçün ayrıca BFS lazım deyil. Hamısını məsafə 0 ilə eyni anda növbəyə qoyun: BFS hər şagirdə ən yaxın mənbədən çatan vaxtı tapır. Cavab ən böyük məsafədir, ziyarət olunmayan qalıbsa -1.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, m, k;\n    cin >> n >> m >> k;\n    vector<int> dist(n + 1, -1);\n    queue<int> q;\n    for (int i = 0; i < k; i++) {\n        int s;\n        cin >> s;\n        dist[s] = 0;\n        q.push(s);\n    }\n    vector<vector<int>> adj(n + 1);\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        adj[a].push_back(b);\n        adj[b].push_back(a);\n    }\n\n    int last = 0, reached = 0;\n    while (!q.empty()) {\n        int v = q.front();\n        q.pop();\n        reached++;\n        last = dist[v];\n        for (int u : adj[v])\n            if (dist[u] == -1) {\n                dist[u] = dist[v] + 1;\n                q.push(u);\n            }\n    }\n    cout << (reached == n ? last : -1) << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week14",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Şahmatdan qaçan at",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "BFS",
+        "şahmat"
+      ],
+      "statement": "Gecə yarısı şahmat taxtasındakı at canlanır və sevdiyi xanaya qaçmaq qərarına gəlir. Amma o yalnız öyrəşdiyi kimi hərəkət edə bilir: bir istiqamətdə iki, ona perpendikulyar istiqamətdə bir xana.\n\nTaxta N × N ölçüsündədir və at ondan kənara çıxa bilməz. Sevdiyi xanaya ən azı neçə gedişə çatar?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 500). İkinci sətirdə atın durduğu xananın sətri və sütunu, üçüncü sətirdə sevdiyi xananın sətri və sütunu (1-dən N-ə qədər).",
+      "outputSpec": "Gedişlərin ən az sayı. Çatmaq mümkün deyilsə, -1.",
+      "exampleInput": "8\n1 1\n8 8",
+      "exampleOutput": "6",
+      "approach": "Hər xana qrafın təpəsidir, atın mümkün 8 gedişi isə kənarlardır. Başlanğıc xanadan BFS edin. Kiçik taxtalarda bəzi xanalara heç vaxt çatmaq olmur.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, r1, c1, r2, c2;\n    cin >> n >> r1 >> c1 >> r2 >> c2;\n    int dr[] = {1, 1, -1, -1, 2, 2, -2, -2};\n    int dc[] = {2, -2, 2, -2, 1, -1, 1, -1};\n\n    vector<vector<int>> dist(n + 1, vector<int>(n + 1, -1));\n    queue<pair<int,int>> q;\n    dist[r1][c1] = 0;\n    q.push({r1, c1});\n    while (!q.empty()) {\n        int r = q.front().first, c = q.front().second;\n        q.pop();\n        for (int k = 0; k < 8; k++) {\n            int x = r + dr[k], y = c + dc[k];\n            if (x < 1 || y < 1 || x > n || y > n || dist[x][y] != -1) continue;\n            dist[x][y] = dist[r][c] + 1;\n            q.push({x, y});\n        }\n    }\n    cout << dist[r2][c2] << \"\\n\";\n}"
+    },
+    {
       "topicSlug": "week15",
       "orderIndex": 1,
       "subgroupLabel": null,
@@ -32681,6 +33475,64 @@
       "exampleOutput": "4",
       "approach": "DFS ilə hər komponent NÖVBƏLƏŞƏN (0/1) rənglə boyanır (hər YENİ komponent 0-dan başlayır); sonda rəngi 0 olan təpələr sayılır.",
       "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\nvector<vector<int>> adj;\nvector<int> color;\nvoid dfs(int u, int c){\n    color[u] = c;\n    for (int v : adj[u]) if (color[v] == -1) dfs(v, 1 - c);\n}\nint main(){\n    int n, m; cin >> n >> m;\n    adj.assign(n + 1, {});\n    for (int i = 0; i < m; i++) {\n        int u, v; cin >> u >> v;\n        adj[u].push_back(v);\n        adj[v].push_back(u);\n    }\n    color.assign(n + 1, -1);\n    for (int i = 1; i <= n; i++) if (color[i] == -1) dfs(i, 0);\n    int cnt = 0;\n    for (int i = 1; i <= n; i++) if (color[i] == 0) cnt++;\n    cout << cnt << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week15",
+      "orderIndex": 101,
+      "subgroupLabel": null,
+      "title": "Qarışan paltolar",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DFS",
+        "dövr",
+        "permutasiya"
+      ],
+      "statement": "Teatrın qarderobunda işıq sönür və N tamaşaçının paltoları tamam qarışır: indi i-ci tamaşaçının əlində A[i]-ci tamaşaçının paltosu var. Hər kəsə öz paltosu lazımdır. Bir dəyişmədə istənilən iki tamaşaçı əllərindəki paltoları bir-birinə verir.\n\nHamının öz paltosunu alması üçün ən azı neçə dəyişmə lazımdır?",
+      "inputSpec": "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə 1-dən N-ə qədər fərqli ədədlər: A[1], A[2], ..., A[N].",
+      "outputSpec": "Dəyişmələrin ən az sayı.",
+      "exampleInput": "5\n2 3 1 5 4",
+      "exampleOutput": "3",
+      "approach": "i-dən A[i]-yə ox çəkin: qraf ayrı-ayrı dövrlərə bölünür. Uzunluğu L olan dövrü düzəltmək üçün L − 1 dəyişmə lazımdır, çünki bir dəyişmə dövrlərin sayını ən çoxu bir artırır. Cavab N − (dövrlərin sayı).",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n;\n    cin >> n;\n    vector<int> a(n + 1);\n    for (int i = 1; i <= n; i++) cin >> a[i];\n\n    vector<bool> visited(n + 1, false);\n    int cycles = 0;\n    for (int i = 1; i <= n; i++) {\n        if (visited[i]) continue;\n        cycles++;\n        for (int v = i; !visited[v]; v = a[v]) visited[v] = true;\n    }\n    cout << n - cycles << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week15",
+      "orderIndex": 102,
+      "subgroupLabel": null,
+      "title": "Küsülülər və iki avtobus",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DFS",
+        "iki hissəli qraf"
+      ],
+      "statement": "Məktəb N şagirdi iki avtobusla gəzintiyə aparır. Amma bəzi şagirdlər küsülüdür və onları eyni avtobusa mindirmək olmaz. Birinci avtobusda kondisioner var, ona görə direktor oraya mümkün qədər çox şagird mindirmək istəyir. Avtobuslar istənilən sayda şagird tutur və boş da qala bilər.\n\nBirinci avtobusa ən çoxu neçə şagird minə bilər?",
+      "inputSpec": "Birinci sətirdə N və küsülü cütlərin sayı M (1 ≤ N ≤ 100000, 0 ≤ M ≤ 200000). Sonrakı M sətrin hər birində küsülü iki fərqli şagirdin nömrəsi.",
+      "outputSpec": "Birinci avtobusdakı şagirdlərin ən böyük sayı. Şagirdləri iki avtobusa bölmək mümkün deyilsə, -1.",
+      "exampleInput": "5 3\n1 2\n1 3\n4 5",
+      "exampleOutput": "3",
+      "approach": "Küsülülük qrafının hər komponentini iki rəngə boyayın. Bir komponent daxilində bölgü birqiymətlidir, yalnız rəngləri dəyişmək olar. Ona görə hər komponentdən çoxluq təşkil edən rəngi birinci avtobusa göndərin. Eyni rəngli iki küsülü tapılsa, cavab -1-dir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, m;\n    cin >> n >> m;\n    vector<vector<int>> adj(n + 1);\n    for (int i = 0; i < m; i++) {\n        int a, b;\n        cin >> a >> b;\n        adj[a].push_back(b);\n        adj[b].push_back(a);\n    }\n\n    vector<int> color(n + 1, -1);\n    int total = 0;\n    for (int s = 1; s <= n; s++) {\n        if (color[s] != -1) continue;\n        int cnt[2] = {0, 0};\n        stack<int> st;              // rekursiyasız DFS\n        st.push(s);\n        color[s] = 0;\n        while (!st.empty()) {\n            int v = st.top();\n            st.pop();\n            cnt[color[v]]++;\n            for (int u : adj[v]) {\n                if (color[u] == -1) {\n                    color[u] = 1 - color[v];\n                    st.push(u);\n                } else if (color[u] == color[v]) {\n                    cout << -1 << \"\\n\";\n                    return 0;\n                }\n            }\n        }\n        total += max(cnt[0], cnt[1]);\n    }\n    cout << total << \"\\n\";\n}"
+    },
+    {
+      "topicSlug": "week15",
+      "orderIndex": 103,
+      "subgroupLabel": null,
+      "title": "Göl, yoxsa dəniz?",
+      "difficulty": "mid",
+      "tags": [
+        "hekayə",
+        "DFS",
+        "grid"
+      ],
+      "statement": "Kosmonavt adanın fotosunu çəkib. Şəkil N × M xanadan ibarətdir: ~ su, # qurudur. Tərəfi ortaq olan su xanaları eyni su hövzəsinə aiddir. Coğrafiya müəlliminin qaydası sadədir: hövzə şəklin kənarına çatırsa, o, dənizin bir hissəsidir. Hər tərəfdən quru ilə əhatə olunubsa, göldür.\n\nŞəkildə neçə göl var?",
+      "inputSpec": "Birinci sətirdə N və M (1 ≤ N, M ≤ 500). Sonrakı N sətrin hər birində ~ və # simvollarından ibarət M uzunluqlu sətir.",
+      "outputSpec": "Göllərin sayı.",
+      "exampleInput": "5 6\n######\n#~##~~\n#~####\n###~##\n######",
+      "exampleOutput": "2",
+      "approach": "Hər ziyarət olunmamış su xanasından DFS başladın və yol boyu hövzənin kənar xanaya toxunub-toxunmadığını yadda saxlayın. Toxunmayan hövzələri sayın. Hövzənin bir xanası kənardadırsa, bütün hövzə dənizdir.",
+      "referenceSolution": "#include <bits/stdc++.h>\nusing namespace std;\n\nint main(){\n    int n, m;\n    cin >> n >> m;\n    vector<string> g(n);\n    for (string &row : g) cin >> row;\n\n    int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};\n    int lakes = 0;\n    for (int i = 0; i < n; i++)\n        for (int j = 0; j < m; j++) {\n            if (g[i][j] != '~') continue;\n            bool sea = false;\n            stack<pair<int,int>> st;    // rekursiyasız DFS\n            st.push({i, j});\n            g[i][j] = '#';\n            while (!st.empty()) {\n                int r = st.top().first, c = st.top().second;\n                st.pop();\n                if (r == 0 || c == 0 || r == n - 1 || c == m - 1) sea = true;\n                for (int k = 0; k < 4; k++) {\n                    int x = r + dr[k], y = c + dc[k];\n                    if (x < 0 || y < 0 || x >= n || y >= m || g[x][y] != '~') continue;\n                    g[x][y] = '#';\n                    st.push({x, y});\n                }\n            }\n            if (!sea) lakes++;\n        }\n    cout << lakes << \"\\n\";\n}"
     }
   ]
 }

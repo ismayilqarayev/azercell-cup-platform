@@ -55,7 +55,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     // Token hələ etibarlı olsa da, hesab sonradan deaktiv edilibsə (və ya müəllimin təsdiqi
                     // götürülübsə) sorğu "giriş edilməyib" sayılır — 401 alan frontend sessiyanı silir.
                     // Əks halda bloklanmış istifadəçi tokenin müddəti bitənə qədər (12 saat) işləməyə davam edirdi.
-                    if (userDetails instanceof UserPrincipal principal && !principal.canSignIn()) {
+                    // Parol dəyişibsə də eynidir: köhnə parolla alınmış token artıq keçərli deyil.
+                    if (userDetails instanceof UserPrincipal principal
+                        && (!principal.canSignIn() || !jwtService.matchesCurrentPassword(token, principal.getUser()))) {
                         filterChain.doFilter(request, response);
                         return;
                     }

@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>15</span> — Test Vərəqi</h1>
-    <p>Mövzu: DFS (dərinlik üzrə axtarış), bağlantı komponentlərinin tapılması, visited massivi, yönəlmiş/yönəlməmiş qrafda dövr yoxlaması, iki hissəli qraf. Aşağıdakı 100 məsələ yalnız Mövzu 15-in mövzularına əsaslanır. Təpələr 1-dən N-ə qədər nömrələnib.</p>
+    <p>Mövzu: DFS (dərinlik üzrə axtarış), bağlantı komponentlərinin tapılması, visited massivi, yönəlmiş/yönəlməmiş qrafda dövr yoxlaması, iki hissəli qraf. Aşağıdakı 103 məsələ yalnız Mövzu 15-in mövzularına əsaslanır. Təpələr 1-dən N-ə qədər nömrələnib.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -3629,6 +3629,127 @@ int main(){
     for (int i = 1; i <= n; i++) if (color[i] == 0) cnt++;
     cout << cnt << "\\n";
 }`},
+  {
+    title: "Qarışan paltolar",
+    difficulty: "mid",
+    tags: ["hekayə", "DFS", "dövr", "permutasiya"],
+    statement: "Teatrın qarderobunda işıq sönür və N tamaşaçının paltoları tamam qarışır: indi i-ci tamaşaçının əlində A[i]-ci tamaşaçının paltosu var. Hər kəsə öz paltosu lazımdır. Bir dəyişmədə istənilən iki tamaşaçı əllərindəki paltoları bir-birinə verir.<br><br>Hamının öz paltosunu alması üçün ən azı neçə dəyişmə lazımdır?",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə 1-dən N-ə qədər fərqli ədədlər: A[1], A[2], ..., A[N].",
+    output: "Dəyişmələrin ən az sayı.",
+    example: {in:"5\n2 3 1 5 4", out:"3"},
+    approach: "i-dən A[i]-yə ox çəkin: qraf ayrı-ayrı dövrlərə bölünür. Uzunluğu L olan dövrü düzəltmək üçün L − 1 dəyişmə lazımdır, çünki bir dəyişmə dövrlərin sayını ən çoxu bir artırır. Cavab N − (dövrlərin sayı).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<int> a(n + 1);
+    for (int i = 1; i <= n; i++) cin >> a[i];
+
+    vector<bool> visited(n + 1, false);
+    int cycles = 0;
+    for (int i = 1; i <= n; i++) {
+        if (visited[i]) continue;
+        cycles++;
+        for (int v = i; !visited[v]; v = a[v]) visited[v] = true;
+    }
+    cout << n - cycles << "\\n";
+}`},
+  {
+    title: "Küsülülər və iki avtobus",
+    difficulty: "mid",
+    tags: ["hekayə", "DFS", "iki hissəli qraf"],
+    statement: "Məktəb N şagirdi iki avtobusla gəzintiyə aparır. Amma bəzi şagirdlər küsülüdür və onları eyni avtobusa mindirmək olmaz. Birinci avtobusda kondisioner var, ona görə direktor oraya mümkün qədər çox şagird mindirmək istəyir. Avtobuslar istənilən sayda şagird tutur və boş da qala bilər.<br><br>Birinci avtobusa ən çoxu neçə şagird minə bilər?",
+    input: "Birinci sətirdə N və küsülü cütlərin sayı M (1 ≤ N ≤ 100000, 0 ≤ M ≤ 200000). Sonrakı M sətrin hər birində küsülü iki fərqli şagirdin nömrəsi.",
+    output: "Birinci avtobusdakı şagirdlərin ən böyük sayı. Şagirdləri iki avtobusa bölmək mümkün deyilsə, -1.",
+    example: {in:"5 3\n1 2\n1 3\n4 5", out:"3"},
+    approach: "Küsülülük qrafının hər komponentini iki rəngə boyayın. Bir komponent daxilində bölgü birqiymətlidir, yalnız rəngləri dəyişmək olar. Ona görə hər komponentdən çoxluq təşkil edən rəngi birinci avtobusa göndərin. Eyni rəngli iki küsülü tapılsa, cavab -1-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, m;
+    cin >> n >> m;
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+
+    vector<int> color(n + 1, -1);
+    int total = 0;
+    for (int s = 1; s <= n; s++) {
+        if (color[s] != -1) continue;
+        int cnt[2] = {0, 0};
+        stack<int> st;              // rekursiyasız DFS
+        st.push(s);
+        color[s] = 0;
+        while (!st.empty()) {
+            int v = st.top();
+            st.pop();
+            cnt[color[v]]++;
+            for (int u : adj[v]) {
+                if (color[u] == -1) {
+                    color[u] = 1 - color[v];
+                    st.push(u);
+                } else if (color[u] == color[v]) {
+                    cout << -1 << "\\n";
+                    return 0;
+                }
+            }
+        }
+        total += max(cnt[0], cnt[1]);
+    }
+    cout << total << "\\n";
+}`},
+  {
+    title: "Göl, yoxsa dəniz?",
+    difficulty: "mid",
+    tags: ["hekayə", "DFS", "grid"],
+    statement: "Kosmonavt adanın fotosunu çəkib. Şəkil N × M xanadan ibarətdir: ~ su, # qurudur. Tərəfi ortaq olan su xanaları eyni su hövzəsinə aiddir. Coğrafiya müəlliminin qaydası sadədir: hövzə şəklin kənarına çatırsa, o, dənizin bir hissəsidir. Hər tərəfdən quru ilə əhatə olunubsa, göldür.<br><br>Şəkildə neçə göl var?",
+    input: "Birinci sətirdə N və M (1 ≤ N, M ≤ 500). Sonrakı N sətrin hər birində ~ və # simvollarından ibarət M uzunluqlu sətir.",
+    output: "Göllərin sayı.",
+    example: {in:"5 6\n######\n#~##~~\n#~####\n###~##\n######", out:"2"},
+    approach: "Hər ziyarət olunmamış su xanasından DFS başladın və yol boyu hövzənin kənar xanaya toxunub-toxunmadığını yadda saxlayın. Toxunmayan hövzələri sayın. Hövzənin bir xanası kənardadırsa, bütün hövzə dənizdir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, m;
+    cin >> n >> m;
+    vector<string> g(n);
+    for (string &row : g) cin >> row;
+
+    int dr[] = {1, -1, 0, 0}, dc[] = {0, 0, 1, -1};
+    int lakes = 0;
+    for (int i = 0; i < n; i++)
+        for (int j = 0; j < m; j++) {
+            if (g[i][j] != '~') continue;
+            bool sea = false;
+            stack<pair<int,int>> st;    // rekursiyasız DFS
+            st.push({i, j});
+            g[i][j] = '#';
+            while (!st.empty()) {
+                int r = st.top().first, c = st.top().second;
+                st.pop();
+                if (r == 0 || c == 0 || r == n - 1 || c == m - 1) sea = true;
+                for (int k = 0; k < 4; k++) {
+                    int x = r + dr[k], y = c + dc[k];
+                    if (x < 0 || y < 0 || x >= n || y >= m || g[x][y] != '~') continue;
+                    g[x][y] = '#';
+                    st.push({x, y});
+                }
+            }
+            if (!sea) lakes++;
+        }
+    cout << lakes << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -3771,6 +3892,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/098_iki_hisseli_balans.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/099_iki_hisseli_balans.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/100_iki_hisseli_balans.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/101_qarisan_paltolar.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/102_iki_avtobus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu15/103_gol_yoxsa_deniz.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

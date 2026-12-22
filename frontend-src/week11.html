@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>11</span> — Test Vərəqi</h1>
-    <p>Mövzu: greedy-nin əsas fikri (hər addımda lokal optimal seçim), fəaliyyət seçimi, sikkə problemi, interval birləşdirmə/örtmə, iş planlaşdırma, sort ilə birgə istifadə. Aşağıdakı 100 məsələ yalnız Mövzu 11-in mövzularına əsaslanır.</p>
+    <p>Mövzu: greedy-nin əsas fikri (hər addımda lokal optimal seçim), fəaliyyət seçimi, sikkə problemi, interval birləşdirmə/örtmə, iş planlaşdırma, sort ilə birgə istifadə. Aşağıdakı 103 məsələ yalnız Mövzu 11-in mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2549,6 +2549,96 @@ int main(){
     }
     cout << cnt << "\\n";
 }`},
+  {
+    title: "Gecə körpüsü",
+    difficulty: "mid",
+    tags: ["hekayə", "greedy", "sort"],
+    statement: "N dost qaranlıq gecədə köhnə körpünün qarşısındadır. Körpü eyni anda ən çoxu iki nəfəri saxlayır, dostların isə cəmi bir fənəri var və fənərsiz körpüyə çıxmaq olmaz. Fənəri atmaq da olmaz, onu kimsə geri gətirməlidir.<br><br>Hər dostun körpünü keçmə vaxtı məlumdur. İki nəfər birlikdə gedəndə yavaş olanın sürəti ilə gedirlər. Hamının qarşı tərəfə keçməsi üçün ən azı neçə dəqiqə lazımdır?",
+    input: "Birinci sətirdə dostların sayı N (1 ≤ N ≤ 1000). İkinci sətirdə N tam ədəd: hər dostun körpünü keçmə vaxtı, dəqiqə ilə (1-dən 10^6-ya qədər).",
+    output: "Hamının keçməsi üçün lazım olan ən az vaxt.",
+    example: {in:"4\n1 2 5 10", out:"17"},
+    approach: "Vaxtları sıralayın və hər addımda iki ən yavaş dostu keçirin. Bunun iki yolu var: ən sürətli dost hərəsini ayrıca ötürür, yaxud iki ən sürətli dost fənəri daşıyır və iki yavaş birlikdə keçir. Hər dəfə ucuzunu seçin, 3 və daha az dost qalanda ayrıca hesablayın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    sort(a.begin(), a.end());
+
+    long long total = 0;
+    while (n > 3) {
+        long long escort = 2 * a[0] + a[n - 2] + a[n - 1];
+        long long together = a[0] + 2 * a[1] + a[n - 1];
+        total += min(escort, together);
+        n -= 2;
+    }
+    if (n == 3) total += a[0] + a[1] + a[2];
+    else total += a[n - 1];
+    cout << total << "\\n";
+}`},
+  {
+    title: "Səhrada karvan",
+    difficulty: "mid",
+    tags: ["hekayə", "greedy"],
+    statement: "Karvan uzunluğu L kilometr olan səhranı keçir. Dəvələr doyunca su içəndən sonra ən çoxu T kilometr yol gedə bilir. Yolda N quyu var və hər quyuda dayanmaq vaxt aparır, ona görə karvanbaşı mümkün qədər az dayanmaq istəyir.<br><br>Karvan yola çıxanda dəvələr doyunca su içib. Səhranı keçmək üçün ən azı neçə quyuda dayanmaq lazımdır?",
+    input: "Birinci sətirdə N, L və T (1 ≤ N ≤ 100000, 2 ≤ L ≤ 10^9, 1 ≤ T ≤ 10^9). İkinci sətirdə N fərqli tam ədəd: quyuların başlanğıcdan məsafələri (1-dən L − 1-ə qədər, istənilən sırada).",
+    output: "Dayanacaqların ən az sayı. Səhranı keçmək mümkün deyilsə, -1.",
+    example: {in:"5 25 10\n14 4 9 21 18", out:"2"},
+    approach: "Quyuları sıralayın. Hər dəfə çata bildiyiniz ən uzaq quyuya qədər dayanmadan gedin: daha tez dayanmaq heç vaxt üstünlük vermir. Növbəti nöqtəyə (quyuya və ya səhranın sonuna) çatmaq mümkün deyilsə, sonuncu keçdiyiniz quyuda dayanın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, len, t;
+    cin >> n >> len >> t;
+    vector<long long> w(n);
+    for (auto &x : w) cin >> x;
+    sort(w.begin(), w.end());
+    w.push_back(len);
+
+    long long lastDrink = 0, prev = 0;
+    int stops = 0;
+    for (long long x : w) {
+        if (x - prev > t) { cout << -1 << "\\n"; return 0; }
+        if (x - lastDrink > t) { lastDrink = prev; stops++; }
+        prev = x;
+    }
+    cout << stops << "\\n";
+}`},
+  {
+    title: "Limonad köşkü",
+    difficulty: "easy",
+    tags: ["hekayə", "greedy", "qalıq pul"],
+    statement: "Balaca Tural limonad satır. Bir stəkan 5 manatdır. Müştərilər növbə ilə gəlir, hər biri bir stəkan alır və 5, 10 və ya 20 manatlıq bir əskinas verir. Tural hər müştəriyə qalığı dərhal qaytarmalıdır, amma səhər kassası tamam boşdur.<br><br>Tural bütün müştərilərə qalığı qaytara biləcəkmi?",
+    input: "Birinci sətirdə müştərilərin sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N ədəd: növbə ilə verilən əskinaslar (5, 10 və ya 20).",
+    output: "Hamıya qalıq çatırsa \"BELE\", əks halda \"XEYR\".",
+    example: {in:"5\n5 5 5 10 20", out:"BELE"},
+    approach: "5 manatlıq ən qiymətli əskinasdır, çünki hər qalıqda işə yarayır. Ona görə 20 manata qalıq verəndə əvvəl 10 + 5, yalnız o mümkün olmayanda 5 + 5 + 5 verin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    int five = 0, ten = 0;
+    bool ok = true;
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        if (x == 5) five++;
+        else if (x == 10) { five--; ten++; }
+        else if (ten > 0) { ten--; five--; }
+        else five -= 3;
+        if (five < 0) ok = false;
+    }
+    cout << (ok ? "BELE" : "XEYR") << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2691,6 +2781,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/098_intervalla_ortme_sayi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/099_intervalla_ortme_sayi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/100_intervalla_ortme_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/101_gece_korpusu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/102_sehrada_karvan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu11/103_limonad_kosku.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

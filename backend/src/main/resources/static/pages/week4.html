@@ -1,0 +1,3894 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mövzu 4 — Test: Riyazi əsaslar II (Rəqəmlər, modul aritmetika, dərəcə, kombinatorika, overflow, bölənlər)</title>
+<style>
+  :root{
+    /* DARK MODE: sabit (daimi) tünd tema. */
+    --blueprint-deep:   #0B0D12;
+    --grid-line:        rgba(255, 255, 255, 0.08);
+    --grid-line-strong: rgba(255, 255, 255, 0.16);
+    --paper:            #151822;
+    --paper-warm:       #1B1E27;
+    --well:             #1E2230;
+    --ink:              #F2F3F7;
+    --ink-soft:         #9AA3B2;
+    --gold:             #3FC4DE;
+    --gold-bright:      #26D2FF;
+    --on-accent:        #001529;
+    --bronze:           #E2A64D;
+    --bronze-text:      #E2A64D;
+    --green:            #4ADFB9;
+    --green-text:       #4ADFB9;
+    --mono: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--blueprint-deep); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  body{
+    background-image: none;
+    background-attachment: fixed;
+  }
+  .wrap{ max-width:1360px; margin:0 auto; padding:36px 28px 100px; }
+
+  .titleblock{
+    border:2px solid var(--gold);
+    position:relative;
+    padding:26px 24px 20px;
+    margin-bottom:36px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.03), transparent 60%);
+  }
+  .titleblock::before{
+    content:"AZ-CUP / MÖVZU-01 TEST SHEET / REV. 2026";
+    position:absolute; top:-11px; left:20px;
+    background:var(--blueprint-deep);
+    padding:0 10px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--gold-bright);
+  }
+  .titleblock h1{
+    font-family:var(--mono);
+    font-size:clamp(24px,4.5vw,36px);
+    line-height:1.2;
+    margin:8px 0 8px;
+    color:var(--ink);
+    letter-spacing:-0.5px;
+  }
+  .titleblock h1 span{ color:var(--gold-bright); }
+  .titleblock p{ color:var(--ink-soft); font-size:14.5px; line-height:1.6; max-width:920px; margin:0 0 16px; }
+  .specs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); border-top:1px solid var(--grid-line-strong); }
+  .specs div{ padding:10px 14px; border-right:1px solid var(--grid-line-strong); }
+  .specs div:last-child{ border-right:none; }
+  .specs .k{ font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--gold-bright); text-transform:uppercase; margin-bottom:3px; }
+  .specs .v{ font-size:14px; font-weight:600; color:var(--ink); }
+
+  .section-label{
+    font-family:var(--mono); font-size:11px; letter-spacing:3px; color:var(--gold-bright);
+    text-transform:uppercase; display:flex; align-items:center; gap:12px; margin:44px 0 16px;
+  }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--grid-line-strong); }
+
+  .problem{
+    background:var(--paper); color:var(--ink); border-radius:2px; margin-bottom:12px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.2); overflow:hidden;
+  }
+  .problem-head{
+    display:flex; align-items:center; gap:14px; padding:16px 18px;
+    cursor:pointer; user-select:none; transition:background 0.15s ease;
+  }
+  .problem-head:hover{ background:rgba(18,19,26,0.03); }
+  .problem-num{
+    font-family:var(--mono); font-size:12px; color:var(--on-accent); background:var(--bronze);
+    padding:5px 9px; border-radius:2px; flex-shrink:0; letter-spacing:1px;
+  }
+  .problem-main{ flex:1; min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+  .problem-main h3{ margin:0; font-size:16px; }
+  .difficulty{ display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:700; }
+  .difficulty.easy{ color:var(--green-text); }
+  .difficulty.mid{ color:var(--bronze-text); }
+  .problem-chevron{
+    font-family:var(--mono); font-size:13px; color:var(--ink-soft); flex-shrink:0;
+    transition:transform 0.2s ease, color 0.2s ease;
+  }
+  .problem.expanded .problem-chevron{ transform:rotate(180deg); color:var(--gold-bright); }
+  .problem-body{
+    padding:0 18px 16px; grid-template-columns:minmax(0,1fr) minmax(380px,1.1fr); gap:28px; align-items:start;
+    display:none;
+  }
+  .problem.expanded .problem-body{ display:grid; }
+  .problem-left{ min-width:0; }
+  .problem-right{ position:sticky; top:16px; }
+  @media (max-width: 900px){
+    .problem-body{ grid-template-columns:1fr; }
+    .problem-right{ position:static; }
+  }
+  .problem-body p{ font-size:14px; line-height:1.65; margin:0 0 10px; color:var(--ink); }
+  .io-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+  .io-box{ background:var(--paper-warm); border-radius:2px; padding:10px 12px; }
+  .io-box .lbl{ font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--bronze-text); margin-bottom:4px; }
+  .io-box pre{ margin:0; font-family:var(--mono); font-size:13px; color:var(--ink); white-space:pre-wrap; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+  .tag{ font-family:var(--mono); font-size:10.5px; background:rgba(15,34,51,0.08); color:var(--ink); padding:3px 8px; border-radius:20px; border:1px solid rgba(15,34,51,0.15); }
+
+  .reveal-btn{
+    display:inline-flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; user-select:none;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:1px; color:var(--bronze-text);
+    border:1px solid var(--bronze); border-radius:20px; padding:6px 12px; background:transparent;
+    text-decoration:none; transition:background 0.15s ease, color 0.15s ease;
+  }
+  .reveal-btn:hover{ background:rgba(154,107,60,0.08); }
+  .reveal-btn .arrow{ display:inline-block; }
+
+  /* ---------- Admin üçün "Gizli test halları" paneli ----------
+     Yalnız ADMIN roluna görünür (bax: canManageHiddenTests()) — şagird və müəllim
+     bunu heç vaxt görmür, çünki panel HTML-i render zamanı ümumiyyətlə
+     əlavə olunmur (CSS ilə gizlətmə deyil). */
+  .admin-tc-panel{
+    margin-top:14px; padding:12px 14px; background:rgba(255,122,0,0.05);
+    border:1px solid rgba(255,122,0,0.25); border-radius:4px;
+  }
+  .admin-tc-list{ margin-bottom:8px; }
+  .admin-tc-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:6px 0; border-bottom:1px solid var(--grid-line);
+    font-family:var(--mono); font-size:11.5px; color:var(--ink-soft);
+  }
+  .admin-tc-item:last-child{ border-bottom:none; }
+  .admin-tc-remove{
+    font-family:var(--mono); font-size:11px; color:#e08080; background:transparent;
+    border:1px solid rgba(200,80,80,0.4); border-radius:14px; padding:3px 9px;
+    cursor:pointer; flex-shrink:0;
+  }
+  .admin-tc-add{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .admin-tc-input{
+    width:100%; font-family:var(--mono); font-size:12px;
+    background:var(--paper); color:var(--ink); border:1px solid var(--grid-line-strong);
+    border-radius:4px; padding:6px 8px; resize:vertical; box-sizing:border-box;
+  }
+  .admin-tc-btn{
+    align-self:flex-start; font-family:var(--mono); font-size:11.5px; font-weight:600;
+    background:var(--bronze); color:var(--on-accent); border:none; border-radius:16px;
+    padding:6px 14px; cursor:pointer;
+  }
+
+  .solution-inner{
+    background:var(--well); border-left:3px solid var(--green); border-radius:3px;
+    padding:12px 14px; margin:10px 0;
+  }
+  /* Həll panelinin içindəki yanaşma izahı (approach) — mono deyil, adi mətn şrifti */
+  .solution-inner .approach{ font-family:var(--sans); font-size:13px; line-height:1.6; color:#dce8ee; margin:0; }
+  .solution-inner .approach b{ color:#f2c14e; }
+  .solution-inner .sub-label{
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#6fa0bd; margin:0 0 6px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+
+  .solved-badge{
+    display:inline-block; font-family:var(--mono); font-size:10.5px; padding:2px 8px; margin-left:6px;
+    border-radius:20px; background:rgba(63,143,95,0.18); color:var(--green-text); border:1px solid rgba(63,143,95,0.4);
+  }
+  .submit-panel{ margin:14px 0 0; }
+  .code-editor{ position:relative; }
+  .code-gutter{
+    position:absolute; top:0; left:0; bottom:0; width:34px;
+    background:rgba(18,19,26,0.02); border:1px solid var(--grid-line-strong); border-right:none;
+    border-radius:4px 0 0 4px; font-family:var(--mono); font-size:12.5px; line-height:1.5;
+    color:#4d7188; text-align:right; padding:10px 6px 10px 0; overflow:hidden;
+    white-space:pre; user-select:none; pointer-events:none; transition:border-color 0.15s ease;
+  }
+  .code-editor:focus-within .code-gutter{ border-color:var(--gold); }
+  .code-input{
+    width:100%; min-height:65vh; font-family:var(--mono); font-size:12.5px; line-height:1.5;
+    background:var(--paper); color:var(--ink); border:1px solid var(--grid-line-strong);
+    border-radius:4px; padding:10px 12px 10px 44px; resize:vertical; outline:none; box-sizing:border-box;
+    white-space:pre; overflow:auto;
+  }
+  .code-input:focus{ border-color:var(--gold); }
+  .submit-row{ display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+  .submit-btn{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:0.5px;
+    background:var(--gold-bright); color:var(--on-accent); border:none; border-radius:20px;
+    padding:8px 16px; cursor:pointer; transition:background 0.15s ease, opacity 0.15s ease;
+  }
+  .submit-btn:hover{ background:var(--gold); }
+  .submit-btn:disabled{ opacity:0.6; cursor:default; }
+  .submit-hint{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .verdict{ margin-top:10px; display:none; }
+  .verdict.show{ display:block; }
+  .verdict-badge{
+    display:inline-block; font-family:var(--mono); font-size:11.5px; font-weight:700; letter-spacing:0.5px;
+    padding:5px 12px; border-radius:20px; margin-bottom:8px;
+  }
+  .verdict-badge.ACCEPTED{ background:rgba(63,143,95,0.18); color:var(--green-text); border:1px solid rgba(63,143,95,0.4); }
+  .verdict-badge.WRONG_ANSWER{ background:rgba(200,80,80,0.16); color:#e08080; border:1px solid rgba(200,80,80,0.4); }
+  .verdict-badge.COMPILE_ERROR{ background:rgba(255,161,22,0.16); color:var(--bronze-text); border:1px solid rgba(255,161,22,0.4); }
+  .verdict-badge.RUNTIME_ERROR{ background:rgba(200,80,80,0.16); color:#e08080; border:1px solid rgba(200,80,80,0.4); }
+  .verdict-badge.TIME_LIMIT_EXCEEDED{ background:rgba(150,110,220,0.16); color:#b79ce8; border:1px solid rgba(150,110,220,0.4); }
+  .history-btn{
+    font-family:var(--mono); font-size:11px; background:transparent; color:var(--ink-soft);
+    border:1px solid var(--grid-line-strong); border-radius:16px; padding:6px 12px; cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .history-btn:hover{ background:rgba(75,139,190,0.1); color:var(--ink); border-color:#6fb1e0; }
+  .history-list{ display:none; margin-top:10px; }
+  .history-list.show{ display:block; }
+  .history-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:6px 10px; border-bottom:1px solid rgba(15,34,51,0.08); font-size:12px;
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .history-item .verdict-badge{ font-size:10px; padding:3px 9px; margin:0; }
+  .history-time{ font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); white-space:nowrap; }
+  .history-empty{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
+
+  .footer{ margin-top:56px; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:1.5px; color:var(--ink-soft); }
+
+  .author-card{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    margin-top:28px; padding:16px; border-top:1px solid var(--grid-line-strong);
+  }
+  .author-card img{
+    width:52px; height:52px; border-radius:50%; object-fit:cover;
+    border:2px solid var(--gold-bright); flex-shrink:0;
+  }
+  .author-card .author-text{ text-align:left; }
+  .author-card .author-role{
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--gold-bright); margin:0 0 2px;
+  }
+  .author-card .author-name{ font-size:15px; font-weight:600; color:var(--ink); margin:0; }
+
+  /* ---------- HƏLL PANELİ DAXİLİNDƏKİ RƏNGLİ KOD BLOKU ---------- */
+  .code-block{
+    background:transparent; font-family:var(--mono); border-radius:3px;
+    overflow-x:auto; margin:0; padding:4px 0;
+  }
+  .solution-code{
+    background:var(--ink); border-radius:4px; padding:6px 10px;
+    border-left:3px solid var(--green);
+  }
+  .code-line{ display:flex; gap:8px; padding:1px 0; white-space:pre; }
+  .code-line .line-no{ flex-shrink:0; width:16px; text-align:right; font-size:11px; color:#4d7188; user-select:none; }
+  .code-line code{ font-family:var(--mono); font-size:12.5px; line-height:1.6; color:#cfe3ee; white-space:pre; }
+  .code-block .cmt{ color:#7fa6bd; font-style:italic; }
+  .code-block .kw{ color:#f2c14e; font-weight:600; }
+  .code-block .tp{ color:#8fd0a8; }
+  .code-block .str{ color:#e0b96b; }
+  .code-block .num{ color:#c9a0dc; }
+  .code-block .pp{ color:#e0708a; }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+
+  @media (max-width: 480px){
+    .wrap{ padding:24px 12px 80px; }
+    .io-grid{ grid-template-columns:1fr; }
+    .specs{ grid-template-columns:1fr 1fr; }
+    .titleblock{ padding:22px 16px 16px; }
+    .problem-head{ padding:14px 12px; gap:10px; }
+  }
+
+  .reveal-btn:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+  .confirm-overlay{
+    position:fixed; inset:0; z-index:200; display:none;
+    align-items:center; justify-content:center;
+    background:rgba(13,36,56,0.72); backdrop-filter:blur(2px);
+  }
+  .confirm-overlay.show{ display:flex; }
+  .confirm-box{
+    background:var(--paper); color:var(--ink); border-radius:4px;
+    border-top:3px solid var(--gold); padding:22px 24px; width:min(360px, 88vw);
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+  .confirm-box h4{ margin:0 0 10px; font-size:15.5px; }
+  .confirm-box p{ margin:0 0 18px; font-size:13.5px; line-height:1.55; color:var(--ink-soft); }
+  .confirm-actions{ display:flex; gap:10px; justify-content:flex-end; }
+  .confirm-btn{
+    font-family:var(--mono); font-size:12.5px; padding:9px 15px; border-radius:3px;
+    cursor:pointer; border:1px solid var(--grid-line-strong);
+  }
+  .confirm-btn.cancel{ background:var(--paper-warm); color:var(--ink); }
+  .confirm-btn.ok{ background:var(--gold-bright); color:var(--on-accent); border-color:var(--gold); font-weight:600; }
+</style>
+<style id="azcup-ui-polish">
+/* AZ-CUP ortaq dizayn qatı. tools/build-index.js bu faylı HƏM index.html-in qabığına (UI_POLISH:BEGIN/END),
+   HƏM də hər iframe səhifəsinin </head>-indən əvvəl (id="azcup-ui-polish") əlavə edir; ona görə ən sonda gəlir və
+   eyni xüsusiyyətlilikdə səhifənin öz qaydalarını əvəz edir. Mənbə səhifələrinə (frontend-src/*.html) toxunulmur.
+   Sıra: 1) şriftlər  2) tokenlər  3) baza  4) toast/dialoq/skeleton  5) ortaq səhifə komponentləri  6) azaldılmış hərəkət. */
+
+/* ---------- 1) Şriftlər: öz serverimizdən (xarici sorğu yoxdur), dəyişən çəkili woff2 ---------- */
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- 2) Tokenlər: köhnə dəyişən adları saxlanılıb, yalnız şrift və hərəkət/forma tokenləri əlavə olunur ---------- */
+:root{
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-fast:140ms; --dur:240ms; --dur-slow:420ms;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --ring:0 0 0 3px rgba(38,210,255,.20);
+  --lift:0 1px 0 rgba(255,255,255,.045) inset, 0 10px 28px rgba(0,0,0,.38);
+  --glow:0 0 0 1px rgba(38,210,255,.5), 0 10px 32px rgba(38,210,255,.14);
+}
+
+/* ---------- 3) Baza ---------- */
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+/* JetBrains Mono ">=" və "->" kimi yazılışları tək simvola (≥, →) çevirir. Dərs və kod mühitində şagird nə yazdığını görməlidir. */
+html, pre, code, kbd, samp, textarea, input{ font-variant-ligatures:none; font-feature-settings:"liga" 0, "calt" 0; }
+body{ text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+h1,h2,h3,h4{ text-wrap:balance; }
+p,li{ text-wrap:pretty; }
+::selection{ background:rgba(38,210,255,.28); color:#fff; }
+button,[role="button"],summary{ -webkit-tap-highlight-color:transparent; }
+:where(a,button,summary,[role="button"],[role="tab"],[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:2px solid var(--gold-bright,#26D2FF); outline-offset:2px;
+}
+:where(input,textarea,select):focus-visible{ outline:none; box-shadow:var(--ring); }
+:where(button):not(:disabled):active{ transform:translateY(1px) scale(.985); }
+:where(button):disabled{ cursor:not-allowed; }
+/* Rəqəmlər cədvəl və sayğaclarda sütun-sütun hizalansın */
+:where(table,.pbar,.specs .v,.progress-badge,.contest-countdown){ font-variant-numeric:tabular-nums; }
+
+/* ---------- 4) Ortaq hərəkət: yalnız istifadəçi əməlinə cavab (açılma, keçid, təsdiq) ---------- */
+@keyframes azFade   { from{ opacity:0 } to{ opacity:1 } }
+@keyframes azRise   { from{ opacity:0; transform:translateY(10px) } to{ opacity:1; transform:none } }
+@keyframes azPop    { from{ opacity:0; transform:scale(.94) } to{ opacity:1; transform:none } }
+@keyframes azReveal { from{ opacity:0; transform:translateY(-6px) } to{ opacity:1; transform:none } }
+@keyframes azShimmer{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
+@keyframes azSpin   { to{ transform:rotate(360deg) } }
+
+/* Skeleton: "Yüklənir..." mətninin yerinə parıldayan yer tutucu (az-skeleton sinfi və ya JS-siz .teacher-panel-loading) */
+.az-skeleton{
+  display:block; min-height:14px; border-radius:var(--r-sm);
+  background:linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 70%);
+  background-size:200% 100%; animation:azShimmer 1.4s linear infinite;
+}
+
+/* Toast */
+.az-toasts{
+  position:fixed; right:18px; bottom:18px; z-index:5200; display:flex; flex-direction:column; gap:10px;
+  width:min(380px, calc(100vw - 28px)); pointer-events:none;
+}
+.az-toast{
+  pointer-events:auto; position:relative; overflow:hidden; display:flex; align-items:flex-start; gap:10px;
+  padding:12px 14px 14px 14px; border-radius:var(--r-md); color:var(--ink,#F2F3F7);
+  background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 14px 34px rgba(0,0,0,.5); font:500 13.5px/1.45 var(--sans);
+  animation:azRise var(--dur) var(--ease-out) both;
+}
+.az-toast.leaving{ opacity:0; transform:translateY(8px); transition:opacity .2s ease, transform .2s ease; }
+.az-toast-ic{ flex:0 0 auto; width:18px; height:18px; margin-top:1px; }
+.az-toast-msg{ flex:1 1 auto; min-width:0; word-break:break-word; }
+.az-toast-x{
+  flex:0 0 auto; margin:-4px -6px 0 0; width:26px; height:26px; border:0; border-radius:8px; cursor:pointer;
+  background:transparent; color:var(--ink-soft,#9AA3B2); font-size:16px; line-height:1;
+}
+.az-toast-x:hover{ background:rgba(255,255,255,.08); color:var(--ink,#fff); }
+.az-toast-bar{ position:absolute; left:0; bottom:0; height:3px; width:100%; transform-origin:left; animation:azBar linear forwards; }
+@keyframes azBar{ from{ transform:scaleX(1) } to{ transform:scaleX(0) } }
+.az-toast.error  { border-color:rgba(255,107,118,.55); } .az-toast.error  .az-toast-ic,.az-toast.error  .az-toast-bar{ color:var(--alert,#FF6B76); background:currentColor; }
+.az-toast.warn   { border-color:rgba(226,166,77,.5);  } .az-toast.warn   .az-toast-ic,.az-toast.warn   .az-toast-bar{ color:var(--bronze,#E2A64D); background:currentColor; }
+.az-toast.success{ border-color:rgba(74,223,185,.5);  } .az-toast.success .az-toast-ic,.az-toast.success .az-toast-bar{ color:var(--green,#4ADFB9); background:currentColor; }
+.az-toast.info   { border-color:rgba(63,196,222,.5);  } .az-toast.info   .az-toast-ic,.az-toast.info   .az-toast-bar{ color:var(--gold,#3FC4DE); background:currentColor; }
+.az-toast-ic{ background:none !important; }
+@media (max-width:560px){ .az-toasts{ right:14px; left:14px; width:auto; bottom:14px; } }
+
+/* "Yuxarı qayıt" düyməsi (uzun iframe səhifələrində, bax: ui-kit.js initBackToTop) */
+.az-top{
+  position:fixed; right:18px; bottom:18px; z-index:4000; width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  color:var(--ink,#F2F3F7); background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 10px 24px rgba(0,0,0,.45); cursor:pointer; opacity:0; transform:translateY(8px); pointer-events:none;
+  transition:opacity var(--dur) ease, transform var(--dur) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out);
+}
+.az-top.show{ opacity:1; transform:none; pointer-events:auto; }
+.az-top:hover{ border-color:var(--gold,#3FC4DE); box-shadow:0 10px 28px rgba(38,210,255,.22); }
+.az-top svg{ width:18px; height:18px; }
+body:has(.az-top.show) .az-toasts{ bottom:72px; }
+
+/* Dialoq (confirm / prompt / gizli dəyər) */
+.az-modal-backdrop{
+  position:fixed; inset:0; z-index:5100; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(6,8,12,.66); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  animation:azFade var(--dur-fast) ease both;
+}
+.az-modal-backdrop.leaving{ opacity:0; transition:opacity .16s ease; }
+.az-modal{
+  width:min(420px,100%); border-radius:var(--r-lg); padding:22px 22px 18px; color:var(--ink,#F2F3F7);
+  background:var(--paper,#151822); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.05) inset;
+  animation:azPop var(--dur) var(--ease-out) both; font-family:var(--sans);
+}
+.az-modal.danger{ border-top:3px solid var(--alert,#FF6B76); }
+.az-modal h4{ margin:0 0 8px; font:700 16px/1.35 var(--sans); letter-spacing:-.01em; }
+.az-modal p{ margin:0 0 16px; font-size:14px; line-height:1.6; color:var(--ink-soft,#9AA3B2); white-space:pre-line; }
+.az-modal-input{
+  width:100%; margin:0 0 16px; padding:11px 13px; border-radius:var(--r-md); color:var(--ink,#fff);
+  background:var(--blueprint-deep,#0B0D12); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  font:500 14px var(--sans); outline:none; transition:border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.az-modal-input.mono{ font-family:var(--mono); letter-spacing:.04em; }
+.az-modal-input:focus{ border-color:var(--gold,#3FC4DE); box-shadow:var(--ring); }
+.az-modal-actions{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.az-btn{
+  font:600 13px var(--sans); padding:10px 18px; border-radius:999px; cursor:pointer; border:1px solid transparent;
+  transition:background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.az-btn.ghost{ background:transparent; color:var(--ink,#F2F3F7); border-color:var(--grid-line-strong,rgba(255,255,255,.16)); }
+.az-btn.ghost:hover{ border-color:var(--ink-soft,#9AA3B2); background:rgba(255,255,255,.05); }
+.az-btn.primary{ background:var(--gold-bright,#26D2FF); color:var(--on-accent,#001529); }
+.az-btn.primary:hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+.az-btn.danger{ background:var(--alert,#FF6B76); color:#2a0307; }
+.az-btn.danger:hover{ box-shadow:0 6px 22px rgba(255,107,118,.32); }
+
+/* ---------- 5) Ortaq səhifə komponentləri (Hazırlıq Planı, Mövzu testləri, alətlər üçün eyni sinif adları) ---------- */
+
+/* Başlıq bloku: mavi çərçivə + künc işarələri ("training schematic" kimliyi) */
+.titleblock{ border-width:1px !important; border-color:rgba(38,210,255,.55) !important; border-radius:4px;
+  box-shadow:inset 0 0 0 1px rgba(38,210,255,.06), 0 18px 50px rgba(0,0,0,.35); }
+.titleblock h1{ font-weight:800; letter-spacing:-.035em; line-height:1.12; text-wrap:balance; }
+.titleblock p, .titleblock p.sub{ line-height:1.7; }
+/* Dar ekranda çərçivənin üstündəki etiket (::before) iki sətrə sarılıb çərçivəni pozmasın */
+@media (max-width:520px){
+  .titleblock::before{ max-width:calc(100% - 28px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px !important; letter-spacing:1px !important; }
+}
+.specs .v{ font-weight:600; }
+.section-label{ font-weight:600; }
+
+/* Mövzu seçimi çipləri */
+.pset-tab{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) ease; }
+.pset-tab:hover{ transform:translateY(-1px); }
+.pset-tab.active{ box-shadow:0 6px 22px rgba(38,210,255,.28); }
+
+/* Məsələ kartları: yumşaq künc, görünən sərhəd, açıq olanda vurğu kənarı, açılma animasiyası */
+.problem{
+  border-radius:var(--r-md) !important; border:1px solid var(--grid-line);
+  box-shadow:var(--lift) !important;
+  transition:border-color var(--dur) ease, background var(--dur) ease, box-shadow var(--dur) var(--ease-out);
+}
+.problem:hover{ border-color:rgba(38,210,255,.28); }
+.problem.expanded{ border-color:rgba(38,210,255,.5); box-shadow:var(--glow) !important; }
+.problem-head:hover{ background:rgba(255,255,255,.03) !important; }
+.problem-num{ border-radius:var(--r-sm) !important; font-weight:700; }
+.problem-main h3{ font-weight:650; letter-spacing:-.01em; }
+.difficulty{ padding:2px 8px; border-radius:999px; border:1px solid currentColor; font-weight:600 !important; }
+.difficulty.easy{ background:rgba(74,223,185,.08); }
+.difficulty.mid{ background:rgba(226,166,77,.08); }
+.problem.expanded .problem-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.io-box{ border-radius:8px !important; border:1px solid var(--grid-line); }
+.tag{ border-radius:6px !important; }
+.reveal-btn, .history-btn, .test-btn, .open-code-modal-btn{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out); }
+.reveal-btn:hover, .history-btn:hover{ box-shadow:0 4px 16px rgba(0,0,0,.28); }
+
+/* Əsas əməliyyat düymələri */
+.submit-btn, .run-btn{ transition:background var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), opacity var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.submit-btn:not(:disabled):hover, .run-btn:not(:disabled):hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+
+/* Redaktor/inputlar: fokusda yumşaq halqa */
+.code-input:focus, .code-editor-textarea:focus, .stdin-input:focus{ box-shadow:var(--ring); }
+
+/* Nəticə nişanı və hökm blokları göründükdə yumşaq çıxış */
+.verdict.show{ animation:azReveal var(--dur) var(--ease-out) both; }
+.verdict.show .verdict-badge{ animation:azPop var(--dur) var(--ease-out) both; }
+.run-output{ animation:azReveal var(--dur) var(--ease-out) both; }
+
+/* Modal pəncərələr (iframe səhifələrində): görünəndə yumşaq giriş */
+.confirm-overlay.show, .code-modal-backdrop.show{ animation:azFade var(--dur-fast) ease both; }
+.confirm-overlay.show .confirm-box, .code-modal-backdrop.show .code-modal{ animation:azPop var(--dur) var(--ease-out) both; }
+.confirm-box, .code-modal{ border-radius:var(--r-lg) !important; }
+.confirm-btn{ border-radius:999px !important; }
+
+/* Yol xəritəsi: həftə kartları */
+.week{ transition:border-color var(--dur) ease, box-shadow var(--dur) var(--ease-out); }
+.week.open .week-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.roadmap-nav-item{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.resource{ transition:border-color var(--dur) ease, transform var(--dur) var(--ease-out); }
+.resource:hover{ transform:translateY(-2px); }
+
+/* "Yüklənir..." yazısı skeleton rolunda (yalnız az-skel sinfi olanlar): mətn ekran oxuyucuya qalır, gözə parıltı göstərilir.
+   .teacher-panel-loading sinfi bəzi yerlərdə adi bildiriş mətni üçün də işlənir ("Fayl seçdikdə..."), onlar dəyişməz qalır. */
+.teacher-panel-loading.az-skel{
+  position:relative; display:block; min-height:96px; overflow:hidden; border-radius:var(--r-md);
+  color:transparent !important; font-size:0 !important;
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255,255,255,.07) 50%, transparent 70%) 200% 0 / 200% 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)) 0 8px / 100% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 36px / 82% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 64px / 64% 14px no-repeat;
+  animation:azShimmerBg 1.4s linear infinite;
+}
+@keyframes azShimmerBg{ from{ background-position:200% 0, 0 8px, 0 36px, 0 64px } to{ background-position:-200% 0, 0 8px, 0 36px, 0 64px } }
+
+/* ---------- 6) Azaldılmış hərəkət: bütün animasiya və keçidlər söndürülür ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
+  .az-skeleton, .teacher-panel-loading.az-skel{ animation:none !important; }
+}
+</style>
+<script id="azcup-ui-kit">
+/* AZ-CUP ortaq interfeys alətləri: toast (alert əvəzi), confirm/prompt dialoqları, "gizli dəyər" dialoqu və ekran keçidi.
+   tools/build-index.js bu faylı index.html-ə (UI_KIT:BEGIN/END) və hər iframe səhifəsinə (id="azcup-ui-kit") əlavə edir.
+   Brauzerin yerli alert/confirm/prompt pəncərələri səhifəni bloklayır və dizayna uyğun gəlmir; bunlar onların asinxron əvəzidir.
+   Mətnlər textContent ilə yazılır (innerHTML yox), ona görə istifadəçi məlumatı təhlükəsizdir. */
+(function (root) {
+  'use strict';
+
+  /* ---------- Saf məntiq (node --test tools/ui-kit.test.js ilə yoxlanılır) ---------- */
+
+  // alert mətninə görə rəng: uğursuzluq -> error, çatışmayan sahə/gözləmə -> warn, qalanı -> info
+  function inferType(msg) {
+    var s = String(msg == null ? '' : msg);
+    if (/mümkün olmadı|xəta|uğursuz|alınmadı|olmadı/i.test(s)) return 'error';
+    if (/mütləqdir|daxil et|boş ola bilməz|əvvəlcə|bir azdan|gözlə|yazın/i.test(s)) return 'warn';
+    return 'info';
+  }
+
+  // Geri qaytarılmaz əməliyyatlar (silmək, rədd etmək) qırmızı təsdiq düyməsi alır
+  function inferDanger(msg) {
+    return /sil(mək|inəcək|iləcək|mə)|rədd|TAMAMİL/i.test(String(msg == null ? '' : msg));
+  }
+
+  /* ---------- DOM hissəsi ---------- */
+
+  var SVG = {
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>',
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg>',
+  };
+
+  function doc() { return root.document; }
+  function reducedMotion() {
+    try { return !!root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function el(tag, cls, text) {
+    var n = doc().createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* --- toast --- */
+  var toastBox = null;
+  function ensureToastBox() {
+    if (toastBox && toastBox.isConnected) return toastBox;
+    toastBox = el('div', 'az-toasts');
+    toastBox.setAttribute('aria-live', 'polite');
+    toastBox.setAttribute('aria-atomic', 'false');
+    doc().body.appendChild(toastBox);
+    return toastBox;
+  }
+
+  function toast(msg, type, opts) {
+    if (!doc() || !doc().body) return;
+    type = type || inferType(msg);
+    opts = opts || {};
+    var box = ensureToastBox();
+    // eyni anda ən çox 4 bildiriş: köhnələr çıxarılır
+    while (box.children.length >= 4) box.removeChild(box.firstChild);
+
+    var ms = opts.duration || (type === 'error' ? 6500 : 4200);
+    var t = el('div', 'az-toast ' + type);
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    var ic = el('span', 'az-toast-ic');
+    ic.innerHTML = SVG[type] || SVG.info; // sabit, öz yazdığımız SVG
+    var m = el('div', 'az-toast-msg', msg);
+    var x = el('button', 'az-toast-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Bağla');
+    var bar = el('span', 'az-toast-bar');
+    bar.style.animationDuration = ms + 'ms';
+    t.appendChild(ic); t.appendChild(m); t.appendChild(x); t.appendChild(bar);
+    box.appendChild(t);
+
+    var timer = null, left = ms, started = 0, gone = false;
+    function dismiss() {
+      if (gone) return; gone = true;
+      clearTimeout(timer);
+      t.classList.add('leaving');
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, reducedMotion() ? 0 : 200);
+    }
+    function start() { started = Date.now(); timer = setTimeout(dismiss, left); bar.style.animationPlayState = 'running'; }
+    function pause() { clearTimeout(timer); left -= Date.now() - started; bar.style.animationPlayState = 'paused'; }
+    x.addEventListener('click', dismiss);
+    t.addEventListener('mouseenter', pause);
+    t.addEventListener('mouseleave', function () { if (!gone) start(); });
+    start();
+    return { dismiss: dismiss };
+  }
+
+  /* --- dialoq (növbəli: eyni anda yalnız biri) --- */
+  var queue = [], opened = false;
+
+  function open(cfg) {
+    return new Promise(function (resolve) { queue.push({ cfg: cfg, resolve: resolve }); next(); });
+  }
+  function next() {
+    if (opened || !queue.length || !doc() || !doc().body) return;
+    opened = true;
+    var job = queue.shift();
+    render(job.cfg, function (value) { opened = false; job.resolve(value); next(); });
+  }
+
+  function focusables(root_) {
+    return Array.prototype.slice.call(root_.querySelectorAll('button, input, textarea, select, [href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+  }
+
+  function render(cfg, done) {
+    var prevFocus = doc().activeElement;
+    var back = el('div', 'az-modal-backdrop');
+    var box = el('div', 'az-modal' + (cfg.danger ? ' danger' : ''));
+    box.setAttribute('role', cfg.kind === 'confirm' && cfg.danger ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    var titleId = 'az-modal-t-' + Math.random().toString(36).slice(2, 8);
+    box.setAttribute('aria-labelledby', titleId);
+    var h = el('h4', null, cfg.title || ''); h.id = titleId;
+    box.appendChild(h);
+    if (cfg.message) box.appendChild(el('p', null, cfg.message));
+
+    var input = null;
+    if (cfg.kind === 'prompt' || cfg.kind === 'secret') {
+      input = el('input', 'az-modal-input' + (cfg.mono ? ' mono' : ''));
+      input.type = 'text';
+      input.value = cfg.value == null ? '' : String(cfg.value);
+      input.setAttribute('aria-label', cfg.title || 'Dəyər');
+      if (cfg.placeholder) input.placeholder = cfg.placeholder;
+      if (cfg.kind === 'secret') input.readOnly = true;
+      box.appendChild(input);
+    }
+
+    var actions = el('div', 'az-modal-actions');
+    var cancel = null;
+    if (!cfg.hideCancel) {
+      cancel = el('button', 'az-btn ghost', cfg.cancelText || 'Ləğv et');
+      cancel.type = 'button';
+      actions.appendChild(cancel);
+    }
+    var ok = el('button', 'az-btn ' + (cfg.danger ? 'danger' : 'primary'), cfg.okText || 'Təsdiqlə');
+    ok.type = 'button';
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    back.appendChild(box);
+    doc().body.appendChild(back);
+
+    var closed = false;
+    function close(value) {
+      if (closed) return; closed = true;
+      doc().removeEventListener('keydown', onKey, true);
+      back.classList.add('leaving');
+      setTimeout(function () {
+        if (back.parentNode) back.parentNode.removeChild(back);
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* element artıq yoxdur */ }
+        done(value);
+      }, reducedMotion() ? 0 : 160);
+    }
+    // prompt: yazılan mətn / ləğv -> null; confirm və secret: true / false
+    function accept() { close(cfg.kind === 'prompt' ? input.value : true); }
+    function cancelIt() { close(cfg.kind === 'prompt' ? null : false); }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelIt(); return; }
+      if (e.key === 'Enter' && input && e.target === input && cfg.kind === 'prompt') { e.preventDefault(); accept(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(box);
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && doc().activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && doc().activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!box.contains(doc().activeElement)) { e.preventDefault(); first.focus(); }
+      }
+    }
+    ok.addEventListener('click', accept);
+    if (cancel) cancel.addEventListener('click', cancelIt);
+    back.addEventListener('mousedown', function (e) { if (e.target === back && !cfg.hideCancel) cancelIt(); });
+    doc().addEventListener('keydown', onKey, true);
+
+    // Fokus: yazı sahəsi varsa ora (hamısı seçilmiş), yoxdursa təsdiq düyməsinə; təhlükəli əməliyyatda "Ləğv et"-ə
+    var target = input || (cfg.danger && cancel ? cancel : ok);
+    setTimeout(function () { try { target.focus(); if (input) input.select(); } catch (e) { /* yoxdur */ } }, 30);
+  }
+
+  function confirmDialog(msg, opts) {
+    opts = opts || {};
+    var danger = opts.danger != null ? opts.danger : inferDanger(msg);
+    return open({
+      kind: 'confirm', message: String(msg), danger: danger,
+      title: opts.title || (danger ? 'Əminsən?' : 'Təsdiq'),
+      okText: opts.okText || (danger ? 'Bəli, davam et' : 'Təsdiqlə'), cancelText: opts.cancelText,
+    });
+  }
+  function promptDialog(msg, value, opts) {
+    opts = opts || {};
+    return open({
+      kind: 'prompt', message: String(msg), value: value, title: opts.title || 'Dəyər daxil et',
+      okText: opts.okText || 'Yadda saxla', placeholder: opts.placeholder, mono: opts.mono,
+    });
+  }
+  function copyText(text) {
+    try {
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+        return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) { /* aşağıdakı ehtiyat yol */ }
+    try {
+      var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      doc().body.appendChild(ta); ta.select();
+      var okc = doc().execCommand('copy'); doc().body.removeChild(ta);
+      return Promise.resolve(!!okc);
+    } catch (e2) { return Promise.resolve(false); }
+  }
+
+  // Bir dəfə göstərilən dəyər (məs. yeni parol): "Kopyala və bağla" basılanda buferə yazılır, "Yalnız bağla" heç nə etmir
+  function secret(msg, value, opts) {
+    return open({
+      kind: 'secret', message: String(msg), value: value, title: (opts && opts.title) || 'Bir daha göstərilməyəcək',
+      okText: 'Kopyala və bağla', cancelText: 'Yalnız bağla', mono: true,
+    }).then(function (accepted) {
+      if (accepted === true) {
+        return copyText(value).then(function (okc) { if (okc) toast('Kopyalandı', 'success', { duration: 2200 }); });
+      }
+    });
+  }
+
+  // Ekran keçidi: köhnə hissə yumşaq çıxır, yenisi yumşaq girir (azaldılmış hərəkətdə dərhal)
+  function swap(out, inn, display) {
+    display = display || 'block';
+    function show() {
+      if (!inn) return;
+      inn.style.display = display;
+      if (reducedMotion()) return;
+      inn.classList.remove('az-in'); void inn.offsetWidth; inn.classList.add('az-in');
+    }
+    if (!out || out === inn || out.style.display === 'none' || reducedMotion()) {
+      if (out && out !== inn) out.style.display = 'none';
+      show(); return;
+    }
+    out.classList.add('az-out');
+    setTimeout(function () { out.classList.remove('az-out'); out.style.display = 'none'; show(); }, 150);
+  }
+
+  // Uzun səhifələrdə (Mövzu testləri) bir qədər sürüşəndən sonra görünən "yuxarı" düyməsi. Yalnız iframe səhifələrində (.wrap olanda).
+  function initBackToTop() {
+    var d = doc();
+    if (!d || !d.body || root.self === root.top || !d.querySelector('.wrap')) return;
+    var btn = el('button', 'az-top');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Yuxarı qayıt');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    d.body.appendChild(btn);
+    function update() { btn.classList.toggle('show', (root.scrollY || d.documentElement.scrollTop) > 700); }
+    root.addEventListener('scroll', update, { passive: true });
+    btn.addEventListener('click', function () { root.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); });
+    update();
+  }
+  if (doc()) {
+    if (doc().readyState === 'loading') doc().addEventListener('DOMContentLoaded', initBackToTop, { once: true });
+    else initBackToTop();
+  }
+
+  var api = {
+    toast: toast,
+    alert: function (msg) { return toast(msg); },
+    confirm: confirmDialog,
+    prompt: promptDialog,
+    secret: secret,
+    swap: swap,
+    reducedMotion: reducedMotion,
+    inferType: inferType,
+    inferDanger: inferDanger,
+  };
+
+  root.AzcupUI = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { inferType: inferType, inferDanger: inferDanger };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titleblock">
+    <h1>Mövzu <span>04</span> — Test Vərəqi</h1>
+    <p>Mövzu: ədədin rəqəmlərinə ayrılması, modul aritmetika, sürətli qüvvətə yüksəltmə, faktorial və kombinatorika (C(n,k)), tam ədəd daşması (overflow), ədədin bölənlərinin tapılması. Aşağıdakı 103 məsələ yalnız Mövzu 4-ün mövzularına əsaslanır.</p>
+    <div class="specs">
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
+      <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
+      <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
+      <div><div class="k">Dil</div><div class="v">C++</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Məsələlər</div>
+  <div id="problems"></div>
+
+  <div class="author-card">
+    <img src="data:image/jpeg;base64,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" alt="İsmayıl Qarayev">
+    <div class="author-text">
+      <p class="author-role">Tərtib edən</p>
+      <p class="author-name">İsmayıl Qarayev</p>
+    </div>
+  </div>
+  <div class="footer">AZ·CUP — MÖVZU 04 TEST VƏRƏQİ — MÜSTƏQİL HƏLL ÜÇÜN</div>
+</div>
+
+<script>
+/* ============================================================================
+   Bu massiv Mövzu 4 mövzularına uyğun 100 məsələni saxlayır. Hər element:
+     title      — məsələnin adı
+     difficulty — "easy" və ya "mid" (rəng/etiket üçün)
+     tags       — hansı mövzuya aid olduğunu göstərən kiçik etiketlər
+     statement  — məsələ mətni
+     input      — giriş formatının təsviri
+     output     — çıxış formatının təsviri
+     example    — {in, out} nümunə test
+     solution   — kliklə açılan həll kodu (C++) — müəllim/şagird üçün yoxlama məqsədilə
+   ============================================================================ */
+const problems = [
+  {
+    title: "12345 ədədinin rəqəmlərinin ayrıca çapı",
+    difficulty: "easy",
+    tags: ["rəqəm", "string"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərini soldan sağa, boşluqla ayıraraq çap edin.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "n-in rəqəmləri, boşluqla ayrılmış.",
+    example: {in:"12345", out:"1 2 3 4 5"},
+    approach: "Ədəd əvvəlcə <b>to_string(n)</b> ilə sətrə çevrilir — bu, rəqəmlərə soldan sağa (əsl sırada) baxmağı asanlaşdırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    for (int i = 0; i < (int)s.size(); i++) {
+        cout << s[i];
+        if (i < (int)s.size() - 1) cout << " ";
+    }
+    cout << "\\n";
+}`},
+  {
+    title: "908 ədədinin rəqəmlərinin ayrıca çapı",
+    difficulty: "easy",
+    tags: ["rəqəm", "string"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərini soldan sağa, boşluqla ayıraraq çap edin.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "n-in rəqəmləri, boşluqla ayrılmış.",
+    example: {in:"908", out:"9 0 8"},
+    approach: "Ədəd əvvəlcə <b>to_string(n)</b> ilə sətrə çevrilir — bu, rəqəmlərə soldan sağa (əsl sırada) baxmağı asanlaşdırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    for (int i = 0; i < (int)s.size(); i++) {
+        cout << s[i];
+        if (i < (int)s.size() - 1) cout << " ";
+    }
+    cout << "\\n";
+}`},
+  {
+    title: "7 ədədinin rəqəmlərinin ayrıca çapı",
+    difficulty: "easy",
+    tags: ["rəqəm", "string"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərini soldan sağa, boşluqla ayıraraq çap edin.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "n-in rəqəmləri, boşluqla ayrılmış.",
+    example: {in:"7", out:"7"},
+    approach: "Ədəd əvvəlcə <b>to_string(n)</b> ilə sətrə çevrilir — bu, rəqəmlərə soldan sağa (əsl sırada) baxmağı asanlaşdırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    for (int i = 0; i < (int)s.size(); i++) {
+        cout << s[i];
+        if (i < (int)s.size() - 1) cout << " ";
+    }
+    cout << "\\n";
+}`},
+  {
+    title: "1000 ədədinin rəqəmlərinin ayrıca çapı",
+    difficulty: "easy",
+    tags: ["rəqəm", "string"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərini soldan sağa, boşluqla ayıraraq çap edin.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "n-in rəqəmləri, boşluqla ayrılmış.",
+    example: {in:"1000", out:"1 0 0 0"},
+    approach: "Ədəd əvvəlcə <b>to_string(n)</b> ilə sətrə çevrilir — bu, rəqəmlərə soldan sağa (əsl sırada) baxmağı asanlaşdırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    for (int i = 0; i < (int)s.size(); i++) {
+        cout << s[i];
+        if (i < (int)s.size() - 1) cout << " ";
+    }
+    cout << "\\n";
+}`},
+  {
+    title: "54321 ədədinin rəqəmlərinin ayrıca çapı",
+    difficulty: "easy",
+    tags: ["rəqəm", "string"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərini soldan sağa, boşluqla ayıraraq çap edin.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "n-in rəqəmləri, boşluqla ayrılmış.",
+    example: {in:"54321", out:"5 4 3 2 1"},
+    approach: "Ədəd əvvəlcə <b>to_string(n)</b> ilə sətrə çevrilir — bu, rəqəmlərə soldan sağa (əsl sırada) baxmağı asanlaşdırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    for (int i = 0; i < (int)s.size(); i++) {
+        cout << s[i];
+        if (i < (int)s.size() - 1) cout << " ";
+    }
+    cout << "\\n";
+}`},
+  {
+    title: "234 ədədinin rəqəmlərinin hasili",
+    difficulty: "easy",
+    tags: ["rəqəm", "hasil"],
+    statement: "Tam ədəd verilib. Onun bütün rəqəmlərinin hasilini (vurma nəticəsini) tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Rəqəmlərin hasili.",
+    example: {in:"234", out:"24"},
+    approach: "Hər addımda son rəqəm (<b>n%10</b>) alınıb hasilə vurulur, sonra <b>n/=10</b> ilə atılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long hasil = 1;
+    while (n > 0) {
+        hasil *= n % 10;
+        n /= 10;
+    }
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "1234 ədədinin rəqəmlərinin hasili",
+    difficulty: "easy",
+    tags: ["rəqəm", "hasil"],
+    statement: "Tam ədəd verilib. Onun bütün rəqəmlərinin hasilini (vurma nəticəsini) tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Rəqəmlərin hasili.",
+    example: {in:"1234", out:"24"},
+    approach: "Hər addımda son rəqəm (<b>n%10</b>) alınıb hasilə vurulur, sonra <b>n/=10</b> ilə atılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long hasil = 1;
+    while (n > 0) {
+        hasil *= n % 10;
+        n /= 10;
+    }
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "999 ədədinin rəqəmlərinin hasili",
+    difficulty: "easy",
+    tags: ["rəqəm", "hasil"],
+    statement: "Tam ədəd verilib. Onun bütün rəqəmlərinin hasilini (vurma nəticəsini) tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Rəqəmlərin hasili.",
+    example: {in:"999", out:"729"},
+    approach: "Hər addımda son rəqəm (<b>n%10</b>) alınıb hasilə vurulur, sonra <b>n/=10</b> ilə atılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long hasil = 1;
+    while (n > 0) {
+        hasil *= n % 10;
+        n /= 10;
+    }
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "105 ədədinin rəqəmlərinin hasili",
+    difficulty: "easy",
+    tags: ["rəqəm", "hasil"],
+    statement: "Tam ədəd verilib. Onun bütün rəqəmlərinin hasilini (vurma nəticəsini) tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Rəqəmlərin hasili.",
+    example: {in:"105", out:"0"},
+    approach: "Hər addımda son rəqəm (<b>n%10</b>) alınıb hasilə vurulur, sonra <b>n/=10</b> ilə atılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long hasil = 1;
+    while (n > 0) {
+        hasil *= n % 10;
+        n /= 10;
+    }
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "4444 ədədinin rəqəmlərinin hasili",
+    difficulty: "easy",
+    tags: ["rəqəm", "hasil"],
+    statement: "Tam ədəd verilib. Onun bütün rəqəmlərinin hasilini (vurma nəticəsini) tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Rəqəmlərin hasili.",
+    example: {in:"4444", out:"256"},
+    approach: "Hər addımda son rəqəm (<b>n%10</b>) alınıb hasilə vurulur, sonra <b>n/=10</b> ilə atılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long hasil = 1;
+    while (n > 0) {
+        hasil *= n % 10;
+        n /= 10;
+    }
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "3829 ədədinin ən böyük rəqəmi",
+    difficulty: "easy",
+    tags: ["rəqəm", "maksimum"],
+    statement: "Tam ədəd verilib. Onun rəqəmləri arasında ən böyüyünü tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Ən böyük rəqəm.",
+    example: {in:"3829", out:"9"},
+    approach: "Hər rəqəm növbə ilə <b>mx</b> ilə müqayisə olunur, böyük olduqda <b>mx</b> yenilənir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int mx = 0;
+    while (n > 0) {
+        int d = n % 10;
+        if (d > mx) mx = d;
+        n /= 10;
+    }
+
+    cout << mx << "\\n";
+}`},
+  {
+    title: "100 ədədinin ən böyük rəqəmi",
+    difficulty: "easy",
+    tags: ["rəqəm", "maksimum"],
+    statement: "Tam ədəd verilib. Onun rəqəmləri arasında ən böyüyünü tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Ən böyük rəqəm.",
+    example: {in:"100", out:"1"},
+    approach: "Hər rəqəm növbə ilə <b>mx</b> ilə müqayisə olunur, böyük olduqda <b>mx</b> yenilənir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int mx = 0;
+    while (n > 0) {
+        int d = n % 10;
+        if (d > mx) mx = d;
+        n /= 10;
+    }
+
+    cout << mx << "\\n";
+}`},
+  {
+    title: "777 ədədinin ən böyük rəqəmi",
+    difficulty: "easy",
+    tags: ["rəqəm", "maksimum"],
+    statement: "Tam ədəd verilib. Onun rəqəmləri arasında ən böyüyünü tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Ən böyük rəqəm.",
+    example: {in:"777", out:"7"},
+    approach: "Hər rəqəm növbə ilə <b>mx</b> ilə müqayisə olunur, böyük olduqda <b>mx</b> yenilənir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int mx = 0;
+    while (n > 0) {
+        int d = n % 10;
+        if (d > mx) mx = d;
+        n /= 10;
+    }
+
+    cout << mx << "\\n";
+}`},
+  {
+    title: "50607 ədədinin ən böyük rəqəmi",
+    difficulty: "easy",
+    tags: ["rəqəm", "maksimum"],
+    statement: "Tam ədəd verilib. Onun rəqəmləri arasında ən böyüyünü tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Ən böyük rəqəm.",
+    example: {in:"50607", out:"7"},
+    approach: "Hər rəqəm növbə ilə <b>mx</b> ilə müqayisə olunur, böyük olduqda <b>mx</b> yenilənir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int mx = 0;
+    while (n > 0) {
+        int d = n % 10;
+        if (d > mx) mx = d;
+        n /= 10;
+    }
+
+    cout << mx << "\\n";
+}`},
+  {
+    title: "999999 ədədinin ən böyük rəqəmi",
+    difficulty: "easy",
+    tags: ["rəqəm", "maksimum"],
+    statement: "Tam ədəd verilib. Onun rəqəmləri arasında ən böyüyünü tapın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "Ən böyük rəqəm.",
+    example: {in:"999999", out:"9"},
+    approach: "Hər rəqəm növbə ilə <b>mx</b> ilə müqayisə olunur, böyük olduqda <b>mx</b> yenilənir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int mx = 0;
+    while (n > 0) {
+        int d = n % 10;
+        if (d > mx) mx = d;
+        n /= 10;
+    }
+
+    cout << mx << "\\n";
+}`},
+  {
+    title: "12345 ədədinin rəqəmlərinin artan sıra yoxlanması",
+    difficulty: "mid",
+    tags: ["rəqəm", "sıralama"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərinin soldan sağa artan (azalmayan) sırada olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"12345", out:"BELE"},
+    approach: "Ədəd sətrə çevrilir, sonra hər QONŞU iki rəqəm müqayisə olunur — biri digərindən böyükdürsə, artan sıra pozulub.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    bool artandir = true;
+    for (int i = 0; i + 1 < (int)s.size(); i++) {
+        if (s[i] > s[i + 1]) {
+            artandir = false;
+            break;
+        }
+    }
+
+    cout << (artandir ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "1234567 ədədinin rəqəmlərinin artan sıra yoxlanması",
+    difficulty: "mid",
+    tags: ["rəqəm", "sıralama"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərinin soldan sağa artan (azalmayan) sırada olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"1234567", out:"BELE"},
+    approach: "Ədəd sətrə çevrilir, sonra hər QONŞU iki rəqəm müqayisə olunur — biri digərindən böyükdürsə, artan sıra pozulub.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    bool artandir = true;
+    for (int i = 0; i + 1 < (int)s.size(); i++) {
+        if (s[i] > s[i + 1]) {
+            artandir = false;
+            break;
+        }
+    }
+
+    cout << (artandir ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "4321 ədədinin rəqəmlərinin artan sıra yoxlanması",
+    difficulty: "mid",
+    tags: ["rəqəm", "sıralama"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərinin soldan sağa artan (azalmayan) sırada olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"4321", out:"XEYR"},
+    approach: "Ədəd sətrə çevrilir, sonra hər QONŞU iki rəqəm müqayisə olunur — biri digərindən böyükdürsə, artan sıra pozulub.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    bool artandir = true;
+    for (int i = 0; i + 1 < (int)s.size(); i++) {
+        if (s[i] > s[i + 1]) {
+            artandir = false;
+            break;
+        }
+    }
+
+    cout << (artandir ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "1123 ədədinin rəqəmlərinin artan sıra yoxlanması",
+    difficulty: "mid",
+    tags: ["rəqəm", "sıralama"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərinin soldan sağa artan (azalmayan) sırada olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"1123", out:"BELE"},
+    approach: "Ədəd sətrə çevrilir, sonra hər QONŞU iki rəqəm müqayisə olunur — biri digərindən böyükdürsə, artan sıra pozulub.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    bool artandir = true;
+    for (int i = 0; i + 1 < (int)s.size(); i++) {
+        if (s[i] > s[i + 1]) {
+            artandir = false;
+            break;
+        }
+    }
+
+    cout << (artandir ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "987 ədədinin rəqəmlərinin artan sıra yoxlanması",
+    difficulty: "mid",
+    tags: ["rəqəm", "sıralama"],
+    statement: "Tam ədəd verilib. Onun rəqəmlərinin soldan sağa artan (azalmayan) sırada olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"987", out:"XEYR"},
+    approach: "Ədəd sətrə çevrilir, sonra hər QONŞU iki rəqəm müqayisə olunur — biri digərindən böyükdürsə, artan sıra pozulub.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    string s = to_string(n);
+
+    bool artandir = true;
+    for (int i = 0; i + 1 < (int)s.size(); i++) {
+        if (s[i] > s[i + 1]) {
+            artandir = false;
+            break;
+        }
+    }
+
+    cout << (artandir ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "(7+5) mod 4",
+    difficulty: "easy",
+    tags: ["modul", "%"],
+    statement: "Üç ədəd a, b, m verilib. (a+b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m ≠ 0).",
+    output: "(a+b) mod m.",
+    example: {in:"7 5 4", out:"0"},
+    approach: "Əvvəlcə a və b toplanır, sonra <b>% m</b> ilə m-ə görə qalıq tapılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a + b) % m << "\\n";
+}`},
+  {
+    title: "(100+250) mod 7",
+    difficulty: "easy",
+    tags: ["modul", "%"],
+    statement: "Üç ədəd a, b, m verilib. (a+b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m ≠ 0).",
+    output: "(a+b) mod m.",
+    example: {in:"100 250 7", out:"0"},
+    approach: "Əvvəlcə a və b toplanır, sonra <b>% m</b> ilə m-ə görə qalıq tapılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a + b) % m << "\\n";
+}`},
+  {
+    title: "(999999999+999999999) mod 1000000007",
+    difficulty: "easy",
+    tags: ["modul", "%"],
+    statement: "Üç ədəd a, b, m verilib. (a+b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m ≠ 0).",
+    output: "(a+b) mod m.",
+    example: {in:"999999999 999999999 1000000007", out:"999999991"},
+    approach: "Əvvəlcə a və b toplanır, sonra <b>% m</b> ilə m-ə görə qalıq tapılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a + b) % m << "\\n";
+}`},
+  {
+    title: "(15+20) mod 6",
+    difficulty: "easy",
+    tags: ["modul", "%"],
+    statement: "Üç ədəd a, b, m verilib. (a+b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m ≠ 0).",
+    output: "(a+b) mod m.",
+    example: {in:"15 20 6", out:"5"},
+    approach: "Əvvəlcə a və b toplanır, sonra <b>% m</b> ilə m-ə görə qalıq tapılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a + b) % m << "\\n";
+}`},
+  {
+    title: "(50+50) mod 13",
+    difficulty: "easy",
+    tags: ["modul", "%"],
+    statement: "Üç ədəd a, b, m verilib. (a+b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m ≠ 0).",
+    output: "(a+b) mod m.",
+    example: {in:"50 50 13", out:"9"},
+    approach: "Əvvəlcə a və b toplanır, sonra <b>% m</b> ilə m-ə görə qalıq tapılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a + b) % m << "\\n";
+}`},
+  {
+    title: "(123456789*987654321) mod 1000000007",
+    difficulty: "mid",
+    tags: ["modul", "vurma"],
+    statement: "Üç ədəd a, b, m verilib. (a*b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (1 ≤ a, b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a*b) mod m.",
+    example: {in:"123456789 987654321 1000000007", out:"259106859"},
+    approach: "Birbaşa a*b hesablasaq ədəd çox böyük ola bilər. Ona görə əvvəlcə <b>a%m</b> və <b>b%m</b> tapılır (hər biri m-dən kiçik olur), onların hasili isə <b>long long</b>-a hələ də sığır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a % m) * (b % m) % m << "\\n";
+}`},
+  {
+    title: "(10*20) mod 7",
+    difficulty: "mid",
+    tags: ["modul", "vurma"],
+    statement: "Üç ədəd a, b, m verilib. (a*b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (1 ≤ a, b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a*b) mod m.",
+    example: {in:"10 20 7", out:"4"},
+    approach: "Birbaşa a*b hesablasaq ədəd çox böyük ola bilər. Ona görə əvvəlcə <b>a%m</b> və <b>b%m</b> tapılır (hər biri m-dən kiçik olur), onların hasili isə <b>long long</b>-a hələ də sığır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a % m) * (b % m) % m << "\\n";
+}`},
+  {
+    title: "(999999999*2) mod 1000000000",
+    difficulty: "mid",
+    tags: ["modul", "vurma"],
+    statement: "Üç ədəd a, b, m verilib. (a*b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (1 ≤ a, b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a*b) mod m.",
+    example: {in:"999999999 2 1000000000", out:"999999998"},
+    approach: "Birbaşa a*b hesablasaq ədəd çox böyük ola bilər. Ona görə əvvəlcə <b>a%m</b> və <b>b%m</b> tapılır (hər biri m-dən kiçik olur), onların hasili isə <b>long long</b>-a hələ də sığır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a % m) * (b % m) % m << "\\n";
+}`},
+  {
+    title: "(50*50) mod 100",
+    difficulty: "mid",
+    tags: ["modul", "vurma"],
+    statement: "Üç ədəd a, b, m verilib. (a*b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (1 ≤ a, b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a*b) mod m.",
+    example: {in:"50 50 100", out:"0"},
+    approach: "Birbaşa a*b hesablasaq ədəd çox böyük ola bilər. Ona görə əvvəlcə <b>a%m</b> və <b>b%m</b> tapılır (hər biri m-dən kiçik olur), onların hasili isə <b>long long</b>-a hələ də sığır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a % m) * (b % m) % m << "\\n";
+}`},
+  {
+    title: "(7*8) mod 5",
+    difficulty: "mid",
+    tags: ["modul", "vurma"],
+    statement: "Üç ədəd a, b, m verilib. (a*b) mod m nəticəsini tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (1 ≤ a, b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a*b) mod m.",
+    example: {in:"7 8 5", out:"1"},
+    approach: "Birbaşa a*b hesablasaq ədəd çox böyük ola bilər. Ona görə əvvəlcə <b>a%m</b> və <b>b%m</b> tapılır (hər biri m-dən kiçik olur), onların hasili isə <b>long long</b>-a hələ də sığır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    cout << (a % m) * (b % m) % m << "\\n";
+}`},
+  {
+    title: "(3-10) mod 7 (müsbət formada)",
+    difficulty: "mid",
+    tags: ["modul", "mənfi"],
+    statement: "Üç ədəd a, b, m verilib. (a-b) mod m nəticəsini, HƏMİŞƏ müsbət (0-dan böyük-bərabər) olacaq şəkildə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m > 0).",
+    output: "(a-b) mod m, müsbət formada.",
+    example: {in:"3 10 7", out:"0"},
+    approach: "Sadə <b>(a-b)%m</b> mənfi ola bilər (C++-da % işarəni bölünəndən götürür). Nəticəni HƏMİŞƏ müsbət etmək üçün əvvəlcə <b>+m</b> əlavə edib sonra yenidən <b>%m</b> edirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = ((a - b) % m + m) % m;
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "(5-5) mod 4 (müsbət formada)",
+    difficulty: "mid",
+    tags: ["modul", "mənfi"],
+    statement: "Üç ədəd a, b, m verilib. (a-b) mod m nəticəsini, HƏMİŞƏ müsbət (0-dan böyük-bərabər) olacaq şəkildə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m > 0).",
+    output: "(a-b) mod m, müsbət formada.",
+    example: {in:"5 5 4", out:"0"},
+    approach: "Sadə <b>(a-b)%m</b> mənfi ola bilər (C++-da % işarəni bölünəndən götürür). Nəticəni HƏMİŞƏ müsbət etmək üçün əvvəlcə <b>+m</b> əlavə edib sonra yenidən <b>%m</b> edirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = ((a - b) % m + m) % m;
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "(0-1) mod 3 (müsbət formada)",
+    difficulty: "mid",
+    tags: ["modul", "mənfi"],
+    statement: "Üç ədəd a, b, m verilib. (a-b) mod m nəticəsini, HƏMİŞƏ müsbət (0-dan böyük-bərabər) olacaq şəkildə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m > 0).",
+    output: "(a-b) mod m, müsbət formada.",
+    example: {in:"0 1 3", out:"2"},
+    approach: "Sadə <b>(a-b)%m</b> mənfi ola bilər (C++-da % işarəni bölünəndən götürür). Nəticəni HƏMİŞƏ müsbət etmək üçün əvvəlcə <b>+m</b> əlavə edib sonra yenidən <b>%m</b> edirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = ((a - b) % m + m) % m;
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "(100-150) mod 20 (müsbət formada)",
+    difficulty: "mid",
+    tags: ["modul", "mənfi"],
+    statement: "Üç ədəd a, b, m verilib. (a-b) mod m nəticəsini, HƏMİŞƏ müsbət (0-dan böyük-bərabər) olacaq şəkildə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m > 0).",
+    output: "(a-b) mod m, müsbət formada.",
+    example: {in:"100 150 20", out:"10"},
+    approach: "Sadə <b>(a-b)%m</b> mənfi ola bilər (C++-da % işarəni bölünəndən götürür). Nəticəni HƏMİŞƏ müsbət etmək üçün əvvəlcə <b>+m</b> əlavə edib sonra yenidən <b>%m</b> edirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = ((a - b) % m + m) % m;
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "(17-20) mod 6 (müsbət formada)",
+    difficulty: "mid",
+    tags: ["modul", "mənfi"],
+    statement: "Üç ədəd a, b, m verilib. (a-b) mod m nəticəsini, HƏMİŞƏ müsbət (0-dan böyük-bərabər) olacaq şəkildə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (m > 0).",
+    output: "(a-b) mod m, müsbət formada.",
+    example: {in:"17 20 6", out:"3"},
+    approach: "Sadə <b>(a-b)%m</b> mənfi ola bilər (C++-da % işarəni bölünəndən götürür). Nəticəni HƏMİŞƏ müsbət etmək üçün əvvəlcə <b>+m</b> əlavə edib sonra yenidən <b>%m</b> edirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = ((a - b) % m + m) % m;
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "5 ədədin cəminin 7-ə görə qalığı",
+    difficulty: "mid",
+    tags: ["modul", "for"],
+    statement: "N ədəd tam ədəd və modul M verilib. Bütün ədədlərin cəminin M-ə görə qalığını tapın.",
+    input: "Birinci sətirdə N və M, ikinci sətirdə N tam ədəd.",
+    output: "Cəmin M-ə görə qalığı.",
+    example: {in:"5 7\n10 20 30 40 50", out:"3"},
+    approach: "Bütün ədədləri əvvəlcə cəmləyib SONRA % almaq əvəzinə, HƏR addımda cəmi dərhal <b>%m</b> ilə \"kiçildirik\" — bu, çox böyük N üçün cəmin daşmasının qarşısını alır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        sum = (sum + x) % m;
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "3 ədədin cəminin 100-ə görə qalığı",
+    difficulty: "mid",
+    tags: ["modul", "for"],
+    statement: "N ədəd tam ədəd və modul M verilib. Bütün ədədlərin cəminin M-ə görə qalığını tapın.",
+    input: "Birinci sətirdə N və M, ikinci sətirdə N tam ədəd.",
+    output: "Cəmin M-ə görə qalığı.",
+    example: {in:"3 100\n999 888 777", out:"64"},
+    approach: "Bütün ədədləri əvvəlcə cəmləyib SONRA % almaq əvəzinə, HƏR addımda cəmi dərhal <b>%m</b> ilə \"kiçildirik\" — bu, çox böyük N üçün cəmin daşmasının qarşısını alır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        sum = (sum + x) % m;
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "4 ədədin cəminin 13-ə görə qalığı",
+    difficulty: "mid",
+    tags: ["modul", "for"],
+    statement: "N ədəd tam ədəd və modul M verilib. Bütün ədədlərin cəminin M-ə görə qalığını tapın.",
+    input: "Birinci sətirdə N və M, ikinci sətirdə N tam ədəd.",
+    output: "Cəmin M-ə görə qalığı.",
+    example: {in:"4 13\n1 2 3 4", out:"10"},
+    approach: "Bütün ədədləri əvvəlcə cəmləyib SONRA % almaq əvəzinə, HƏR addımda cəmi dərhal <b>%m</b> ilə \"kiçildirik\" — bu, çox böyük N üçün cəmin daşmasının qarşısını alır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        sum = (sum + x) % m;
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "6 ədədin cəminin 1000000007-ə görə qalığı",
+    difficulty: "mid",
+    tags: ["modul", "for"],
+    statement: "N ədəd tam ədəd və modul M verilib. Bütün ədədlərin cəminin M-ə görə qalığını tapın.",
+    input: "Birinci sətirdə N və M, ikinci sətirdə N tam ədəd.",
+    output: "Cəmin M-ə görə qalığı.",
+    example: {in:"6 1000000007\n100 200 300 400 500 600", out:"2100"},
+    approach: "Bütün ədədləri əvvəlcə cəmləyib SONRA % almaq əvəzinə, HƏR addımda cəmi dərhal <b>%m</b> ilə \"kiçildirik\" — bu, çox böyük N üçün cəmin daşmasının qarşısını alır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        sum = (sum + x) % m;
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "2 ədədin cəminin 5-ə görə qalığı",
+    difficulty: "mid",
+    tags: ["modul", "for"],
+    statement: "N ədəd tam ədəd və modul M verilib. Bütün ədədlərin cəminin M-ə görə qalığını tapın.",
+    input: "Birinci sətirdə N və M, ikinci sətirdə N tam ədəd.",
+    output: "Cəmin M-ə görə qalığı.",
+    example: {in:"2 5\n7 8", out:"0"},
+    approach: "Bütün ədədləri əvvəlcə cəmləyib SONRA % almaq əvəzinə, HƏR addımda cəmi dərhal <b>%m</b> ilə \"kiçildirik\" — bu, çox böyük N üçün cəmin daşmasının qarşısını alır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+
+    long long sum = 0;
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        sum = (sum + x) % m;
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "2^10 (sürətli qüvvətə yüksəltmə ilə)",
+    difficulty: "mid",
+    tags: ["qüvvət", "binar", "sürətli"],
+    statement: "İki ədəd a və b verilib (b ≥ 0). a^b-ni SÜRƏTLİ qüvvətə yüksəltmə üsulu ilə (b addım əvəzinə log(b) addımda) hesablayın.",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 30).",
+    output: "a^b-nin dəyəri.",
+    example: {in:"2 10", out:"1024"},
+    approach: "b-ni ikilik sistemdə \"parçalayaraq\" gedirik: hər addımda əgər b-nin cari biti 1-dirsə bazanı nəticəyə vururuq, sonra bazanı özü-özünə vurub (baza²) b-ni bir bit sağa sürüşdürürük. Bu, nəticəni cəmi log₂(b) addımda tapır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a;
+    while (b > 0) {
+        if (b & 1) {
+            res *= baza;
+        }
+        baza *= baza;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "3^5 (sürətli qüvvətə yüksəltmə ilə)",
+    difficulty: "mid",
+    tags: ["qüvvət", "binar", "sürətli"],
+    statement: "İki ədəd a və b verilib (b ≥ 0). a^b-ni SÜRƏTLİ qüvvətə yüksəltmə üsulu ilə (b addım əvəzinə log(b) addımda) hesablayın.",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 30).",
+    output: "a^b-nin dəyəri.",
+    example: {in:"3 5", out:"243"},
+    approach: "b-ni ikilik sistemdə \"parçalayaraq\" gedirik: hər addımda əgər b-nin cari biti 1-dirsə bazanı nəticəyə vururuq, sonra bazanı özü-özünə vurub (baza²) b-ni bir bit sağa sürüşdürürük. Bu, nəticəni cəmi log₂(b) addımda tapır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a;
+    while (b > 0) {
+        if (b & 1) {
+            res *= baza;
+        }
+        baza *= baza;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "5^4 (sürətli qüvvətə yüksəltmə ilə)",
+    difficulty: "mid",
+    tags: ["qüvvət", "binar", "sürətli"],
+    statement: "İki ədəd a və b verilib (b ≥ 0). a^b-ni SÜRƏTLİ qüvvətə yüksəltmə üsulu ilə (b addım əvəzinə log(b) addımda) hesablayın.",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 30).",
+    output: "a^b-nin dəyəri.",
+    example: {in:"5 4", out:"625"},
+    approach: "b-ni ikilik sistemdə \"parçalayaraq\" gedirik: hər addımda əgər b-nin cari biti 1-dirsə bazanı nəticəyə vururuq, sonra bazanı özü-özünə vurub (baza²) b-ni bir bit sağa sürüşdürürük. Bu, nəticəni cəmi log₂(b) addımda tapır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a;
+    while (b > 0) {
+        if (b & 1) {
+            res *= baza;
+        }
+        baza *= baza;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "2^20 (sürətli qüvvətə yüksəltmə ilə)",
+    difficulty: "mid",
+    tags: ["qüvvət", "binar", "sürətli"],
+    statement: "İki ədəd a və b verilib (b ≥ 0). a^b-ni SÜRƏTLİ qüvvətə yüksəltmə üsulu ilə (b addım əvəzinə log(b) addımda) hesablayın.",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 30).",
+    output: "a^b-nin dəyəri.",
+    example: {in:"2 20", out:"1048576"},
+    approach: "b-ni ikilik sistemdə \"parçalayaraq\" gedirik: hər addımda əgər b-nin cari biti 1-dirsə bazanı nəticəyə vururuq, sonra bazanı özü-özünə vurub (baza²) b-ni bir bit sağa sürüşdürürük. Bu, nəticəni cəmi log₂(b) addımda tapır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a;
+    while (b > 0) {
+        if (b & 1) {
+            res *= baza;
+        }
+        baza *= baza;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "7^3 (sürətli qüvvətə yüksəltmə ilə)",
+    difficulty: "mid",
+    tags: ["qüvvət", "binar", "sürətli"],
+    statement: "İki ədəd a və b verilib (b ≥ 0). a^b-ni SÜRƏTLİ qüvvətə yüksəltmə üsulu ilə (b addım əvəzinə log(b) addımda) hesablayın.",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 30).",
+    output: "a^b-nin dəyəri.",
+    example: {in:"7 3", out:"343"},
+    approach: "b-ni ikilik sistemdə \"parçalayaraq\" gedirik: hər addımda əgər b-nin cari biti 1-dirsə bazanı nəticəyə vururuq, sonra bazanı özü-özünə vurub (baza²) b-ni bir bit sağa sürüşdürürük. Bu, nəticəni cəmi log₂(b) addımda tapır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a;
+    while (b > 0) {
+        if (b & 1) {
+            res *= baza;
+        }
+        baza *= baza;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "2^10 mod 1000 (sürətli qüvvət + modul)",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "sürətli"],
+    statement: "Üç ədəd a, b, m verilib (b ≥ 0). (a^b) mod m nəticəsini sürətli qüvvətə yüksəltmə ilə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (0 ≤ b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a^b) mod m.",
+    example: {in:"2 10 1000", out:"24"},
+    approach: "Eyni binar qüvvətə yüksəltmə üsulu, sadəcə HƏR vurmadan sonra dərhal <b>%m</b> alınır ki, ədəd böyüməsin — bu, rəqəmsal təhlükəsizlik (kriptoqrafiya) və yarışma proqramlaşdırmasında ən çox işlədilən texnikalardan biridir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = 1;
+    long long baza = a % m;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % m;
+        }
+        baza = baza * baza % m;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "3^1000000000 mod 1000000007 (sürətli qüvvət + modul)",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "sürətli"],
+    statement: "Üç ədəd a, b, m verilib (b ≥ 0). (a^b) mod m nəticəsini sürətli qüvvətə yüksəltmə ilə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (0 ≤ b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a^b) mod m.",
+    example: {in:"3 1000000000 1000000007", out:"235939645"},
+    approach: "Eyni binar qüvvətə yüksəltmə üsulu, sadəcə HƏR vurmadan sonra dərhal <b>%m</b> alınır ki, ədəd böyüməsin — bu, rəqəmsal təhlükəsizlik (kriptoqrafiya) və yarışma proqramlaşdırmasında ən çox işlədilən texnikalardan biridir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = 1;
+    long long baza = a % m;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % m;
+        }
+        baza = baza * baza % m;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "5^100 mod 13 (sürətli qüvvət + modul)",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "sürətli"],
+    statement: "Üç ədəd a, b, m verilib (b ≥ 0). (a^b) mod m nəticəsini sürətli qüvvətə yüksəltmə ilə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (0 ≤ b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a^b) mod m.",
+    example: {in:"5 100 13", out:"1"},
+    approach: "Eyni binar qüvvətə yüksəltmə üsulu, sadəcə HƏR vurmadan sonra dərhal <b>%m</b> alınır ki, ədəd böyüməsin — bu, rəqəmsal təhlükəsizlik (kriptoqrafiya) və yarışma proqramlaşdırmasında ən çox işlədilən texnikalardan biridir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = 1;
+    long long baza = a % m;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % m;
+        }
+        baza = baza * baza % m;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "7^50 mod 1000000007 (sürətli qüvvət + modul)",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "sürətli"],
+    statement: "Üç ədəd a, b, m verilib (b ≥ 0). (a^b) mod m nəticəsini sürətli qüvvətə yüksəltmə ilə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (0 ≤ b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a^b) mod m.",
+    example: {in:"7 50 1000000007", out:"839709617"},
+    approach: "Eyni binar qüvvətə yüksəltmə üsulu, sadəcə HƏR vurmadan sonra dərhal <b>%m</b> alınır ki, ədəd böyüməsin — bu, rəqəmsal təhlükəsizlik (kriptoqrafiya) və yarışma proqramlaşdırmasında ən çox işlədilən texnikalardan biridir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = 1;
+    long long baza = a % m;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % m;
+        }
+        baza = baza * baza % m;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "2^30 mod 7 (sürətli qüvvət + modul)",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "sürətli"],
+    statement: "Üç ədəd a, b, m verilib (b ≥ 0). (a^b) mod m nəticəsini sürətli qüvvətə yüksəltmə ilə tapın.",
+    input: "Bir sətirdə üç tam ədəd a, b, m (0 ≤ b ≤ 10^9, 1 ≤ m ≤ 10^9).",
+    output: "(a^b) mod m.",
+    example: {in:"2 30 7", out:"1"},
+    approach: "Eyni binar qüvvətə yüksəltmə üsulu, sadəcə HƏR vurmadan sonra dərhal <b>%m</b> alınır ki, ədəd böyüməsin — bu, rəqəmsal təhlükəsizlik (kriptoqrafiya) və yarışma proqramlaşdırmasında ən çox işlədilən texnikalardan biridir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b, m;
+    cin >> a >> b >> m;
+
+    long long res = 1;
+    long long baza = a % m;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % m;
+        }
+        baza = baza * baza % m;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "2^10-nin son rəqəmi",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "rəqəm"],
+    statement: "İki ədəd a və b verilib. a^b-nin SON rəqəmini tapın (bütün a^b-ni hesablamadan).",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 10^9).",
+    output: "a^b-nin son rəqəmi.",
+    example: {in:"2 10", out:"4"},
+    approach: "Son rəqəmi tapmaq üçün bütün a^b-ni hesablamağa EHTİYAC YOXDUR — sürətli qüvvətə yüksəltmədə hər addımda <b>mod 10</b> saxlamaq kifayətdir, çünki son rəqəm = ədəd mod 10.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a % 10;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % 10;
+        }
+        baza = baza * baza % 10;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "7^100-nin son rəqəmi",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "rəqəm"],
+    statement: "İki ədəd a və b verilib. a^b-nin SON rəqəmini tapın (bütün a^b-ni hesablamadan).",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 10^9).",
+    output: "a^b-nin son rəqəmi.",
+    example: {in:"7 100", out:"1"},
+    approach: "Son rəqəmi tapmaq üçün bütün a^b-ni hesablamağa EHTİYAC YOXDUR — sürətli qüvvətə yüksəltmədə hər addımda <b>mod 10</b> saxlamaq kifayətdir, çünki son rəqəm = ədəd mod 10.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a % 10;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % 10;
+        }
+        baza = baza * baza % 10;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "3^7-nin son rəqəmi",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "rəqəm"],
+    statement: "İki ədəd a və b verilib. a^b-nin SON rəqəmini tapın (bütün a^b-ni hesablamadan).",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 10^9).",
+    output: "a^b-nin son rəqəmi.",
+    example: {in:"3 7", out:"7"},
+    approach: "Son rəqəmi tapmaq üçün bütün a^b-ni hesablamağa EHTİYAC YOXDUR — sürətli qüvvətə yüksəltmədə hər addımda <b>mod 10</b> saxlamaq kifayətdir, çünki son rəqəm = ədəd mod 10.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a % 10;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % 10;
+        }
+        baza = baza * baza % 10;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "9^9-nin son rəqəmi",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "rəqəm"],
+    statement: "İki ədəd a və b verilib. a^b-nin SON rəqəmini tapın (bütün a^b-ni hesablamadan).",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 10^9).",
+    output: "a^b-nin son rəqəmi.",
+    example: {in:"9 9", out:"9"},
+    approach: "Son rəqəmi tapmaq üçün bütün a^b-ni hesablamağa EHTİYAC YOXDUR — sürətli qüvvətə yüksəltmədə hər addımda <b>mod 10</b> saxlamaq kifayətdir, çünki son rəqəm = ədəd mod 10.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a % 10;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % 10;
+        }
+        baza = baza * baza % 10;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "13^5-nin son rəqəmi",
+    difficulty: "mid",
+    tags: ["qüvvət", "modul", "rəqəm"],
+    statement: "İki ədəd a və b verilib. a^b-nin SON rəqəmini tapın (bütün a^b-ni hesablamadan).",
+    input: "Bir sətirdə iki tam ədəd a və b (0 ≤ b ≤ 10^9).",
+    output: "a^b-nin son rəqəmi.",
+    example: {in:"13 5", out:"3"},
+    approach: "Son rəqəmi tapmaq üçün bütün a^b-ni hesablamağa EHTİYAC YOXDUR — sürətli qüvvətə yüksəltmədə hər addımda <b>mod 10</b> saxlamaq kifayətdir, çünki son rəqəm = ədəd mod 10.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+
+    long long res = 1;
+    long long baza = a % 10;
+    while (b > 0) {
+        if (b & 1) {
+            res = res * baza % 10;
+        }
+        baza = baza * baza % 10;
+        b >>= 1;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "64 ədədinin 2-nin qüvvəti olma yoxlanması",
+    difficulty: "mid",
+    tags: ["bit", "qüvvət"],
+    statement: "Tam ədəd verilib. Onun 2-nin tam qüvvəti (1, 2, 4, 8, 16, ...) olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"64", out:"BELE"},
+    approach: "2-nin qüvvətləri ikilik yazılışda YALNIZ BİR \"1\" bitinə malikdir (1, 10, 100, ...). <b>n &amp; (n-1)</b> trükü bu tək biti \"söndürür\" — nəticə sıfırdırsa, n 2-nin qüvvətidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    bool isPowerOf2 = (n > 0) && ((n & (n - 1)) == 0);
+
+    cout << (isPowerOf2 ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "100 ədədinin 2-nin qüvvəti olma yoxlanması",
+    difficulty: "mid",
+    tags: ["bit", "qüvvət"],
+    statement: "Tam ədəd verilib. Onun 2-nin tam qüvvəti (1, 2, 4, 8, 16, ...) olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"100", out:"XEYR"},
+    approach: "2-nin qüvvətləri ikilik yazılışda YALNIZ BİR \"1\" bitinə malikdir (1, 10, 100, ...). <b>n &amp; (n-1)</b> trükü bu tək biti \"söndürür\" — nəticə sıfırdırsa, n 2-nin qüvvətidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    bool isPowerOf2 = (n > 0) && ((n & (n - 1)) == 0);
+
+    cout << (isPowerOf2 ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "1 ədədinin 2-nin qüvvəti olma yoxlanması",
+    difficulty: "mid",
+    tags: ["bit", "qüvvət"],
+    statement: "Tam ədəd verilib. Onun 2-nin tam qüvvəti (1, 2, 4, 8, 16, ...) olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"1", out:"BELE"},
+    approach: "2-nin qüvvətləri ikilik yazılışda YALNIZ BİR \"1\" bitinə malikdir (1, 10, 100, ...). <b>n &amp; (n-1)</b> trükü bu tək biti \"söndürür\" — nəticə sıfırdırsa, n 2-nin qüvvətidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    bool isPowerOf2 = (n > 0) && ((n & (n - 1)) == 0);
+
+    cout << (isPowerOf2 ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "1024 ədədinin 2-nin qüvvəti olma yoxlanması",
+    difficulty: "mid",
+    tags: ["bit", "qüvvət"],
+    statement: "Tam ədəd verilib. Onun 2-nin tam qüvvəti (1, 2, 4, 8, 16, ...) olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"1024", out:"BELE"},
+    approach: "2-nin qüvvətləri ikilik yazılışda YALNIZ BİR \"1\" bitinə malikdir (1, 10, 100, ...). <b>n &amp; (n-1)</b> trükü bu tək biti \"söndürür\" — nəticə sıfırdırsa, n 2-nin qüvvətidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    bool isPowerOf2 = (n > 0) && ((n & (n - 1)) == 0);
+
+    cout << (isPowerOf2 ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "1000 ədədinin 2-nin qüvvəti olma yoxlanması",
+    difficulty: "mid",
+    tags: ["bit", "qüvvət"],
+    statement: "Tam ədəd verilib. Onun 2-nin tam qüvvəti (1, 2, 4, 8, 16, ...) olub-olmadığını yoxlayın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"1000", out:"XEYR"},
+    approach: "2-nin qüvvətləri ikilik yazılışda YALNIZ BİR \"1\" bitinə malikdir (1, 10, 100, ...). <b>n &amp; (n-1)</b> trükü bu tək biti \"söndürür\" — nəticə sıfırdırsa, n 2-nin qüvvətidir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    bool isPowerOf2 = (n > 0) && ((n & (n - 1)) == 0);
+
+    cout << (isPowerOf2 ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "10! faktorialının hesablanması",
+    difficulty: "easy",
+    tags: ["faktorial"],
+    statement: "Tam ədəd n verilib. n! (n faktorial) hesablayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 20).",
+    output: "n!-nın dəyəri.",
+    example: {in:"10", out:"3628800"},
+    approach: "2-dən n-ə qədər bütün ədədlər ardıcıl vurulur. n=0 üçün nəticə 1-dir (dövr heç işləmir, f öz başlanğıc dəyərində qalır).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long f = 1;
+    for (long long i = 2; i <= n; i++) {
+        f *= i;
+    }
+
+    cout << f << "\\n";
+}`},
+  {
+    title: "15! faktorialının hesablanması",
+    difficulty: "easy",
+    tags: ["faktorial"],
+    statement: "Tam ədəd n verilib. n! (n faktorial) hesablayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 20).",
+    output: "n!-nın dəyəri.",
+    example: {in:"15", out:"1307674368000"},
+    approach: "2-dən n-ə qədər bütün ədədlər ardıcıl vurulur. n=0 üçün nəticə 1-dir (dövr heç işləmir, f öz başlanğıc dəyərində qalır).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long f = 1;
+    for (long long i = 2; i <= n; i++) {
+        f *= i;
+    }
+
+    cout << f << "\\n";
+}`},
+  {
+    title: "20! faktorialının hesablanması",
+    difficulty: "easy",
+    tags: ["faktorial"],
+    statement: "Tam ədəd n verilib. n! (n faktorial) hesablayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 20).",
+    output: "n!-nın dəyəri.",
+    example: {in:"20", out:"2432902008176640000"},
+    approach: "2-dən n-ə qədər bütün ədədlər ardıcıl vurulur. n=0 üçün nəticə 1-dir (dövr heç işləmir, f öz başlanğıc dəyərində qalır).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long f = 1;
+    for (long long i = 2; i <= n; i++) {
+        f *= i;
+    }
+
+    cout << f << "\\n";
+}`},
+  {
+    title: "5! faktorialının hesablanması",
+    difficulty: "easy",
+    tags: ["faktorial"],
+    statement: "Tam ədəd n verilib. n! (n faktorial) hesablayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 20).",
+    output: "n!-nın dəyəri.",
+    example: {in:"5", out:"120"},
+    approach: "2-dən n-ə qədər bütün ədədlər ardıcıl vurulur. n=0 üçün nəticə 1-dir (dövr heç işləmir, f öz başlanğıc dəyərində qalır).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long f = 1;
+    for (long long i = 2; i <= n; i++) {
+        f *= i;
+    }
+
+    cout << f << "\\n";
+}`},
+  {
+    title: "0! faktorialının hesablanması",
+    difficulty: "easy",
+    tags: ["faktorial"],
+    statement: "Tam ədəd n verilib. n! (n faktorial) hesablayın.",
+    input: "Bir tam ədəd n (0 ≤ n ≤ 20).",
+    output: "n!-nın dəyəri.",
+    example: {in:"0", out:"1"},
+    approach: "2-dən n-ə qədər bütün ədədlər ardıcıl vurulur. n=0 üçün nəticə 1-dir (dövr heç işləmir, f öz başlanğıc dəyərində qalır).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long f = 1;
+    for (long long i = 2; i <= n; i++) {
+        f *= i;
+    }
+
+    cout << f << "\\n";
+}`},
+  {
+    title: "C(5,2) kombinasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "C(n,k)"],
+    statement: "İki ədəd n və k verilib. C(n,k) (n-dən k-nın seçilməsi, sıra fərq etmir) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 30).",
+    output: "C(n,k)-nin dəyəri.",
+    example: {in:"5 2", out:"10"},
+    approach: "C(n,k) = n!/(k!(n-k)!) düsturunu birbaşa faktoriallarla hesablasaq böyük n üçün daşma baş verə bilər. Ona görə vurma və bölməni NÖVBƏ İLƏ aparırıq ki, aralıq nəticələr həmişə tam ədəd olsun (riyazi olaraq sübut olunub ki, bu sıra ilə hər addım tam bölünür).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 1; i <= k; i++) {
+        res = res * (n - k + i) / i;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "C(10,3) kombinasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "C(n,k)"],
+    statement: "İki ədəd n və k verilib. C(n,k) (n-dən k-nın seçilməsi, sıra fərq etmir) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 30).",
+    output: "C(n,k)-nin dəyəri.",
+    example: {in:"10 3", out:"120"},
+    approach: "C(n,k) = n!/(k!(n-k)!) düsturunu birbaşa faktoriallarla hesablasaq böyük n üçün daşma baş verə bilər. Ona görə vurma və bölməni NÖVBƏ İLƏ aparırıq ki, aralıq nəticələr həmişə tam ədəd olsun (riyazi olaraq sübut olunub ki, bu sıra ilə hər addım tam bölünür).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 1; i <= k; i++) {
+        res = res * (n - k + i) / i;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "C(6,6) kombinasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "C(n,k)"],
+    statement: "İki ədəd n və k verilib. C(n,k) (n-dən k-nın seçilməsi, sıra fərq etmir) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 30).",
+    output: "C(n,k)-nin dəyəri.",
+    example: {in:"6 6", out:"1"},
+    approach: "C(n,k) = n!/(k!(n-k)!) düsturunu birbaşa faktoriallarla hesablasaq böyük n üçün daşma baş verə bilər. Ona görə vurma və bölməni NÖVBƏ İLƏ aparırıq ki, aralıq nəticələr həmişə tam ədəd olsun (riyazi olaraq sübut olunub ki, bu sıra ilə hər addım tam bölünür).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 1; i <= k; i++) {
+        res = res * (n - k + i) / i;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "C(8,0) kombinasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "C(n,k)"],
+    statement: "İki ədəd n və k verilib. C(n,k) (n-dən k-nın seçilməsi, sıra fərq etmir) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 30).",
+    output: "C(n,k)-nin dəyəri.",
+    example: {in:"8 0", out:"1"},
+    approach: "C(n,k) = n!/(k!(n-k)!) düsturunu birbaşa faktoriallarla hesablasaq böyük n üçün daşma baş verə bilər. Ona görə vurma və bölməni NÖVBƏ İLƏ aparırıq ki, aralıq nəticələr həmişə tam ədəd olsun (riyazi olaraq sübut olunub ki, bu sıra ilə hər addım tam bölünür).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 1; i <= k; i++) {
+        res = res * (n - k + i) / i;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "C(20,10) kombinasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "C(n,k)"],
+    statement: "İki ədəd n və k verilib. C(n,k) (n-dən k-nın seçilməsi, sıra fərq etmir) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 30).",
+    output: "C(n,k)-nin dəyəri.",
+    example: {in:"20 10", out:"184756"},
+    approach: "C(n,k) = n!/(k!(n-k)!) düsturunu birbaşa faktoriallarla hesablasaq böyük n üçün daşma baş verə bilər. Ona görə vurma və bölməni NÖVBƏ İLƏ aparırıq ki, aralıq nəticələr həmişə tam ədəd olsun (riyazi olaraq sübut olunub ki, bu sıra ilə hər addım tam bölünür).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 1; i <= k; i++) {
+        res = res * (n - k + i) / i;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "P(5,2) permutasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "P(n,k)"],
+    statement: "İki ədəd n və k verilib. P(n,k) (n-dən k-nın sıra ilə düzülüşü) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 20).",
+    output: "P(n,k)-nin dəyəri.",
+    example: {in:"5 2", out:"20"},
+    approach: "P(n,k) = n*(n-1)*...*(n-k+1) — n-dən başlayaraq AZALARAQ k ədəd ardıcıl ədədi bir-birinə vururuq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 0; i < k; i++) {
+        res *= (n - i);
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "P(10,3) permutasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "P(n,k)"],
+    statement: "İki ədəd n və k verilib. P(n,k) (n-dən k-nın sıra ilə düzülüşü) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 20).",
+    output: "P(n,k)-nin dəyəri.",
+    example: {in:"10 3", out:"720"},
+    approach: "P(n,k) = n*(n-1)*...*(n-k+1) — n-dən başlayaraq AZALARAQ k ədəd ardıcıl ədədi bir-birinə vururuq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 0; i < k; i++) {
+        res *= (n - i);
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "P(6,6) permutasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "P(n,k)"],
+    statement: "İki ədəd n və k verilib. P(n,k) (n-dən k-nın sıra ilə düzülüşü) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 20).",
+    output: "P(n,k)-nin dəyəri.",
+    example: {in:"6 6", out:"720"},
+    approach: "P(n,k) = n*(n-1)*...*(n-k+1) — n-dən başlayaraq AZALARAQ k ədəd ardıcıl ədədi bir-birinə vururuq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 0; i < k; i++) {
+        res *= (n - i);
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "P(8,0) permutasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "P(n,k)"],
+    statement: "İki ədəd n və k verilib. P(n,k) (n-dən k-nın sıra ilə düzülüşü) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 20).",
+    output: "P(n,k)-nin dəyəri.",
+    example: {in:"8 0", out:"1"},
+    approach: "P(n,k) = n*(n-1)*...*(n-k+1) — n-dən başlayaraq AZALARAQ k ədəd ardıcıl ədədi bir-birinə vururuq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 0; i < k; i++) {
+        res *= (n - i);
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "P(7,4) permutasiyasının hesablanması",
+    difficulty: "mid",
+    tags: ["kombinatorika", "P(n,k)"],
+    statement: "İki ədəd n və k verilib. P(n,k) (n-dən k-nın sıra ilə düzülüşü) qiymətini tapın.",
+    input: "Bir sətirdə iki tam ədəd n və k (0 ≤ k ≤ n ≤ 20).",
+    output: "P(n,k)-nin dəyəri.",
+    example: {in:"7 4", out:"840"},
+    approach: "P(n,k) = n*(n-1)*...*(n-k+1) — n-dən başlayaraq AZALARAQ k ədəd ardıcıl ədədi bir-birinə vururuq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long res = 1;
+    for (long long i = 0; i < k; i++) {
+        res *= (n - i);
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "3 elementlik çoxluğun alt-çoxluqlarının sayı",
+    difficulty: "easy",
+    tags: ["kombinatorika", "2^n"],
+    statement: "N elementlik çoxluq verilib. Onun bütün alt-çoxluqlarının (boş və özü daxil) sayını tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt-çoxluqların sayı.",
+    example: {in:"3", out:"8"},
+    approach: "Hər element ya alt-çoxluğa daxildir, ya deyil — bu, 2 MÜSTƏQİL seçimdir. N element üçün ümumi say <b>2^N</b>-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long res = 1;
+    for (long long i = 0; i < n; i++) {
+        res *= 2;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "5 elementlik çoxluğun alt-çoxluqlarının sayı",
+    difficulty: "easy",
+    tags: ["kombinatorika", "2^n"],
+    statement: "N elementlik çoxluq verilib. Onun bütün alt-çoxluqlarının (boş və özü daxil) sayını tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt-çoxluqların sayı.",
+    example: {in:"5", out:"32"},
+    approach: "Hər element ya alt-çoxluğa daxildir, ya deyil — bu, 2 MÜSTƏQİL seçimdir. N element üçün ümumi say <b>2^N</b>-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long res = 1;
+    for (long long i = 0; i < n; i++) {
+        res *= 2;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "10 elementlik çoxluğun alt-çoxluqlarının sayı",
+    difficulty: "easy",
+    tags: ["kombinatorika", "2^n"],
+    statement: "N elementlik çoxluq verilib. Onun bütün alt-çoxluqlarının (boş və özü daxil) sayını tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt-çoxluqların sayı.",
+    example: {in:"10", out:"1024"},
+    approach: "Hər element ya alt-çoxluğa daxildir, ya deyil — bu, 2 MÜSTƏQİL seçimdir. N element üçün ümumi say <b>2^N</b>-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long res = 1;
+    for (long long i = 0; i < n; i++) {
+        res *= 2;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "0 elementlik çoxluğun alt-çoxluqlarının sayı",
+    difficulty: "easy",
+    tags: ["kombinatorika", "2^n"],
+    statement: "N elementlik çoxluq verilib. Onun bütün alt-çoxluqlarının (boş və özü daxil) sayını tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt-çoxluqların sayı.",
+    example: {in:"0", out:"1"},
+    approach: "Hər element ya alt-çoxluğa daxildir, ya deyil — bu, 2 MÜSTƏQİL seçimdir. N element üçün ümumi say <b>2^N</b>-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long res = 1;
+    for (long long i = 0; i < n; i++) {
+        res *= 2;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "20 elementlik çoxluğun alt-çoxluqlarının sayı",
+    difficulty: "easy",
+    tags: ["kombinatorika", "2^n"],
+    statement: "N elementlik çoxluq verilib. Onun bütün alt-çoxluqlarının (boş və özü daxil) sayını tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt-çoxluqların sayı.",
+    example: {in:"20", out:"1048576"},
+    approach: "Hər element ya alt-çoxluğa daxildir, ya deyil — bu, 2 MÜSTƏQİL seçimdir. N element üçün ümumi say <b>2^N</b>-dir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long res = 1;
+    for (long long i = 0; i < n; i++) {
+        res *= 2;
+    }
+
+    cout << res << "\\n";
+}`},
+  {
+    title: "100000 * 100000 (int overflow nümunəsi)",
+    difficulty: "mid",
+    tags: ["overflow", "int", "vurma"],
+    statement: "İki ədəd verilib (int tipində). Onların hasilini int tipində çap edin (32-bit daşma baş verə bilər).",
+    input: "Bir sətirdə iki tam ədəd a və b (int diapazonunda).",
+    output: "a*b-nin int tipində (daşma ilə) nəticəsi.",
+    example: {in:"100000 100000", out:"1410065408"},
+    approach: "a və b bilərəkdən <b>int</b> (32-bit) tipindədir. Hasil int-in tuta biləcəyi maksimum dəyəri (≈2.1 milyard) keçərsə, DAŞMA (overflow) baş verir və nəticə yanlış (mənfi və ya gözlənilməz) çıxır — böyük hasillərdə <b>long long</b> işlətmək lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int a, b;
+    cin >> a >> b;
+
+    int hasil = a * b;
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "50000 * 50000 (int overflow nümunəsi)",
+    difficulty: "mid",
+    tags: ["overflow", "int", "vurma"],
+    statement: "İki ədəd verilib (int tipində). Onların hasilini int tipində çap edin (32-bit daşma baş verə bilər).",
+    input: "Bir sətirdə iki tam ədəd a və b (int diapazonunda).",
+    output: "a*b-nin int tipində (daşma ilə) nəticəsi.",
+    example: {in:"50000 50000", out:"-1794967296"},
+    approach: "a və b bilərəkdən <b>int</b> (32-bit) tipindədir. Hasil int-in tuta biləcəyi maksimum dəyəri (≈2.1 milyard) keçərsə, DAŞMA (overflow) baş verir və nəticə yanlış (mənfi və ya gözlənilməz) çıxır — böyük hasillərdə <b>long long</b> işlətmək lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int a, b;
+    cin >> a >> b;
+
+    int hasil = a * b;
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "2 * 2000000000 (int overflow nümunəsi)",
+    difficulty: "mid",
+    tags: ["overflow", "int", "vurma"],
+    statement: "İki ədəd verilib (int tipində). Onların hasilini int tipində çap edin (32-bit daşma baş verə bilər).",
+    input: "Bir sətirdə iki tam ədəd a və b (int diapazonunda).",
+    output: "a*b-nin int tipində (daşma ilə) nəticəsi.",
+    example: {in:"2 2000000000", out:"-294967296"},
+    approach: "a və b bilərəkdən <b>int</b> (32-bit) tipindədir. Hasil int-in tuta biləcəyi maksimum dəyəri (≈2.1 milyard) keçərsə, DAŞMA (overflow) baş verir və nəticə yanlış (mənfi və ya gözlənilməz) çıxır — böyük hasillərdə <b>long long</b> işlətmək lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int a, b;
+    cin >> a >> b;
+
+    int hasil = a * b;
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "46341 * 46341 (int overflow nümunəsi)",
+    difficulty: "mid",
+    tags: ["overflow", "int", "vurma"],
+    statement: "İki ədəd verilib (int tipində). Onların hasilini int tipində çap edin (32-bit daşma baş verə bilər).",
+    input: "Bir sətirdə iki tam ədəd a və b (int diapazonunda).",
+    output: "a*b-nin int tipində (daşma ilə) nəticəsi.",
+    example: {in:"46341 46341", out:"-2147479015"},
+    approach: "a və b bilərəkdən <b>int</b> (32-bit) tipindədir. Hasil int-in tuta biləcəyi maksimum dəyəri (≈2.1 milyard) keçərsə, DAŞMA (overflow) baş verir və nəticə yanlış (mənfi və ya gözlənilməz) çıxır — böyük hasillərdə <b>long long</b> işlətmək lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int a, b;
+    cin >> a >> b;
+
+    int hasil = a * b;
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "60000 * 40000 (int overflow nümunəsi)",
+    difficulty: "mid",
+    tags: ["overflow", "int", "vurma"],
+    statement: "İki ədəd verilib (int tipində). Onların hasilini int tipində çap edin (32-bit daşma baş verə bilər).",
+    input: "Bir sətirdə iki tam ədəd a və b (int diapazonunda).",
+    output: "a*b-nin int tipində (daşma ilə) nəticəsi.",
+    example: {in:"60000 40000", out:"-1894967296"},
+    approach: "a və b bilərəkdən <b>int</b> (32-bit) tipindədir. Hasil int-in tuta biləcəyi maksimum dəyəri (≈2.1 milyard) keçərsə, DAŞMA (overflow) baş verir və nəticə yanlış (mənfi və ya gözlənilməz) çıxır — böyük hasillərdə <b>long long</b> işlətmək lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int a, b;
+    cin >> a >> b;
+
+    int hasil = a * b;
+
+    cout << hasil << "\\n";
+}`},
+  {
+    title: "12 ədədinin bölənlərinin sayı",
+    difficulty: "mid",
+    tags: ["bölən", "√n"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin sayını (√n-ə qədər axtararaq) tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin sayı.",
+    example: {in:"12", out:"6"},
+    approach: "Bölənlər CÜT-CÜT gəlir: əgər i, n-i bölürsə, n/i də bölür. Ona görə YALNIZ 1-dən √n-ə qədər axtarmaq kifayətdir (adi 1..n dövründən qat-qat sürətli) — hər tapılan i üçün, fərqlidirsə, n/i-ni də sayırıq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int cnt = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            cnt++;
+            if (i != n / i) cnt++;
+        }
+    }
+
+    cout << cnt << "\\n";
+}`},
+  {
+    title: "36 ədədinin bölənlərinin sayı",
+    difficulty: "mid",
+    tags: ["bölən", "√n"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin sayını (√n-ə qədər axtararaq) tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin sayı.",
+    example: {in:"36", out:"9"},
+    approach: "Bölənlər CÜT-CÜT gəlir: əgər i, n-i bölürsə, n/i də bölür. Ona görə YALNIZ 1-dən √n-ə qədər axtarmaq kifayətdir (adi 1..n dövründən qat-qat sürətli) — hər tapılan i üçün, fərqlidirsə, n/i-ni də sayırıq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int cnt = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            cnt++;
+            if (i != n / i) cnt++;
+        }
+    }
+
+    cout << cnt << "\\n";
+}`},
+  {
+    title: "97 ədədinin bölənlərinin sayı",
+    difficulty: "mid",
+    tags: ["bölən", "√n"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin sayını (√n-ə qədər axtararaq) tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin sayı.",
+    example: {in:"97", out:"2"},
+    approach: "Bölənlər CÜT-CÜT gəlir: əgər i, n-i bölürsə, n/i də bölür. Ona görə YALNIZ 1-dən √n-ə qədər axtarmaq kifayətdir (adi 1..n dövründən qat-qat sürətli) — hər tapılan i üçün, fərqlidirsə, n/i-ni də sayırıq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int cnt = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            cnt++;
+            if (i != n / i) cnt++;
+        }
+    }
+
+    cout << cnt << "\\n";
+}`},
+  {
+    title: "100 ədədinin bölənlərinin sayı",
+    difficulty: "mid",
+    tags: ["bölən", "√n"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin sayını (√n-ə qədər axtararaq) tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin sayı.",
+    example: {in:"100", out:"9"},
+    approach: "Bölənlər CÜT-CÜT gəlir: əgər i, n-i bölürsə, n/i də bölür. Ona görə YALNIZ 1-dən √n-ə qədər axtarmaq kifayətdir (adi 1..n dövründən qat-qat sürətli) — hər tapılan i üçün, fərqlidirsə, n/i-ni də sayırıq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int cnt = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            cnt++;
+            if (i != n / i) cnt++;
+        }
+    }
+
+    cout << cnt << "\\n";
+}`},
+  {
+    title: "1 ədədinin bölənlərinin sayı",
+    difficulty: "mid",
+    tags: ["bölən", "√n"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin sayını (√n-ə qədər axtararaq) tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin sayı.",
+    example: {in:"1", out:"1"},
+    approach: "Bölənlər CÜT-CÜT gəlir: əgər i, n-i bölürsə, n/i də bölür. Ona görə YALNIZ 1-dən √n-ə qədər axtarmaq kifayətdir (adi 1..n dövründən qat-qat sürətli) — hər tapılan i üçün, fərqlidirsə, n/i-ni də sayırıq.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    int cnt = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            cnt++;
+            if (i != n / i) cnt++;
+        }
+    }
+
+    cout << cnt << "\\n";
+}`},
+  {
+    title: "12 ədədinin bölənlərinin cəmi",
+    difficulty: "mid",
+    tags: ["bölən", "√n", "cəm"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin cəmini tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin cəmi.",
+    example: {in:"12", out:"28"},
+    approach: "Eyni √n texnikası — hər tapılan cüt bölənin (i, n/i) hər ikisi (fərqlidirsə) cəmə əlavə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            sum += i;
+            if (i != n / i) sum += n / i;
+        }
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "28 ədədinin bölənlərinin cəmi",
+    difficulty: "mid",
+    tags: ["bölən", "√n", "cəm"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin cəmini tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin cəmi.",
+    example: {in:"28", out:"56"},
+    approach: "Eyni √n texnikası — hər tapılan cüt bölənin (i, n/i) hər ikisi (fərqlidirsə) cəmə əlavə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            sum += i;
+            if (i != n / i) sum += n / i;
+        }
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "100 ədədinin bölənlərinin cəmi",
+    difficulty: "mid",
+    tags: ["bölən", "√n", "cəm"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin cəmini tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin cəmi.",
+    example: {in:"100", out:"217"},
+    approach: "Eyni √n texnikası — hər tapılan cüt bölənin (i, n/i) hər ikisi (fərqlidirsə) cəmə əlavə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            sum += i;
+            if (i != n / i) sum += n / i;
+        }
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "6 ədədinin bölənlərinin cəmi",
+    difficulty: "mid",
+    tags: ["bölən", "√n", "cəm"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin cəmini tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin cəmi.",
+    example: {in:"6", out:"12"},
+    approach: "Eyni √n texnikası — hər tapılan cüt bölənin (i, n/i) hər ikisi (fərqlidirsə) cəmə əlavə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            sum += i;
+            if (i != n / i) sum += n / i;
+        }
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "49 ədədinin bölənlərinin cəmi",
+    difficulty: "mid",
+    tags: ["bölən", "√n", "cəm"],
+    statement: "Tam ədəd verilib. Onun bütün müsbət bölənlərinin cəmini tapın.",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^9).",
+    output: "Bölənlərin cəmi.",
+    example: {in:"49", out:"57"},
+    approach: "Eyni √n texnikası — hər tapılan cüt bölənin (i, n/i) hər ikisi (fərqlidirsə) cəmə əlavə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            sum += i;
+            if (i != n / i) sum += n / i;
+        }
+    }
+
+    cout << sum << "\\n";
+}`},
+  {
+    title: "6 ədədinin mükəmməl ədəd yoxlanması",
+    difficulty: "mid",
+    tags: ["bölən", "mükəmməl ədəd"],
+    statement: "Tam ədəd verilib. \"Mükəmməl ədəd\" olub-olmadığını yoxlayın (özündən kiçik bütün bölənlərinin cəmi özünə bərabərdirsə).",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^6).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"6", out:"BELE"},
+    approach: "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i != n) sum += i;
+            long long other = n / i;
+            if (other != i && other != n) sum += other;
+        }
+    }
+
+    cout << (sum == n ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "28 ədədinin mükəmməl ədəd yoxlanması",
+    difficulty: "mid",
+    tags: ["bölən", "mükəmməl ədəd"],
+    statement: "Tam ədəd verilib. \"Mükəmməl ədəd\" olub-olmadığını yoxlayın (özündən kiçik bütün bölənlərinin cəmi özünə bərabərdirsə).",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^6).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"28", out:"BELE"},
+    approach: "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i != n) sum += i;
+            long long other = n / i;
+            if (other != i && other != n) sum += other;
+        }
+    }
+
+    cout << (sum == n ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "10 ədədinin mükəmməl ədəd yoxlanması",
+    difficulty: "mid",
+    tags: ["bölən", "mükəmməl ədəd"],
+    statement: "Tam ədəd verilib. \"Mükəmməl ədəd\" olub-olmadığını yoxlayın (özündən kiçik bütün bölənlərinin cəmi özünə bərabərdirsə).",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^6).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"10", out:"XEYR"},
+    approach: "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i != n) sum += i;
+            long long other = n / i;
+            if (other != i && other != n) sum += other;
+        }
+    }
+
+    cout << (sum == n ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "496 ədədinin mükəmməl ədəd yoxlanması",
+    difficulty: "mid",
+    tags: ["bölən", "mükəmməl ədəd"],
+    statement: "Tam ədəd verilib. \"Mükəmməl ədəd\" olub-olmadığını yoxlayın (özündən kiçik bütün bölənlərinin cəmi özünə bərabərdirsə).",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^6).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"496", out:"BELE"},
+    approach: "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i != n) sum += i;
+            long long other = n / i;
+            if (other != i && other != n) sum += other;
+        }
+    }
+
+    cout << (sum == n ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "12 ədədinin mükəmməl ədəd yoxlanması",
+    difficulty: "mid",
+    tags: ["bölən", "mükəmməl ədəd"],
+    statement: "Tam ədəd verilib. \"Mükəmməl ədəd\" olub-olmadığını yoxlayın (özündən kiçik bütün bölənlərinin cəmi özünə bərabərdirsə).",
+    input: "Bir tam ədəd n (1 ≤ n ≤ 10^6).",
+    output: "\"BELE\" və ya \"XEYR\".",
+    example: {in:"12", out:"XEYR"},
+    approach: "Klassik nümunə: 6 mükəmməl ədəddir, çünki 6-dan kiçik bölənləri (1, 2, 3) toplananda 6 alınır. √n texnikası ilə n-in özü XARİC olmaqla bütün bölənləri cəmlənir, sonra n ilə müqayisə olunur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+
+    long long sum = 0;
+    for (long long i = 1; i * i <= n; i++) {
+        if (n % i == 0) {
+            if (i != n) sum += i;
+            long long other = n / i;
+            if (other != i && other != n) sum += other;
+        }
+    }
+
+    cout << (sum == n ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "Gecə növbətçiləri",
+    difficulty: "mid",
+    tags: ["hekayə", "bölənlər", "riyaziyyat"],
+    statement: "Muzeyin dəhlizində 1-dən N-ə qədər nömrələnmiş N lampa var və əvvəldə hamısı sönülüdür. Gecə dəhlizdən N növbətçi keçir. 1-ci növbətçi hər lampanın düyməsini basır, 2-ci növbətçi hər ikinci lampanın (2, 4, 6, ...), 3-cü növbətçi hər üçüncü lampanın (3, 6, 9, ...) və beləcə davam edir. Düymə yanan lampanı söndürür, sönülü lampanı yandırır.<br><br>Səhər direktor gələndə neçə lampa yanır?",
+    input: "Bir tam ədəd N (1 ≤ N ≤ 10^12).",
+    output: "Səhər yanan lampaların sayı.",
+    example: {in:"10", out:"3"},
+    approach: "k nömrəli lampanın düyməsi k-nın bölənlərinin sayı qədər basılır. Bölənlər cüt-cüt gəlir (d və k/d), ona görə say yalnız k tam kvadrat olanda tək olur. Cavab N-dən böyük olmayan tam kvadratların sayıdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+    long long k = 0;
+    while ((k + 1) * (k + 1) <= n) k++;
+    cout << k << "\\n";
+}`},
+  {
+    title: "Sıfır sevən robot",
+    difficulty: "mid",
+    tags: ["hekayə", "faktorial", "bölənlər"],
+    statement: "Robot Zero yalnız sıfırları sevir. Ona bir ədəd göstərəndə sondan başlayıb ardıcıl gələn sıfırların hər birinə görə bir dəfə \"bip\" edir və ilk başqa rəqəmdə susur. Məsələn, 5000 üçün 3 dəfə, 1020 üçün 1 dəfə \"bip\" edir.<br><br>Lalə robota 1 · 2 · 3 · ... · N hasilini göstərmək istəyir. Hasil o qədər böyükdür ki, ekrana sığmır, amma Lalə robotun neçə dəfə \"bip\" edəcəyini əvvəlcədən bilir. Bəs siz?",
+    input: "Bir tam ədəd N (1 ≤ N ≤ 10^18).",
+    output: "Robotun neçə dəfə \"bip\" edəcəyi.",
+    example: {in:"10", out:"2"},
+    approach: "Sondakı hər sıfır bir 2 və bir 5 vuruğundan yaranır, 2-lər isə həmişə artıqlaması ilə var. Ona görə 5 vuruqlarını sayın: N/5 ədəd 5-in, N/25 ədəd 25-in (daha bir vuruq) bölünəni var və s.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+    long long zeros = 0;
+    while (n > 0) {
+        n /= 5;
+        zeros += n;
+    }
+    cout << zeros << "\\n";
+}`},
+  {
+    title: "Kənddəki şayiə",
+    difficulty: "mid",
+    tags: ["hekayə", "modul", "sürətli qüvvət"],
+    statement: "Bazar ertəsi səhər sirri yalnız Gülnaz xala bilir. Hər gün sirri bilən hər kəs onu hələ bilməyən K yeni adama danışır və hamı fərqli adamlara danışır. Öyrənənlər ertəsi gündən onlar da danışmağa başlayır.<br><br>N gün keçəndən sonra sirri neçə nəfər biləcək? Dünyada adam çatışmazlığı olmadığını fərz edin. Cavab böyük ola bildiyi üçün onu 10^9 + 7-yə bölünəndə alınan qalıq kimi çap edin.",
+    input: "Bir sətirdə iki tam ədəd N (0 ≤ N ≤ 10^18) və K (1 ≤ K ≤ 10^9).",
+    output: "N gündən sonra sirri bilənlərin sayının 10^9 + 7-yə qalığı.",
+    example: {in:"3 2", out:"27"},
+    approach: "Bir gündə bilənlərin sayı K + 1 dəfə artır: köhnə bilənlər qalır, hər biri K yeni adam əlavə edir. Cavab (K + 1)^N-dir. N çox böyükdür, ona görə sürətli qüvvətə yüksəltmə lazımdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+const long long MOD = 1000000007;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+    long long base = (k + 1) % MOD, result = 1;
+    while (n > 0) {
+        if (n % 2 == 1) result = result * base % MOD;
+        base = base * base % MOD;
+        n /= 2;
+    }
+    cout << result << "\\n";
+}`},
+];
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* Kod sətirlərini rəngli <span>-larla vurğulamaq üçün sadə tokenləşdirmə —
+   əsas hazırlıq faylındakı highlightCppLine məntiqi ilə eynidir. */
+const CPP_TOKEN_PATTERNS = [
+  ['cmt', /\/\/.*$/],
+  ['str', /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/],
+  ['pp', /#\s*include\s*(?:&lt;[^&]*&gt;|"[^"]*")/],
+  ['num', /\b\d+(?:\.\d+)?\b/],
+  ['kw', /\b(?:for|while|if|else|return|break|continue|switch|case|default|struct|class|public|private|using|namespace|const|auto|static|void|do|new|delete|cin|cout|endl|true|false|nullptr)\b/],
+  ['tp', /\b(?:int|long|double|float|char|bool|string|vector|map|size_t|short|unsigned)\b/],
+];
+function highlightCppLine(rawLine){
+  const escaped = escapeHtml(rawLine);
+  const combined = new RegExp(CPP_TOKEN_PATTERNS.map(p => '(' + p[1].source + ')').join('|'), 'g');
+  let out = '', last = 0, m;
+  while ((m = combined.exec(escaped)) !== null){
+    out += escaped.slice(last, m.index);
+    for (let i = 0; i < CPP_TOKEN_PATTERNS.length; i++){
+      if (m[i + 1] !== undefined){
+        out += `<span class="${CPP_TOKEN_PATTERNS[i][0]}">${m[i + 1]}</span>`;
+        break;
+      }
+    }
+    last = combined.lastIndex;
+    if (m.index === combined.lastIndex) combined.lastIndex++;
+  }
+  out += escaped.slice(last);
+  return out || '&nbsp;';
+}
+function renderCodeBlock(code){
+  const lines = code.split('\n');
+  const rows = lines.map((line, idx) => `<div class="code-line"><span class="line-no">${idx+1}</span><code>${highlightCppLine(line)}</code></div>`).join('');
+  return `<div class="code-block">${rows}</div>`;
+}
+
+
+const solutionLinks = [
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/001_reqemleri_ayri_cap_et.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/002_reqemleri_ayri_cap_et.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/003_reqemleri_ayri_cap_et.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/004_reqemleri_ayri_cap_et.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/005_reqemleri_ayri_cap_et.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/006_reqemlerin_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/007_reqemlerin_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/008_reqemlerin_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/009_reqemlerin_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/010_reqemlerin_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/011_en_boyuk_reqem.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/012_en_boyuk_reqem.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/013_en_boyuk_reqem.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/014_en_boyuk_reqem.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/015_en_boyuk_reqem.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/016_reqem_novbetliyi_artan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/017_reqem_novbetliyi_artan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/018_reqem_novbetliyi_artan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/019_reqem_novbetliyi_artan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/020_reqem_novbetliyi_artan.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/021_modul_toplama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/022_modul_toplama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/023_modul_toplama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/024_modul_toplama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/025_modul_toplama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/026_modul_vurma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/027_modul_vurma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/028_modul_vurma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/029_modul_vurma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/030_modul_vurma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/031_modul_menfi_olmayan_ferq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/032_modul_menfi_olmayan_ferq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/033_modul_menfi_olmayan_ferq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/034_modul_menfi_olmayan_ferq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/035_modul_menfi_olmayan_ferq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/036_cox_ededin_modulu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/037_cox_ededin_modulu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/038_cox_ededin_modulu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/039_cox_ededin_modulu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/040_cox_ededin_modulu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/041_suretli_qivvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/042_suretli_qivvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/043_suretli_qivvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/044_suretli_qivvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/045_suretli_qivvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/046_suretli_qivvet_modulla.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/047_suretli_qivvet_modulla.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/048_suretli_qivvet_modulla.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/049_suretli_qivvet_modulla.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/050_suretli_qivvet_modulla.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/051_qivvetin_son_reqemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/052_qivvetin_son_reqemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/053_qivvetin_son_reqemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/054_qivvetin_son_reqemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/055_qivvetin_son_reqemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/056_eded_2nin_qivvetidirmi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/057_eded_2nin_qivvetidirmi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/058_eded_2nin_qivvetidirmi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/059_eded_2nin_qivvetidirmi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/060_eded_2nin_qivvetidirmi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/061_faktorial_uzun.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/062_faktorial_uzun.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/063_faktorial_uzun.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/064_faktorial_uzun.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/065_faktorial_uzun.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/066_kombinasiya_c_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/067_kombinasiya_c_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/068_kombinasiya_c_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/069_kombinasiya_c_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/070_kombinasiya_c_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/071_permutasiya_p_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/072_permutasiya_p_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/073_permutasiya_p_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/074_permutasiya_p_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/075_permutasiya_p_n_k.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/076_alt_coxluqlarin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/077_alt_coxluqlarin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/078_alt_coxluqlarin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/079_alt_coxluqlarin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/080_alt_coxluqlarin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/081_int_overflow_carpma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/082_int_overflow_carpma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/083_int_overflow_carpma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/084_int_overflow_carpma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/085_int_overflow_carpma.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/086_ededin_bolenlerinin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/087_ededin_bolenlerinin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/088_ededin_bolenlerinin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/089_ededin_bolenlerinin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/090_ededin_bolenlerinin_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/091_ededin_bolenlerinin_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/092_ededin_bolenlerinin_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/093_ededin_bolenlerinin_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/094_ededin_bolenlerinin_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/095_ededin_bolenlerinin_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/096_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/097_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/098_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/099_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/100_mukemmel_eded_yoxlama.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/101_gece_novbetcileri.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/102_sifir_seven_robot.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu04/103_kenddeki_sayie.cpp",
+];
+
+const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';
+
+const container = document.getElementById('problems');
+const showAdminTc = canManageHiddenTests();
+problems.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'problem';
+  el.id = 'problem-' + i;
+  const adminTcHtml = showAdminTc ? `
+        <div class="admin-tc-panel">
+          <p class="sub-label">🔒 Gizli test halları (admin/müəllim)</p>
+          <div class="admin-tc-list" id="adminTcList-${i}"><span style="font-size:11px;color:var(--ink-soft);">Açanda yüklənəcək...</span></div>
+          <div class="admin-tc-add">
+            <textarea class="admin-tc-input" id="newTcInput-${i}" placeholder="Giriş (stdin)" rows="2"></textarea>
+            <textarea class="admin-tc-input" id="newTcOutput-${i}" placeholder="Gözlənilən çıxış" rows="2"></textarea>
+            <button type="button" class="admin-tc-btn" onclick="addAdminTestCase(${i})">+ Gizli test əlavə et</button>
+          </div>
+        </div>` : '';
+  el.innerHTML = `
+    <div class="problem-head" onclick="toggleProblem(${i})">
+      <div class="problem-num">M${String(i+1).padStart(2,'0')}</div>
+      <div class="problem-main">
+        <h3>${p.title}</h3>
+        <span class="difficulty ${p.difficulty}">${p.difficulty === 'easy' ? 'ASAN' : 'ORTA'}</span>
+        <span class="solved-badge" id="solved-${i}" style="display:none;">✓ Həll edilib</span>
+      </div>
+      <span class="problem-chevron">▾</span>
+    </div>
+    <div class="problem-body">
+      <div class="problem-left">
+        <p>${p.statement}</p>
+        <div class="io-grid">
+          <div class="io-box"><div class="lbl">Giriş</div><pre>${escapeHtml(p.input)}</pre></div>
+          <div class="io-box"><div class="lbl">Çıxış</div><pre>${escapeHtml(p.output)}</pre></div>
+        </div>
+        <div class="io-grid">
+          <div class="io-box"><div class="lbl">Nümunə giriş</div><pre>${escapeHtml(p.example.in)}</pre></div>
+          <div class="io-box"><div class="lbl">Nümunə çıxış</div><pre>${escapeHtml(p.example.out)}</pre></div>
+        </div>
+        <div class="tag-row">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="solution-inner approach-block">
+          <p class="sub-label">Yanaşma</p>
+          <p class="approach">${p.approach}</p>
+        </div>
+        <button type="button" class="reveal-btn" data-url="${solutionLinks[i]}" onclick="requestReveal(this)">
+          <span class="arrow">↗</span><span class="reveal-label">Həlli göstər (GitHub)</span>
+        </button>${adminTcHtml}
+      </div>
+      <div class="problem-right">
+        <div class="submit-panel">
+          <p class="sub-label">Kodunu göndər</p>
+          <div class="code-editor">
+            <div class="code-gutter" id="gutter-${i}"></div>
+            <textarea class="code-input" id="code-${i}" spellcheck="false" wrap="off" oninput="syncGutter(${i})" onscroll="syncGutterScroll(${i})">${escapeHtml(STARTER_CPP)}</textarea>
+          </div>
+          <div class="submit-row">
+            <button type="button" class="submit-btn" id="submit-btn-${i}" onclick="submitCode(${i})">Kodu göndər</button>
+            <button type="button" class="history-btn" onclick="toggleHistory(${i})">Tarixçə</button>
+            <span class="submit-hint" id="hint-${i}"></span>
+          </div>
+          <div class="history-list" id="history-${i}"></div>
+          <div class="verdict" id="verdict-${i}">
+            <span class="verdict-badge" id="badge-${i}"></span>
+            <div class="io-grid">
+              <div class="io-box"><div class="lbl">STDOUT</div><pre id="stdout-${i}"></pre></div>
+              <div class="io-box"><div class="lbl">STDERR</div><pre id="stderr-${i}"></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  container.appendChild(el);
+  syncGutter(i);
+});
+
+// Bir məsələ kartını aç/bağla (accordion) — bütün məsələlərin eyni anda
+// açıq olmaması üçün, default olaraq bağlıdır, klikləyəndə açılır.
+// Bir məsələ kartını aç/bağla (accordion). Admin/müəllim üçün, İLK dəfə
+// açılanda gizli test halları da yüklənir (bax: el.dataset.tcLoaded — hər
+// problem üçün YALNIZ BİR DƏFƏ sorğu getsin deyə).
+function toggleProblem(i){
+  const el = document.getElementById('problem-' + i);
+  if (!el) return;
+  el.classList.toggle('expanded');
+  if (el.classList.contains('expanded') && canManageHiddenTests() && !el.dataset.tcLoaded) {
+    el.dataset.tcLoaded = '1';
+    loadAdminTestCases(i);
+  }
+}
+
+// "Gizli test halları" paneli yalnız ADMIN-ə göstərilir: onun endpoint-ləri (/api/admin/problems/{id}/test-cases)
+// serverdə yalnız ADMIN-ə açıqdır. Əvvəl panel müəllimə də göstərilirdi, amma hər sorğusu 403 ilə rədd olunurdu.
+function canManageHiddenTests(){
+  const user = window.parent.AzcupAuth && window.parent.AzcupAuth.getUser();
+  return !!user && user.role === 'ADMIN';
+}
+
+// Bir problemin admin panelindəki gizli test halları siyahısını yükləyib göstərir.
+async function loadAdminTestCases(i){
+  const meta = problemIdByTitle[problems[i].title];
+  const listEl = document.getElementById('adminTcList-' + i);
+  if (!listEl) return;
+  if (!meta) {
+    listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Məsələ məlumatı hələ yüklənir...</span>';
+    return;
+  }
+  listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Yüklənir...</span>';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases');
+    if (!res.ok) throw new Error('fetch failed');
+    const cases = await res.json();
+    if (!cases.length) {
+      listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Hələ əlavə gizli test yoxdur — bu problem yalnız yuxarıdakı nümunəyə qarşı yoxlanılır.</span>';
+      return;
+    }
+    listEl.innerHTML = cases.map(tc => {
+      const preview = tc.input.length > 24 ? tc.input.slice(0, 24) + '…' : tc.input;
+      return '<div class="admin-tc-item"><span>#' + tc.orderIndex + ' — giriş: ' + escapeHtml(preview || '(boş)') + '</span>'
+        + '<button type="button" class="admin-tc-remove" onclick="deleteAdminTestCase(' + i + ',' + tc.id + ')">Sil</button></div>';
+    }).join('');
+  } catch (e) {
+    listEl.innerHTML = '<span style="font-size:11px;color:#e08080;">Yükləmək mümkün olmadı.</span>';
+  }
+}
+
+// Cari problemə yeni gizli test halı əlavə edir.
+async function addAdminTestCase(i){
+  const meta = problemIdByTitle[problems[i].title];
+  if (!meta) {
+    AzcupUI.alert('Məsələ məlumatı hələ yüklənir, bir az gözlə.');
+    return;
+  }
+  const input = document.getElementById('newTcInput-' + i).value;
+  const output = document.getElementById('newTcOutput-' + i).value.trim();
+  if (!output) {
+    AzcupUI.alert('Gözlənilən çıxışı daxil et.');
+    return;
+  }
+  try {
+    // Növbəti sıra nömrəsini mövcud siyahının uzunluğundan hesablayır ki,
+    // şagirdə göstəriləcək "N-ci testdə səhv" nömrələri kiçik, ardıcıl olsun.
+    const listRes = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases');
+    const existing = listRes.ok ? await listRes.json() : [];
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases', {
+      method: 'POST',
+      body: JSON.stringify({ orderIndex: existing.length + 1, input, expectedOutput: output }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      AzcupUI.toast(data.message || 'Əlavə etmək mümkün olmadı.', 'error');
+      return;
+    }
+    document.getElementById('newTcInput-' + i).value = '';
+    document.getElementById('newTcOutput-' + i).value = '';
+    loadAdminTestCases(i);
+  } catch (e) {
+    AzcupUI.alert('Əlavə etmək mümkün olmadı.');
+  }
+}
+
+// Bir gizli test halını silir.
+async function deleteAdminTestCase(i, testCaseId){
+  if (!(await AzcupUI.confirm('Bu gizli testi silmək istəyirsən?', { danger: true, okText: 'Sil' }))) return;
+  const meta = problemIdByTitle[problems[i].title];
+  if (!meta) return;
+  try {
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases/' + testCaseId, { method: 'DELETE' });
+    if (!res.ok) throw new Error('delete failed');
+    loadAdminTestCases(i);
+  } catch (e) {
+    AzcupUI.alert('Silmək mümkün olmadı.');
+  }
+}
+
+// Kod redaktorunun sol tərəfindəki sətir nömrələrini mətnin sətir sayına
+// uyğunlaşdırır (dəyişdikcə çağırılır — bax: textarea-nın oninput atributu).
+function syncGutter(i){
+  const ta = document.getElementById('code-' + i);
+  const gutter = document.getElementById('gutter-' + i);
+  if (!ta || !gutter) return;
+  const lineCount = ta.value.split('\n').length;
+  let out = '';
+  for (let n = 1; n <= lineCount; n++) out += n + '\n';
+  gutter.textContent = out;
+}
+
+// Kod redaktoru üfüqi/şaquli sürüşdürüləndə sətir nömrələri sütununu da
+// eyni sürüşmə mövqeyinə gətirir ki, nömrələr həmişə düzgün sətirlə üst-üstə düşsün.
+function syncGutterScroll(i){
+  const ta = document.getElementById('code-' + i);
+  const gutter = document.getElementById('gutter-' + i);
+  if (!ta || !gutter) return;
+  gutter.scrollTop = ta.scrollTop;
+}
+
+let pendingRevealUrl = null;
+
+/* ---------- Backend inteqrasiyası: məsələ ID-lərini tapmaq və kod göndərmək ---------- */
+let problemIdByTitle = {};
+async function loadProblemMeta(){
+  try {
+    const res = await window.parent.azcupApiFetch('/api/topics/week4/problems');
+    if (!res.ok) return;
+    const list = await res.json();
+    list.forEach(item => {
+      problemIdByTitle[item.title] = item;
+      if (item.solved) {
+        const idx = problems.findIndex(p => p.title === item.title);
+        if (idx !== -1) {
+          const badge = document.getElementById('solved-' + idx);
+          if (badge) badge.style.display = 'inline-block';
+        }
+      }
+    });
+  } catch (e) { /* backend əlçatan deyil — sadəcə sakitcə keç */ }
+}
+loadProblemMeta();
+
+const VERDICT_LABELS = {
+  ACCEPTED: '✓ QƏBUL EDİLDİ',
+  WRONG_ANSWER: '✗ SƏHV CAVAB',
+  COMPILE_ERROR: '⚠ KOMPİLYASİYA XƏTASI',
+  RUNTIME_ERROR: '⚠ İCRA XƏTASI',
+  TIME_LIMIT_EXCEEDED: '⏱ VAXT LİMİTİ AŞILDI',
+};
+
+async function submitCode(i){
+  const p = problems[i];
+  const meta = problemIdByTitle[p.title];
+  const hint = document.getElementById('hint-' + i);
+  const btn = document.getElementById('submit-btn-' + i);
+  hint.textContent = '';
+  if (!window.parent.AzcupAuth || !window.parent.AzcupAuth.getUser()){
+    hint.textContent = 'Davam etmək üçün yenidən daxil ol.';
+    return;
+  }
+  if (!meta){
+    hint.textContent = 'Məsələ məlumatı hələ yüklənir, bir az gözlə...';
+    return;
+  }
+  const sourceCode = document.getElementById('code-' + i).value;
+  btn.disabled = true;
+  hint.textContent = 'Kompilyasiya edilir və yoxlanılır...';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/problems/' + meta.id + '/submissions', {
+      method: 'POST',
+      body: JSON.stringify({ sourceCode }),
+    });
+    const data = await res.json();
+    if (!res.ok){
+      hint.textContent = data.message || 'Göndərmə uğursuz oldu.';
+      return;
+    }
+    hint.textContent = '';
+    const verdictEl = document.getElementById('verdict-' + i);
+    const badgeEl = document.getElementById('badge-' + i);
+    verdictEl.classList.add('show');
+    badgeEl.className = 'verdict-badge ' + data.status;
+    // Əlavə gizli test halı olan problemlərdə "N/M test" göstəricisi əlavə
+    // olunur (adi, tək-nümunəli problemlərdə bu, əlavə səs-küy olmasın deyə
+    // göstərilmir — bax: SubmissionResponse.totalTestCases).
+    let badgeText = VERDICT_LABELS[data.status] || data.status;
+    if (data.totalTestCases > 1) {
+      badgeText += ' · ' + data.passedTestCases + '/' + data.totalTestCases + ' test';
+      if (data.firstFailedTestCaseOrder !== null && data.firstFailedTestCaseOrder !== undefined) {
+        badgeText += ' (' + (data.firstFailedTestCaseOrder + 1) + '-ci testdə səhv)';
+      }
+    }
+    badgeEl.textContent = badgeText;
+    document.getElementById('stdout-' + i).textContent = data.stdout || '';
+    document.getElementById('stderr-' + i).textContent = data.stderr || '';
+    if (data.status === 'ACCEPTED'){
+      const badge = document.getElementById('solved-' + i);
+      if (badge) badge.style.display = 'inline-block';
+    }
+  } catch (e) {
+    hint.textContent = 'Serverə qoşulmaq mümkün olmadı.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function toggleHistory(i){
+  const el = document.getElementById('history-' + i);
+  if (el.classList.contains('show')){
+    el.classList.remove('show');
+    return;
+  }
+  const p = problems[i];
+  const meta = problemIdByTitle[p.title];
+  el.classList.add('show');
+  if (!meta){
+    el.innerHTML = '<p class="history-empty">Məsələ məlumatı hələ yüklənməyib.</p>';
+    return;
+  }
+  el.innerHTML = '<p class="history-empty">Yüklənir...</p>';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/problems/' + meta.id + '/submissions');
+    const list = await res.json();
+    if (!list.length){
+      el.innerHTML = '<p class="history-empty">Hələ göndəriş yoxdur.</p>';
+      return;
+    }
+    el.innerHTML = list.map(s => {
+      const dateStr = new Date(s.submittedAt).toLocaleString('az-AZ', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      return '<div class="history-item"><span class="verdict-badge ' + s.status + '">' + (VERDICT_LABELS[s.status] || s.status) + '</span><span class="history-time">' + dateStr + '</span></div>';
+    }).join('');
+  } catch (e) {
+    el.innerHTML = '<p class="history-empty">Yüklənə bilmədi.</p>';
+  }
+}
+
+function requestReveal(btn){
+  pendingRevealUrl = btn.dataset.url;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function confirmReveal(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  if (pendingRevealUrl) window.open(pendingRevealUrl, '_blank', 'noopener,noreferrer');
+  pendingRevealUrl = null;
+}
+function cancelReveal(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  pendingRevealUrl = null;
+}
+</script>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4>Bir dəqiqə...</h4>
+    <p>Doğrudan bu məsələni özün həll etməyə çalışdın? Həlli görmədən əvvəl bir daha cəhd etməyin faydalı ola bilər.</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-btn cancel" onclick="cancelReveal()">Xeyr, davam edirəm</button>
+      <button type="button" class="confirm-btn ok" onclick="confirmReveal()">Bəli, göstər</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

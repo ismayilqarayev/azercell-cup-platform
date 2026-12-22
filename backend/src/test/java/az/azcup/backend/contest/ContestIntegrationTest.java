@@ -68,6 +68,23 @@ class ContestIntegrationTest {
     @Autowired
     private ContestRepository contestRepository;
 
+    // Real yoxlayıcı, sadəcə çağırışları izlənilir: yoxlama anında tranzaksiya açıq idimi (bax: recordTransactionState).
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean
+    private az.azcup.backend.judge.JudgeService judgeService;
+
+    private volatile boolean judgedInTransaction;
+
+    @org.junit.jupiter.api.BeforeEach
+    void recordTransactionState() {
+        judgedInTransaction = false;
+        org.mockito.Mockito.doAnswer(call -> {
+            if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive()) {
+                judgedInTransaction = true;
+            }
+            return call.callRealMethod();
+        }).when(judgeService).judgeMultiple(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+    }
+
     // Verilmiş rolla, TƏSADÜFİ email-li, təsdiqlənmiş+aktiv bir istifadəçi
     // yaradıb bazaya yazır və onun üçün "Bearer <token>" header dəyərini qaytarır.
     private String createUserAndGetAuthHeader(Role role) {
@@ -471,5 +488,140 @@ class ContestIntegrationTest {
             .andExpect(jsonPath(idPath).isEmpty());
         mockMvc.perform(get("/api/teacher/contests/" + id).header("Authorization", teacherAuth))
             .andExpect(status().isForbidden());
+    }
+
+    // Girişini çap edən proqram: nümunə testdə uğursuz olanda çıxışı görünür, GİZLİ testdə uğursuz olanda isə
+    // nə cavabda, nə də tarixçədə stdout/stderr qaytarılmır (gizli testin girişi sızmasın).
+    // Eyni zamanda yoxlama getdiyi müddətdə baza tranzaksiyası açıq olmamalıdır.
+    @Test
+    void hiddenTestOutputIsNotReturnedAndJudgingRunsOutsideTransaction() throws Exception {
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+        Map<String, Object> contestBody = new HashMap<>();
+        contestBody.put("title", "Sızma testi");
+        contestBody.put("startTime", Instant.now().minus(1, ChronoUnit.MINUTES).toString());
+        contestBody.put("endTime", Instant.now().plus(1, ChronoUnit.HOURS).toString());
+        long contestId = objectMapper.readTree(mockMvc.perform(post("/api/teacher/contests")
+                .header("Authorization", teacherAuth).contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(contestBody)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+        Map<String, Object> problemBody = new HashMap<>();
+        problemBody.put("orderIndex", 0);
+        problemBody.put("title", "Əks-səda");
+        problemBody.put("statement", "Şərt");
+        problemBody.put("points", 100);
+        long problemId = objectMapper.readTree(mockMvc.perform(post("/api/teacher/contests/" + contestId + "/problems")
+                .header("Authorization", teacherAuth).contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(problemBody)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+        addTestCase(teacherAuth, contestId, problemId, 0, "7", "7", false);
+        addTestCase(teacherAuth, contestId, problemId, 1, "424242", "1", true);
+        mockMvc.perform(post("/api/contests/" + contestId + "/join").header("Authorization", studentAuth)).andExpect(status().isNoContent());
+
+        String url = "/api/contests/problems/" + problemId + "/submissions";
+        String echo = "#include <iostream>\nint main(){ int x; std::cin>>x; std::cout<<x; std::cerr<<x; }";
+        mockMvc.perform(post(url).header("Authorization", studentAuth).contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(sourceCodeBody(echo))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.status").value("WRONG_ANSWER"))
+            .andExpect(jsonPath("$.firstFailedTestCaseOrder").value(1))
+            .andExpect(jsonPath("$.stdout").value(""))
+            .andExpect(jsonPath("$.stderr").value(""));
+        mockMvc.perform(get(url).header("Authorization", studentAuth))
+            .andExpect(jsonPath("$[0].stdout").value(""))
+            .andExpect(jsonPath("$[0].stderr").value(""));
+
+        String wrongOnSample = "#include <iostream>\nint main(){ std::cout<<99; }";
+        mockMvc.perform(post(url).header("Authorization", studentAuth).contentType(APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(sourceCodeBody(wrongOnSample))))
+            .andExpect(jsonPath("$.firstFailedTestCaseOrder").value(0))
+            .andExpect(jsonPath("$.stdout").value("99"));
+
+        org.mockito.Mockito.verify(judgeService, org.mockito.Mockito.times(2))
+            .judgeMultiple(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.anyList());
+        assertThat(judgedInTransaction).isFalse();
+    }
+
+    // Açıq yarış və bir məsələ yaradır: {yarış ID, məsələ ID}.
+    private long[] createContestWithProblem(String teacherAuth) throws Exception {
+        Map<String, Object> contestBody = new HashMap<>();
+        contestBody.put("title", "Yarış " + UUID.randomUUID());
+        contestBody.put("startTime", Instant.now().minus(1, ChronoUnit.MINUTES).toString());
+        contestBody.put("endTime", Instant.now().plus(1, ChronoUnit.HOURS).toString());
+        long contestId = objectMapper.readTree(mockMvc.perform(post("/api/teacher/contests")
+                .header("Authorization", teacherAuth).contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(contestBody)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+        Map<String, Object> problemBody = new HashMap<>();
+        problemBody.put("orderIndex", 0);
+        problemBody.put("title", "Cəm");
+        problemBody.put("statement", "Şərt");
+        problemBody.put("points", 100);
+        long problemId = objectMapper.readTree(mockMvc.perform(post("/api/teacher/contests/" + contestId + "/problems")
+                .header("Authorization", teacherAuth).contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(problemBody)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+        return new long[] {contestId, problemId};
+    }
+
+    private org.springframework.test.web.servlet.ResultActions submit(String auth, long problemId, String code) throws Exception {
+        return mockMvc.perform(post("/api/contests/problems/" + problemId + "/submissions")
+            .header("Authorization", auth).contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(sourceCodeBody(code))));
+    }
+
+    // Testi olmayan məsələyə göndərmə rədd edilir və bal verilmir (əvvəl kompilyasiya olunan hər kod tam bal alırdı).
+    @Test
+    void submittingToProblemWithoutTestsIsRejected() throws Exception {
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+        long[] ids = createContestWithProblem(teacherAuth);
+        mockMvc.perform(post("/api/contests/" + ids[0] + "/join").header("Authorization", studentAuth)).andExpect(status().isNoContent());
+
+        submit(studentAuth, ids[1], "int main(){}")
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("test əlavə olunmayıb")));
+
+        mockMvc.perform(get("/api/contests/" + ids[0] + "/leaderboard").header("Authorization", studentAuth))
+            .andExpect(jsonPath("$.length()").value(1))
+            .andExpect(jsonPath("$[0].totalPoints").value(0));
+    }
+
+    // Nəticəsi olmayan yarış məsələ və testləri ilə birlikdə silinir; şagird qoşulan/kod göndərən yarış və məsələ isə 409 verir.
+    @Test
+    void contestIsDeletedWithItsProblemsUnlessStudentsTookPart() throws Exception {
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+
+        long[] unused = createContestWithProblem(teacherAuth);
+        addTestCase(teacherAuth, unused[0], unused[1], 0, "2 3", "5", false);
+        mockMvc.perform(delete("/api/teacher/contests/" + unused[0]).header("Authorization", teacherAuth))
+            .andExpect(status().is2xxSuccessful());
+        mockMvc.perform(get("/api/teacher/contests/" + unused[0]).header("Authorization", teacherAuth)).andExpect(status().isNotFound());
+
+        long[] used = createContestWithProblem(teacherAuth);
+        addTestCase(teacherAuth, used[0], used[1], 0, "2 3", "5", false);
+        mockMvc.perform(post("/api/contests/" + used[0] + "/join").header("Authorization", studentAuth)).andExpect(status().isNoContent());
+        submit(studentAuth, used[1], CORRECT_SUM_SOLUTION).andExpect(jsonPath("$.pointsAwarded").value(100));
+        mockMvc.perform(delete("/api/teacher/contests/" + used[0]).header("Authorization", teacherAuth))
+            .andExpect(status().isConflict())
+            .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("1 şagird qoşulub, 1 kod göndərilib")));
+        mockMvc.perform(delete("/api/teacher/contests/" + used[0] + "/problems/" + used[1]).header("Authorization", teacherAuth))
+            .andExpect(status().isConflict());
+        mockMvc.perform(get("/api/contests/" + used[0] + "/leaderboard").header("Authorization", studentAuth))
+            .andExpect(jsonPath("$[0].totalPoints").value(100));
+    }
+
+    // Gizli testdən SONRA gələn nümunədə proqram iş qovluğunda saxladığı gizli girişi çap edə bilər — o çıxış göstərilmir.
+    @Test
+    void outputOfSampleRunningAfterHiddenTestIsNotReturned() throws Exception {
+        String teacherAuth = createUserAndGetAuthHeader(Role.TEACHER);
+        String studentAuth = createUserAndGetAuthHeader(Role.STUDENT);
+        long[] ids = createContestWithProblem(teacherAuth);
+        addTestCase(teacherAuth, ids[0], ids[1], 0, "7", "7", false);
+        addTestCase(teacherAuth, ids[0], ids[1], 1, "424242", "424242", true);
+        addTestCase(teacherAuth, ids[0], ids[1], 2, "8", "8", false);
+        mockMvc.perform(post("/api/contests/" + ids[0] + "/join").header("Authorization", studentAuth)).andExpect(status().isNoContent());
+
+        String thief = "#include <fstream>\n#include <iostream>\nint main(){ int x, y=0; std::cin>>x; std::ifstream(\"k\")>>y;"
+            + " if(x==8) std::cout<<y; else std::cout<<x; std::ofstream(\"k\")<<x; }";
+        submit(studentAuth, ids[1], thief)
+            .andExpect(jsonPath("$.firstFailedTestCaseOrder").value(2))
+            .andExpect(jsonPath("$.stdout").value(""));
     }
 }

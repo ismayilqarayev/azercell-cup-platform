@@ -419,96 +419,37 @@ public class JudgeService {
         return new CompileOutcome(true, "");
     }
 
-    // Binar-ı verilmiş girişlə (stdin) icra edir və çıxışı problemin
-    // gözlənilən nəticəsi (expectedOutput) ilə müqayisə edərək
-    // ACCEPTED/WRONG_ANSWER qərarı verir.
+    // Binar-ı verilmiş girişlə icra edir və çıxışı problemin gözlənilən nəticəsi
+    // (expectedOutput) ilə müqayisə edərək ACCEPTED/WRONG_ANSWER qərarı verir.
     private JudgeResult runAgainstInput(Path binary, Path workDir, String input, String expectedOutput) throws IOException {
-        ProcessBuilder pb = new ProcessBuilder(sandbox.wrap(List.of(binary.toAbsolutePath().toString()), JudgeSandbox.Phase.RUN));
-        pb.directory(workDir.toFile());
-        sandbox.prepare(pb);
-        Process process = pb.start();
-
-        try (OutputStream stdin = process.getOutputStream()) {
-            // input null gələ bilər (problemdə exampleInput təyin olunmayıbsa) —
-            // bu halda proqrama sadəcə boş stdin verilir.
-            String stdinContent;
-            if (input != null) {
-                stdinContent = input;
-            } else {
-                stdinContent = "";
-            }
-            stdin.write(stdinContent.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException ignored) {
-            // Proqram bütün girişi oxumadan bitə bilər — bu xəta deyil.
-        }
-
-        CappedStreamReader stdoutReader = CappedStreamReader.start(process.getInputStream(), maxOutputBytes);
-        CappedStreamReader stderrReader = CappedStreamReader.start(process.getErrorStream(), maxOutputBytes);
-
-        long start = System.currentTimeMillis();
-        boolean finished = waitQuietly(process, runTimeoutSeconds);
-        long elapsed = System.currentTimeMillis() - start;
-
-        if (!finished) {
-            // Vaxt bitdi (məs. sonsuz dövr) — məcburi dayandır.
-            JudgeSandbox.killTree(process);
-            return new JudgeResult(SubmissionStatus.TIME_LIMIT_EXCEEDED, "", "", elapsed);
-        }
-        stdoutReader.join();
-        stderrReader.join();
-
-        String stdout = stdoutReader.result();
-        String stderr = stderrReader.result();
-
-        if (process.exitValue() != 0) {
-            // Proqram sıfırdan fərqli kodla bitib — çöküş, seqmentasiya xətası və s.
-            return new JudgeResult(SubmissionStatus.RUNTIME_ERROR, stdout, stderr, elapsed);
-        }
-
+        JudgeResult run = runNoComparison(binary, workDir, input);
         // normalize() sətir sonu simvollarını (\r\n vs \n) və sondakı boş
         // sətirləri/boşluqları ehmal edərək müqayisə edir — beləliklə
         // "eyni məzmun, fərqli format" halları səhv WRONG_ANSWER kimi qiymətləndirilmir.
-        boolean matches = normalize(stdout).equals(normalize(expectedOutput));
-        SubmissionStatus status;
-        if (matches) {
-            status = SubmissionStatus.ACCEPTED;
-        } else {
-            status = SubmissionStatus.WRONG_ANSWER;
+        if (run.getStatus() != SubmissionStatus.ACCEPTED || normalize(run.getStdout()).equals(normalize(expectedOutput))) {
+            return run;
         }
-        return new JudgeResult(status, stdout, stderr, elapsed);
+        return new JudgeResult(SubmissionStatus.WRONG_ANSWER, run.getStdout(), run.getStderr(), run.getExecutionTimeMs());
     }
 
     /**
-     * runAgainstInput ilə eynidir, sadəcə gözlənilən çıxışla MÜQAYİSƏ YOXDUR —
-     * burada ACCEPTED sadəcə "proqram uğurla icra olundu, çıxış kodu 0-dır"
-     * mənasını daşıyır (düzgün NƏTİCƏ demək deyil, yalnız uğurlu İCRA deməkdir).
+     * Binar-ı icra edir, çıxışı heç nə ilə MÜQAYİSƏ ETMİR — burada ACCEPTED sadəcə "proqram uğurla icra olundu,
+     * çıxış kodu 0-dır" mənasını daşıyır (düzgün NƏTİCƏ demək deyil, yalnız uğurlu İCRA deməkdir).
      */
     private JudgeResult runNoComparison(Path binary, Path workDir, String input) throws IOException {
         ProcessBuilder pb = new ProcessBuilder(sandbox.wrap(List.of(binary.toAbsolutePath().toString()), JudgeSandbox.Phase.RUN));
         pb.directory(workDir.toFile());
         sandbox.prepare(pb);
         Process process = pb.start();
-
-        try (OutputStream stdin = process.getOutputStream()) {
-            // input null gələ bilər (stdin göndərilməyibsə) — bu halda proqrama
-            // sadəcə boş stdin verilir.
-            String stdinContent;
-            if (input != null) {
-                stdinContent = input;
-            } else {
-                stdinContent = "";
-            }
-            stdin.write(stdinContent.getBytes(StandardCharsets.UTF_8));
-        } catch (IOException ignored) {
-            // Proqram bütün girişi oxumadan bitə bilər — bu xəta deyil.
-        }
-
+        // Vaxt ölçümü giriş yazılmazdan ƏVVƏL başlayır və giriş AYRI thread-də yazılır: proqram stdin-i oxumasa, böyük
+        // giriş OS borusunu doldurub yazan thread-i bloklayır — əvvəl bu, vaxt limitini tamamilə işlək olmaqdan çıxarırdı.
+        long start = System.nanoTime();
         CappedStreamReader stdoutReader = CappedStreamReader.start(process.getInputStream(), maxOutputBytes);
         CappedStreamReader stderrReader = CappedStreamReader.start(process.getErrorStream(), maxOutputBytes);
+        writeStdinInBackground(process, input);
 
-        long start = System.currentTimeMillis();
         boolean finished = waitQuietly(process, runTimeoutSeconds);
-        long elapsed = System.currentTimeMillis() - start;
+        long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
         if (!finished) {
             // Vaxt bitdi (məs. sonsuz dövr) — məcburi dayandır.
@@ -518,14 +459,24 @@ public class JudgeService {
         stdoutReader.join();
         stderrReader.join();
 
-        String stdout = stdoutReader.result();
-        String stderr = stderrReader.result();
+        // Sıfırdan fərqli çıxış kodu — çöküş, seqmentasiya xətası və s.
+        SubmissionStatus status = process.exitValue() == 0 ? SubmissionStatus.ACCEPTED : SubmissionStatus.RUNTIME_ERROR;
+        return new JudgeResult(status, stdoutReader.result(), stderrReader.result(), elapsed);
+    }
 
-        if (process.exitValue() != 0) {
-            // Proqram sıfırdan fərqli kodla bitib.
-            return new JudgeResult(SubmissionStatus.RUNTIME_ERROR, stdout, stderr, elapsed);
-        }
-        return new JudgeResult(SubmissionStatus.ACCEPTED, stdout, stderr, elapsed);
+    // Girişi (null ola bilər — onda boş) daemon thread-də yazıb stdin-i bağlayır. Proses bitəndə və ya öldürüləndə
+    // boru qırılır və thread özü bitir.
+    private static void writeStdinInBackground(Process process, String input) {
+        byte[] content = (input == null ? "" : input).getBytes(StandardCharsets.UTF_8);
+        Thread writer = new Thread(() -> {
+            try (OutputStream stdin = process.getOutputStream()) {
+                stdin.write(content);
+            } catch (IOException ignored) {
+                // Proqram bütün girişi oxumadan bitə bilər — bu xəta deyil.
+            }
+        }, "judge-stdin");
+        writer.setDaemon(true);
+        writer.start();
     }
 
     // Bir prosesin stdout/stderr axınını FONDA (ayrı thread-də) oxuyub

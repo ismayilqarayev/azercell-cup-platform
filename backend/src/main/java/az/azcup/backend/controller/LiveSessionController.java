@@ -23,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 // endpoint-lər — bax: LiveSessionService (sadə "polling" mexanizmi, WebSocket
 // YOX). Sessiya kodunu BİLƏN istənilən giriş etmiş istifadəçi ona qoşula
 // bilər (əlavə "üzvlük" yoxlaması yoxdur) — qısa kod özü artıq bir növ
-// giriş açarıdır (müəllim onu yalnız öz şagirdinə söz ilə deyir).
+// giriş açarıdır (müəllim onu yalnız öz şagirdinə söz ilə deyir). Digər şagirdlərin
+// kodunu isə yalnız müəllim/admin alır (bax: LiveSessionService.toDto).
 @RestController
 @RequestMapping("/api/live/sessions")
 public class LiveSessionController {
@@ -46,15 +47,19 @@ public class LiveSessionController {
     // Sessiyanın hazırkı vəziyyətini qaytarır — hər iki tərəf bunu tez-tez
     // (poll edərək) çağırır ki, digərinin kodundakı dəyişikliyi görsün.
     @GetMapping("/{code}")
-    public LiveSessionStateDto getState(@PathVariable String code) {
-        return liveSessionService.getState(code);
+    public LiveSessionStateDto getState(@PathVariable String code, @AuthenticationPrincipal UserPrincipal principal) {
+        return liveSessionService.getState(code, principal.getUser());
     }
 
     // Müəllim panelinin kodunu yeniləyir.
     @PutMapping("/{code}/teacher")
     @PreAuthorize("hasAnyRole('TEACHER','ADMIN')")
-    public LiveSessionStateDto updateTeacherCode(@PathVariable String code, @RequestBody LiveCodeUpdateRequest request) {
-        return liveSessionService.updateTeacherCode(code, request.getSourceCode());
+    public LiveSessionStateDto updateTeacherCode(
+            @PathVariable String code,
+            @RequestBody LiveCodeUpdateRequest request,
+            @AuthenticationPrincipal UserPrincipal principal
+    ) {
+        return liveSessionService.updateTeacherCode(code, principal.getUser(), request.getSourceCode());
     }
 
     // Şagirdin öz panelindəki kodunu yeniləyir — şagirdin kimliyi JWT-dən
@@ -68,7 +73,7 @@ public class LiveSessionController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return liveSessionService.updateStudentCode(
-                code, principal.getUser().getId(), principal.getUser().getFullName(), request.getSourceCode());
+                code, principal.getUser(), request.getSourceCode());
     }
 
     // Şagird "✋ Kömək istə" düyməsini açıb-bağlayır — müəllim panelindəki
@@ -81,7 +86,7 @@ public class LiveSessionController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return liveSessionService.setStudentNeedsHelp(
-                code, principal.getUser().getId(), principal.getUser().getFullName(), request.isNeedsHelp());
+                code, principal.getUser(), request.isNeedsHelp());
     }
 
     // Şagird öz kodunu "İşə sal" etdikdən sonra nəticəni (ACCEPTED,
@@ -96,6 +101,6 @@ public class LiveSessionController {
             @AuthenticationPrincipal UserPrincipal principal
     ) {
         return liveSessionService.setStudentLastStatus(
-                code, principal.getUser().getId(), principal.getUser().getFullName(), request.getStatus());
+                code, principal.getUser(), request.getStatus());
     }
 }

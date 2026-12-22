@@ -449,7 +449,8 @@
       + '<div class="pt-chips" role="group" aria-label="Çətinlik">'
       + '<button type="button" class="pt-chip" data-diff="all" aria-pressed="true">Hamısı</button>'
       + '<button type="button" class="pt-chip" data-diff="easy" aria-pressed="false">Asan</button>'
-      + '<button type="button" class="pt-chip" data-diff="mid" aria-pressed="false">Orta</button></div>'
+      + '<button type="button" class="pt-chip" data-diff="mid" aria-pressed="false">Orta</button>'
+      + '<button type="button" class="pt-chip" data-diff="story" aria-pressed="false">Hekayəli</button></div>'
       + '<div class="pt-chips" role="group" aria-label="Vəziyyət">'
       + '<button type="button" class="pt-chip" data-stat="all" aria-pressed="true">Hamısı</button>'
       + '<button type="button" class="pt-chip" data-stat="todo" aria-pressed="false">Həll edilməyib</button>'
@@ -471,10 +472,14 @@
     function info(el) {
       if (!el.__pt) {
         var numEl = el.querySelector('.problem-num'), titleEl = el.querySelector('h3'), tags = el.querySelectorAll('.tag');
-        var tagText = '';
-        for (var i = 0; i < tags.length; i++) tagText += ' ' + tags[i].textContent;
+        var tagText = '', story = false;
+        for (var i = 0; i < tags.length; i++) {
+          tagText += ' ' + tags[i].textContent;
+          if (tags[i].textContent.trim() === 'hekayə') story = true;
+        }
         var dEl = el.querySelector('.difficulty');
         el.__pt = {
+          story: story,
           hay: foldAz((numEl ? numEl.textContent : '') + ' ' + (titleEl ? titleEl.textContent : '') + tagText),
           diff: dEl ? (/\beasy\b/.test(dEl.className) ? 'easy' : (/\bmid\b/.test(dEl.className) ? 'mid' : 'other')) : 'other',
         };
@@ -493,7 +498,7 @@
         var el = probs[i], inf = info(el), done = isSolved(el);
         if (done) solved++;
         var ok = matchQuery(inf.hay, state.q)
-          && (state.diff === 'all' || inf.diff === state.diff)
+          && (state.diff === 'all' || (state.diff === 'story' ? inf.story : inf.diff === state.diff))
           && (state.stat === 'all' || (state.stat === 'done' ? done : !done));
         el.classList.toggle('pt-hide', !ok);
         if (ok) shown++;

@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>13</span> — Test Vərəqi</h1>
-    <p>Mövzu: 0/1 çanta (knapsack) məsələsi, DP cədvəlinin mənası, keçid düsturu, ortaq alt-ardıcıllıq (LCS), redaktə məsafəsi (edit distance). Aşağıdakı 100 məsələ yalnız Mövzu 13-ün mövzularına əsaslanır.</p>
+    <p>Mövzu: 0/1 çanta (knapsack) məsələsi, DP cədvəlinin mənası, keçid düsturu, ortaq alt-ardıcıllıq (LCS), redaktə məsafəsi (edit distance). Aşağıdakı 103 məsələ yalnız Mövzu 13-ün mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2744,6 +2744,93 @@ int main(){
     for (int c = 0; c <= w; c++) total += dp[c];
     cout << total << "\\n";
 }`},
+  {
+    title: "Ədviyyatçının tərəzisi",
+    difficulty: "mid",
+    tags: ["hekayə", "0/1 çanta", "DP"],
+    statement: "Ədviyyatçının iki gözlü tərəzisi və N çəki daşı var. Müştəri düz W qram zəfəran istəyir. Zəfəranı sol gözə qoyurlar, daşları isə hər iki gözə qoymaq olar: sol gözdəki daş zəfəranla birlikdə çəkilir. Hər daş ən çoxu bir dəfə istifadə olunur, bəzilərini kənarda saxlamaq da olar.<br><br>Ədviyyatçı bu daşlarla düz W qram ölçə bilərmi?",
+    input: "Birinci sətirdə N və W (1 ≤ N ≤ 100, 1 ≤ W ≤ 10000). İkinci sətirdə N tam ədəd: daşların çəkiləri (1-dən 100-ə qədər).",
+    output: "Ölçə bilərsə \"BELE\", əks halda \"XEYR\".",
+    example: {in:"3 5\n1 3 9", out:"BELE"},
+    approach: "Hər daşın üç halı var: sağ göz (+), sol göz (−), kənar (0). Məsələ \"işarəli cəm W ola bilərmi\" sualına çevrilir. DP cədvəli bütün mümkün fərqləri saxlayır; mənfi fərqlər üçün indeksi daşların ümumi çəkisi qədər sürüşdürün.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, w;
+    cin >> n >> w;
+    const int SHIFT = 10000;
+    vector<bool> can(2 * SHIFT + 1, false);
+    can[SHIFT] = true;                 // fərq 0
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        vector<bool> next = can;
+        for (int d = 0; d <= 2 * SHIFT; d++) {
+            if (!can[d]) continue;
+            if (d + x <= 2 * SHIFT) next[d + x] = true;
+            if (d - x >= 0) next[d - x] = true;
+        }
+        can = next;
+    }
+    cout << (can[SHIFT + w] ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "İki nənənin resepti",
+    difficulty: "mid",
+    tags: ["hekayə", "LCS", "DP"],
+    statement: "İki nənə eyni şorbanı bişirir, amma hər birinin öz resepti var: addımların ardıcıllığı hərflərlə yazılıb. Aşpaz Fidan heç bir nənəni incitmək istəmir. O, bir ümumi resept yazmaq istəyir ki, artıq addımları atanda oradan həm birinci, həm də ikinci nənənin resepti olduğu sıra ilə alınsın.<br><br>Belə ümumi reseptdə ən azı neçə addım olmalıdır?",
+    input: "İki sətir: hər birində kiçik latın hərflərindən ibarət bir resept (uzunluq 1-dən 2000-ə qədər).",
+    output: "Ən qısa ümumi reseptin uzunluğu.",
+    example: {in:"dqsb\nqdsb", out:"5"},
+    approach: "Hər iki reseptdə eyni sıra ilə gələn addımları bir dəfə yazmaq kifayətdir. Qənaət edilən addımların ən böyük sayı ortaq alt-ardıcıllığın (LCS) uzunluğudur, cavab isə n + m − LCS olur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    string a, b;
+    cin >> a >> b;
+    int n = a.size(), m = b.size();
+    vector<vector<int>> lcs(n + 1, vector<int>(m + 1, 0));
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++) {
+            if (a[i - 1] == b[j - 1]) lcs[i][j] = lcs[i - 1][j - 1] + 1;
+            else lcs[i][j] = max(lcs[i - 1][j], lcs[i][j - 1]);
+        }
+    cout << n + m - lcs[n][m] << "\\n";
+}`},
+  {
+    title: "Xəzinə və sehrli toz",
+    difficulty: "mid",
+    tags: ["hekayə", "0/1 çanta", "DP"],
+    statement: "Ələddin mağarada N xəzinə tapır. Hər birinin çəkisi və qiyməti var, çuvalı isə ən çoxu W kiloqram götürür. Cibində bir çimdik sehrli toz qalıb: onu yalnız bir əşyaya səpmək olar və həmin əşyanın çəkisi iki dəfə azalır (kəsr alınanda aşağı yuvarlaqlaşır). Qiyməti dəyişmir.<br><br>Ələddin mağaradan ən çoxu nə qədər qiymətə malik xəzinə çıxara bilər?",
+    input: "Birinci sətirdə N və W (1 ≤ N ≤ 100, 1 ≤ W ≤ 10000). Sonrakı N sətrin hər birində əşyanın çəkisi (1-dən 10000-ə qədər) və qiyməti (1-dən 10^6-ya qədər).",
+    output: "Çıxarıla bilən xəzinənin ən böyük ümumi qiyməti.",
+    example: {in:"3 10\n12 100\n4 30\n5 40", out:"130"},
+    approach: "Adi 0/1 çantanın halına bir işarə əlavə edin: toz istifadə olunub, ya yox. dp[0][w] tozsuz, dp[1][w] tozlu ən yaxşı qiymətdir. Hər əşya üçün keçidlər: götürmə, adi çəki ilə götür, yaxud toz hələ varsa yarı çəki ilə götür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, W;
+    cin >> n >> W;
+    vector<long long> plain(W + 1, 0), dusted(W + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int w;
+        long long price;
+        cin >> w >> price;
+        int half = w / 2;
+        for (int c = W; c >= 0; c--) {
+            if (c >= w) dusted[c] = max(dusted[c], dusted[c - w] + price);
+            if (c >= half) dusted[c] = max(dusted[c], plain[c - half] + price);
+            if (c >= w) plain[c] = max(plain[c], plain[c - w] + price);
+        }
+    }
+    cout << max(plain[W], dusted[W]) << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2886,6 +2973,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/098_canta_say_az_beraber.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/099_canta_say_az_beraber.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/100_canta_say_az_beraber.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/101_edviyyatci_terezisi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/102_iki_nenenin_resepti.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu13/103_xezine_ve_sehrli_toz.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

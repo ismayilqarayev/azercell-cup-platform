@@ -50,7 +50,7 @@ class SeedLoaderBackfillTest {
     void backfillsATopicThatHadNoProblemsYetWithoutTouchingOthers() throws IOException {
         Topic week7 = topicRepository.findBySlug("week7");
         assertThat(week7).isNotNull();
-        assertThat(problemRepository.countByTopic(week7)).isEqualTo(100L); // ilk boot artıq doldurub
+        assertThat(problemRepository.countByTopic(week7)).isEqualTo(103L); // ilk boot artıq doldurub
 
         // "Köhnə deploy" vəziyyətini simulyasiya edirik: bu mövzunun problemlərini silib, mövzunu dərc olunmamış edirik.
         List<Problem> existing = problemRepository.findAllByTopicOrderByOrderIndexAsc(week7);
@@ -65,7 +65,7 @@ class SeedLoaderBackfillTest {
         seedLoader.run(); // "yeni deploy, tətbiq yenidən başlayır" simulyasiyası
 
         Topic week7After = topicRepository.findBySlug("week7");
-        assertThat(problemRepository.countByTopic(week7After)).isEqualTo(100L);
+        assertThat(problemRepository.countByTopic(week7After)).isEqualTo(103L);
         assertThat(week7After.isPublished()).isTrue();
         // week1-ə toxunulmayıb.
         assertThat(problemRepository.countByTopic(topicRepository.findBySlug("week1"))).isEqualTo(week1CountBefore);

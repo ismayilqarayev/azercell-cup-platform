@@ -40,9 +40,13 @@ import java.util.concurrent.TimeUnit;
  *   <li><b>Hər yoxlamaya ayrıca uid</b> ({@link #lease}): uid-lər hovuzdan götürülür ({@code uid-pool-size}); yoxlama bitəndə
  *       həmin uid-in BÜTÜN prosesləri öldürülür (fork-bombanın və ya arxa fonda qalan uşaq proseslərin qarşısı) və uid
  *       hovuza qaytarılır. Beləcə paralel şagird prosesləri bir-birini görmür/öldürmür, proses limiti hər yoxlamaya aiddir.</li>
+ *   <li><b>İz qalmır</b> ({@link #CLEANUP_SCRIPT}): uid-in hamıya açıq qovluqlarda (/tmp, /var/tmp, /dev/shm) və iş qovluğunda
+ *       yaratdığı fayllar, həm də SysV ortaq yaddaşı silinir. Əks halda proqram gizli testin girişini /tmp-də saxlayıb sonra
+ *       "İşə sal" ilə oxuya bilərdi.</li>
  * </ol>
  *
- * <p>Qalan risk: alt proses çıxış şəbəkəsinə malikdir (bax: deploy/README).</p>
+ * <p>Şəbəkə çıxışını docker-entrypoint.sh bağlayır (iptables). Qalan risk: EYNİ ANDA işləyən iki yoxlama (iki ayrı hesab)
+ * /tmp vasitəsilə məlumat ötürə bilər — bunu yalnız ayrıca mount namespace bağlayardı, konteynerdə isə o hüquq verilmir.</p>
  */
 @Component
 public class JudgeSandbox {
@@ -51,6 +55,22 @@ public class JudgeSandbox {
 
     /** Alt prosesə ötürülən yeganə mühit dəyişənləri (böyük/kiçik hərf fərqi nəzərə alınmır). */
     private static final Set<String> ENV_ALLOWLIST = Set.of("PATH", "SYSTEMROOT", "WINDIR", "TEMP", "TMP", "TMPDIR");
+
+    /**
+     * Yoxlama bitəndə həmin uid ilə işlədilir: $1 = uid, qalanları = təmizlənən qovluqlar. Əvvəl bütün proseslər öldürülür
+     * (kill -1 çağıranın özünə toxunmur), sonra uid-in faylları silinir. chmod ona görədir ki, proqram öz qovluğunu
+     * bağlayıb (chmod 000) təmizləmədən gizlədə bilməsin. Xətalar (başqasının qovluğu və s.) gözləniləndir.
+     */
+    static final String CLEANUP_SCRIPT = """
+        kill -9 -1
+        uid=$1; shift
+        ipcrm -a
+        find "$@" -user "$uid" -type d ! -perm -700 -exec chmod u+rwx {} \\;
+        find "$@" -mindepth 1 -user "$uid" -delete
+        """;
+
+    /** Hamının yaza bildiyi qovluqlar (konteynerdə kök fayl sistemi yalnız oxunur, yazılan yerlər bunlardır). */
+    private static final List<String> SHARED_DIRS = List.of("/tmp", "/var/tmp", "/dev/shm");
 
     /** Kompilyasiya mərhələsi icra mərhələsindən genişdir: g++ (cc1plus) böyük yaddaş və bir neçə proses istifadə edir. */
     public enum Phase { COMPILE, RUN }
@@ -122,7 +142,7 @@ public class JudgeSandbox {
 
     /**
      * Bir yoxlama üçün ayrıca uid icarəyə götürür (hovuz boşdursa {@code lease-timeout-seconds} qədər gözləyir, sonra 503).
-     * Cari thread-ə bağlanır; {@link Lease#close()} uid-in bütün proseslərini öldürüb uid-i qaytarır. Söndürülmüş
+     * Cari thread-ə bağlanır; {@link Lease#close()} uid-in bütün proseslərini öldürüb fayllarını silir və uid-i qaytarır. Söndürülmüş
      * sandbox-da heç nə etməyən icarə qaytarılır.
      */
     public Lease lease() {
@@ -178,6 +198,7 @@ public class JudgeSandbox {
         wrapped.add("--cpu=" + (compile ? Math.max(maxCpuSeconds, 30) : maxCpuSeconds));
         wrapped.add("--fsize=" + (compile ? Math.max(maxFileBytes, 64L * 1024 * 1024) : maxFileBytes));
         wrapped.add("--core=0");
+        wrapped.add("--msgqueue=0"); // POSIX mesaj növbəsi proses bitəndən sonra da qalır — yaradılması bağlanır
         wrapped.add("--");
         wrapped.addAll(asUser(lease.uid));
         wrapped.addAll(command);
@@ -197,6 +218,10 @@ public class JudgeSandbox {
     public void prepareWorkDir(Path workDir) throws IOException {
         if (!enabled) {
             return;
+        }
+        Lease lease = current.get();
+        if (lease != null) {
+            lease.workDir = workDir;
         }
         Files.setPosixFilePermissions(workDir, PosixFilePermissions.fromString("rwxrwxrwx"));
         Path source = workDir.resolve("main.cpp");
@@ -227,6 +252,7 @@ public class JudgeSandbox {
     /** Bir yoxlamanın uid icarəsi. try-with-resources ilə istifadə olunur. */
     public final class Lease implements AutoCloseable {
         private final Integer uid; // söndürülmüş sandbox-da null
+        private Path workDir; // prepareWorkDir təyin edir; bağlananda içindəki uid-ə məxsus fayllar silinir
 
         private Lease(Integer uid) {
             this.uid = uid;
@@ -241,7 +267,7 @@ public class JudgeSandbox {
         public void close() {
             try {
                 if (uid != null) {
-                    killAllOf(uid);
+                    cleanUpAfter(uid, workDir);
                 }
             } finally {
                 current.remove();
@@ -252,12 +278,14 @@ public class JudgeSandbox {
         }
     }
 
-    /** Verilmiş uid-in bütün proseslərini öldürür (fork-bomba və ya arxa fonda qalmış proqramlar). Xəta olsa yalnız jurnala yazılır. */
-    private void killAllOf(int uid) {
+    /** uid-dən qalan hər şeyi silir: prosesləri və faylları (bax: {@link #CLEANUP_SCRIPT}). Xəta olsa yalnız jurnala yazılır. */
+    private void cleanUpAfter(int uid, Path workDir) {
         List<String> command = new ArrayList<>(asUser(uid));
-        command.add("sh");
-        command.add("-c");
-        command.add("kill -9 -1");
+        command.addAll(List.of("sh", "-c", CLEANUP_SCRIPT, "sh", Integer.toString(uid)));
+        command.addAll(SHARED_DIRS);
+        if (workDir != null) {
+            command.add(workDir.toString());
+        }
         ProcessBuilder pb = new ProcessBuilder(command);
         prepare(pb);
         pb.redirectErrorStream(true);
@@ -265,11 +293,12 @@ public class JudgeSandbox {
         try {
             Process p = pb.start();
             p.getOutputStream().close();
-            if (!p.waitFor(5, TimeUnit.SECONDS)) {
+            if (!p.waitFor(10, TimeUnit.SECONDS)) {
                 p.destroyForcibly();
+                log.warn("Sandbox uid {} təmizliyi vaxtında bitmədi", uid);
             }
         } catch (IOException e) {
-            log.warn("Sandbox uid {} prosesləri təmizlənə bilmədi: {}", uid, e.getMessage());
+            log.warn("Sandbox uid {} təmizlənə bilmədi: {}", uid, e.getMessage());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

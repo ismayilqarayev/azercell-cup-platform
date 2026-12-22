@@ -17,7 +17,7 @@ A judge-style learning platform: students work through topics ("Ay 1: Massivlər
 |---|---|
 | Language | Java 21 |
 | Framework | Spring Boot 4.1 (Web MVC, Security, Data JPA, Validation) |
-| Database | PostgreSQL (H2 for tests) |
+| Database | PostgreSQL (H2 for tests), schema by Flyway |
 | Auth | JWT (jjwt) + BCrypt |
 | Build | Maven |
 
@@ -31,10 +31,16 @@ cd backend
 Requires a local PostgreSQL database (`azcup`/`azcup` by default, see `backend/src/main/resources/application.yml`) and these environment variables for production use:
 
 ```bash
-JWT_SECRET=<a real 256-bit random value>
+JWT_SECRET=<a real random value, e.g. openssl rand -hex 48>
 ADMIN_EMAIL=<bootstrap admin email>
 ADMIN_PASSWORD=<bootstrap admin password>
 ```
+
+There are no default secrets. The Docker image sets `APP_PRODUCTION=true`, and the app then refuses to start without `JWT_SECRET` (or without `ADMIN_PASSWORD` while no admin exists yet). In a local run a missing `JWT_SECRET` is replaced by a random key, so everyone signs in again after a restart, and a missing `ADMIN_PASSWORD` by a random password printed once in the log when the first admin is created.
+
+### Database schema
+
+The schema is changed only by Flyway scripts in `backend/src/main/resources/db/migration`. To add or change an entity column, add a new `V<n>__name.sql`; never edit an existing one. `BackendApplicationTests` applies the scripts to a real PostgreSQL and compares the result with the entities, so a forgotten migration fails the build. A database created before Flyway (by `ddl-auto: update`) is marked as `V1` on the first start and gets only the later scripts.
 
 Run the tests:
 
@@ -57,8 +63,8 @@ index.html         Legacy static landing page (carried over unchanged)
 
 ## Frontend build and the shared UI layer
 
-`index.html` is the app shell. The pages in `frontend-src/*.html` (prep, week1-5, week7-16, algo, scheme, python, informatika) are embedded in it as
-base64 `srcdoc` iframes. After editing anything under `frontend-src/` (or the shell), regenerate and copy it with:
+`index.html` is the app shell. The pages in `frontend-src/*.html` (prep, week1-5, week7-16, algo, scheme, python, informatika) are built into
+`backend/src/main/resources/static/pages/` and loaded into `srcdoc` iframes only when their tab is first opened. After editing anything under `frontend-src/` (or the shell), regenerate and copy it with:
 
 ```bash
 node tools/build-index.js
@@ -80,7 +86,7 @@ The build also injects the shared design layer, so the page sources themselves s
 The third language-screen card, "İnformatika" (DİM admission exam), opens `informatika.html` in its own full-screen `#dimApp` window, the same pattern as the Python section.
 The section holds only tests. Teachers and admins create them in the page's "Test idarəsi" tab (form editor or pasted JSON); students solve published tests and get an instant, server-graded result with explanations. Admins skip the language screen, so they get an "İnformatika testləri" button in their sidebar. Its logo is `backend/src/main/resources/static/assets/dim-logo.svg`; the page states that the platform is not affiliated with the State Examination Centre, keep that notice.
 
-Backend (`/api/quizzes`, `/api/quiz-attempts/**` for students, `/api/teacher/quizzes/**` for authors; tables `quiz`, `quiz_question`, `quiz_question_option`, `quiz_attempt`, `quiz_answer`, created by `ddl-auto=update`):
+Backend (`/api/quizzes`, `/api/quiz-attempts/**` for students, `/api/teacher/quizzes/**` for authors; tables `quiz`, `quiz_question`, `quiz_question_option`, `quiz_attempt`, `quiz_answer`, created by the Flyway migrations):
 - Question types: `CHOICE` (2–6 options, one correct) and `NUMERIC` (typed answer; `12|12.0` accepts several spellings; comma/dot, spacing, trailing zeros and the Azerbaijani i/İ/ı/I difference are ignored). Written tasks are not supported.
 - The answer key and explanations are never sent while a test is being solved, only in the result after submitting. Grading is done by `QuizGrader` on the server.
 - A test with submitted attempts is locked: questions cannot be deleted and their type, option count and correct answer cannot change (text/explanation fixes and new questions are allowed). Such a test cannot be deleted, only unpublished.
@@ -88,9 +94,9 @@ Backend (`/api/quizzes`, `/api/quiz-attempts/**` for students, `/api/teacher/qui
 - Results: a teacher sees only students from their own groups, an admin sees everyone.
 - Tests: `QuizGraderTest`, `QuizIntegrationTest`.
 
-There are no ready-made tests: every test is created by a teacher or an admin in the "Test idarəsi" tab (form editor, or a pasted/chosen JSON file with one test or an array of tests) and lives only in the database. For one release 11 Python tests were seeded at startup from a file in this repository; because the repository is public their answer keys were readable by anyone, so the file, its generator and the loader were removed. `QuizSeedCleanup` deletes those tests (with their attempts) from the database at startup; once it has run in production it, `QuizAdminService.deleteSeededQuizzes` and the `Quiz.seedKey` field can be dropped. Do not commit test content with answer keys to this repository.
+There are no ready-made tests: every test is created by a teacher or an admin in the "Test idarəsi" tab (form editor, or a pasted/chosen JSON file with one test or an array of tests) and lives only in the database. For one release 11 Python tests were seeded at startup from a file in this repository; because the repository is public their answer keys were readable by anyone, so the file, its generator and the loader were removed. The migration `V2` deletes those tests (with their attempts) from any database that still has them. Do not commit test content with answer keys to this repository.
 
 Fonts (Inter and JetBrains Mono, SIL OFL 1.1) are self-hosted in `backend/src/main/resources/static/assets/fonts/`, with their licenses.
 `StaticAssetsConfig` gives that folder a 30-day cache; Spring Security would otherwise send `no-store` for every font request.
-The same class serves `index.html` (and `/`) with `Cache-Control: no-cache`: the browser keeps the 5 MB page but revalidates it on every load and gets a body-less `304` when nothing changed, instead of downloading it again each time. A deploy changes the file's timestamp, so nobody is stuck on an old version.
+The same class serves `index.html` (and `/`) with `Cache-Control: no-cache`: the browser keeps the page but revalidates it on every load and gets a body-less `304` when nothing changed, instead of downloading it again each time. A deploy changes the file's timestamp, so nobody is stuck on an old version. The section pages under `/pages/` get a 30-day cache: `index.html` requests them with a content hash (`?v=...`, written by the build script), so a changed page has a new address. `tools/pages.test.js` fails if the build was forgotten.
 Note that `index.html` uses CRLF line endings on Windows; the build script keeps them.

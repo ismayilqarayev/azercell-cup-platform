@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>09</span> — Test Vərəqi</h1>
-    <p>Mövzu: backtracking-in əsas ideyası (sına, yoxla, geri qayıt), bütün permutasiyaları/alt çoxluqları/kombinasiyaları sistemli generasiya etmək, N-Vəzir məsələsi, subset-sum, mötərizə balansı. Aşağıdakı 100 məsələ yalnız Mövzu 9-un mövzularına əsaslanır.</p>
+    <p>Mövzu: backtracking-in əsas ideyası (sına, yoxla, geri qayıt), bütün permutasiyaları/alt çoxluqları/kombinasiyaları sistemli generasiya etmək, N-Vəzir məsələsi, subset-sum, mötərizə balansı. Aşağıdakı 103 məsələ yalnız Mövzu 9-un mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -3084,6 +3084,108 @@ int main(){
     bt(0, 1, false);
     cout << best << "\\n";
 }`},
+  {
+    title: "İki qardaşın mirası",
+    difficulty: "mid",
+    tags: ["hekayə", "backtracking", "alt çoxluq"],
+    statement: "Ata iki oğluna N qədim əşya miras qoyub və bir şərt yazıb: \"Heç nəyi satmayın, heç nəyi sındırmayın. Elə bölün ki, aranızdakı fərq mümkün qədər az olsun\". Hər əşyanın qiyməti məlumdur.<br><br>Qardaşların aldığı payların qiymətləri arasındakı fərq ən azı nə qədər ola bilər?",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 20). İkinci sətirdə N tam ədəd: əşyaların qiymətləri (1-dən 10^6-ya qədər).",
+    output: "Payların qiymətləri arasındakı ən kiçik mümkün fərq.",
+    example: {in:"5\n8 7 6 5 4", out:"0"},
+    approach: "Hər əşya üçün iki seçim var: birinci qardaşa və ya ikinci qardaşa. Fərqi arqument kimi daşıyan rekursiya bütün 2^N bölgünü yoxlayır. \"Ən bahalını az alana ver\" qaydası nümunədə belə səhv nəticə verir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int n;
+vector<long long> a;
+long long best = LLONG_MAX;
+
+void split(int i, long long diff){
+    if (i == n) {
+        best = min(best, llabs(diff));
+        return;
+    }
+    split(i + 1, diff + a[i]);
+    split(i + 1, diff - a[i]);
+}
+
+int main(){
+    cin >> n;
+    a.resize(n);
+    for (auto &x : a) cin >> x;
+    split(0, 0);
+    cout << best << "\\n";
+}`},
+  {
+    title: "Toy şəkli",
+    difficulty: "mid",
+    tags: ["hekayə", "backtracking", "permutasiya"],
+    statement: "Toyda N qohum şəkil çəkdirmək üçün bir cərgədə düzülür. Fotoqrafa xəbərdarlıq ediblər: bəzi qohumlar bir-biri ilə danışmır və yan-yana dursalar, şəkildə üzləri turş çıxacaq.<br><br>Fotoqraf qohumları neçə fərqli qaydada düzə bilər ki, danışmayan heç bir cüt yan-yana durmasın? Cərgənin tərsinə çevrilmişi fərqli düzülüş sayılır.",
+    input: "Birinci sətirdə N və M (1 ≤ N ≤ 9, 0 ≤ M ≤ 36). Sonrakı M sətrin hər birində danışmayan iki qohumun nömrəsi (1-dən N-ə qədər). Hər cüt ən çoxu bir dəfə verilir.",
+    output: "Uyğun düzülüşlərin sayı.",
+    example: {in:"4 2\n1 2\n3 4", out:"8"},
+    approach: "Cərgəni soldan sağa bir-bir doldurun. Hər yerə hələ istifadə olunmamış və əvvəlki qohumla danışan birini qoyun, sonra seçimi geri götürüb növbətisini sınayın. Yararsız budağı dərhal kəsmək işi xeyli azaldır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int n, m;
+bool enemy[10][10], used[10];
+long long ways = 0;
+
+void place(int count, int last){
+    if (count == n) { ways++; return; }
+    for (int x = 1; x <= n; x++) {
+        if (used[x] || enemy[last][x]) continue;
+        used[x] = true;
+        place(count + 1, x);
+        used[x] = false;
+    }
+}
+
+int main(){
+    cin >> n >> m;
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+        enemy[a][b] = enemy[b][a] = true;
+    }
+    place(0, 0);
+    cout << ways << "\\n";
+}`},
+  {
+    title: "Unudulmuş seyf kodu",
+    difficulty: "mid",
+    tags: ["hekayə", "backtracking", "kəsmə"],
+    statement: "Professor seyfinin kodunu unudub. Yadında yalnız bunlar qalıb: kod N rəqəmdən ibarətdir, hər rəqəm 1-dən K-ya qədərdir, yan-yana iki eyni rəqəm yoxdur və bütün rəqəmlərin cəmi S-dir.<br><br>Professor ən pis halda neçə kod yoxlamalı olacaq, yəni bu şərtlərə uyğun neçə kod var?",
+    input: "Bir sətirdə üç tam ədəd N, K və S (1 ≤ N ≤ 8, 1 ≤ K ≤ 9, 1 ≤ S ≤ 72).",
+    output: "Şərtlərə uyğun kodların sayı.",
+    example: {in:"3 3 6", out:"6"},
+    approach: "Kodu rəqəm-rəqəm qurun və son rəqəmi, qalan cəmi yadda saxlayın. Qalan cəm mənfi olanda və ya qalan yerlərə ən böyük rəqəmləri yazsanız belə çatmayanda həmin budağı davam etdirməyə ehtiyac yoxdur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int n, k;
+long long found = 0;
+
+void build(int left, int last, int rest){
+    if (left == 0) {
+        if (rest == 0) found++;
+        return;
+    }
+    if (rest < left || rest > left * k) return;
+    for (int d = 1; d <= k; d++)
+        if (d != last) build(left - 1, d, rest - d);
+}
+
+int main(){
+    int s;
+    cin >> n >> k >> s;
+    build(n, 0, s);
+    cout << found << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -3226,6 +3328,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/098_maksimum_hasil_altcoxluq.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/099_maksimum_hasil_altcoxluq.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/100_maksimum_hasil_altcoxluq.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/101_iki_qardasin_mirasi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/102_toy_sekli.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu09/103_unudulmus_seyf.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

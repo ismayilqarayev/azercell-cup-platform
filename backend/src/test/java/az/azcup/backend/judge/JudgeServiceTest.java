@@ -171,4 +171,30 @@ class JudgeServiceTest {
         assertThat(result.getStatus()).isEqualTo(SubmissionStatus.ACCEPTED);
         assertThat(result.getStdout()).isEqualTo("NONE");
     }
+
+    // Stdin-i oxumayan proqrama OS borusundan böyük giriş verilsə də vaxt limiti işləməlidir: əvvəl giriş vaxt ölçümündən
+    // əvvəl yazılırdı və proqram istədiyi qədər işləyib ACCEPTED ala bilirdi.
+    @Test
+    void largeUnreadStdinDoesNotBypassTimeLimit() {
+        String source = """
+            #include <ctime>
+            int main(){ time_t end = time(0) + 9; while (time(0) < end) {} }
+            """;
+        JudgeResult result = newService().runFree(source, "x".repeat(1_000_000));
+        assertThat(result.getStatus()).isEqualTo(SubmissionStatus.TIME_LIMIT_EXCEEDED);
+        assertThat(result.getExecutionTimeMs()).isLessThan(6000);
+    }
+
+    // Böyük girişi oxuyub böyük çıxış verən proqram ilişməməlidir (stdin yazılarkən stdout da oxunur).
+    @Test
+    void largeInputAndOutputDoNotDeadlock() {
+        String source = """
+            #include <iostream>
+            #include <string>
+            int main(){ std::string s; while (std::getline(std::cin, s)) std::cout << s << '\\n'; }
+            """;
+        JudgeResult result = newService().runFree(source, "salam dunya\n".repeat(50_000));
+        assertThat(result.getStatus()).isEqualTo(SubmissionStatus.ACCEPTED);
+        assertThat(result.getStdout()).startsWith("salam dunya");
+    }
 }

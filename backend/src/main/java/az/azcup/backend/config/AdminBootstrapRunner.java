@@ -1,5 +1,7 @@
 package az.azcup.backend.config;
 
+import java.util.Base64;
+import java.security.SecureRandom;
 import az.azcup.backend.entity.Role;
 import az.azcup.backend.entity.User;
 import az.azcup.backend.repository.UserRepository;
@@ -36,12 +38,15 @@ public class AdminBootstrapRunner implements CommandLineRunner {
 
     // Bu üç dəyər application.yml-dəki app.admin.* açarlarından gəlir, onlar da
     // öz növbəsində ADMIN_EMAIL/ADMIN_PASSWORD environment dəyişənlərindən oxunur
-    // (placeholder default dəyərlərlə — production-da mütləq əvəz olunmalıdır).
+    // (parolun standart dəyəri yoxdur, bax: resolvePassword).
     @Value("${app.admin.email}")
     private String adminEmail;
 
-    @Value("${app.admin.password}")
+    @Value("${app.admin.password:}")
     private String adminPassword;
+
+    @Value("${app.production:false}")
+    private boolean production;
 
     @Value("${app.admin.full-name}")
     private String adminFullName;
@@ -61,13 +66,33 @@ public class AdminBootstrapRunner implements CommandLineRunner {
         if (userRepository.existsByRole(Role.ADMIN)) {
             return;
         }
+        String password = resolvePassword();
         User admin = new User();
         admin.setFullName(adminFullName);
         admin.setEmail(adminEmail);
         // Parol açıq mətn kimi YOX, BCrypt ilə hash-lənmiş halda saxlanılır.
-        admin.setPasswordHash(passwordEncoder.encode(adminPassword));
+        admin.setPasswordHash(passwordEncoder.encode(password));
         admin.setRole(Role.ADMIN);
         userRepository.save(admin);
         log.info("Bootstrapped admin account: {}", adminEmail);
+    }
+
+    // Parol verilməyibsə: production-da tətbiq başlamır; lokal işdə təsadüfi parol yaradılıb BİR DƏFƏ jurnala yazılır.
+    // Repo açıq olduğu üçün koddakı hər hansı standart parol hamıya məlum olardı.
+    private String resolvePassword() {
+        if (adminPassword == null || adminPassword.isBlank()) {
+            if (production) {
+                throw new IllegalStateException("ADMIN_PASSWORD təyin olunmayıb — ilk admin hesabı yaradıla bilmir");
+            }
+            byte[] random = new byte[12];
+            new SecureRandom().nextBytes(random);
+            String generated = Base64.getUrlEncoder().withoutPadding().encodeToString(random);
+            log.warn("ADMIN_PASSWORD təyin olunmayıb: {} üçün təsadüfi parol yaradıldı: {}", adminEmail, generated);
+            return generated;
+        }
+        if (adminPassword.startsWith("CHANGE-ME")) {
+            throw new IllegalStateException("ADMIN_PASSWORD nümunə mətnidir — öz parolunuzu verin");
+        }
+        return adminPassword;
     }
 }

@@ -1,0 +1,3574 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mövzu 8 — Test: Rekursiya əsasları (Baza şərti, rekursiv addım, stack məntiqi)</title>
+<style>
+  :root{
+    /* DARK MODE: sabit (daimi) tünd tema. */
+    --blueprint-deep:   #0B0D12;
+    --grid-line:        rgba(255, 255, 255, 0.08);
+    --grid-line-strong: rgba(255, 255, 255, 0.16);
+    --paper:            #151822;
+    --paper-warm:       #1B1E27;
+    --well:             #1E2230;
+    --ink:              #F2F3F7;
+    --ink-soft:         #9AA3B2;
+    --gold:             #3FC4DE;
+    --gold-bright:      #26D2FF;
+    --on-accent:        #001529;
+    --bronze:           #E2A64D;
+    --bronze-text:      #E2A64D;
+    --green:            #4ADFB9;
+    --green-text:       #4ADFB9;
+    --mono: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--blueprint-deep); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  body{
+    background-image: none;
+    background-attachment: fixed;
+  }
+  .wrap{ max-width:1360px; margin:0 auto; padding:36px 28px 100px; }
+
+  .titleblock{
+    border:2px solid var(--gold);
+    position:relative;
+    padding:26px 24px 20px;
+    margin-bottom:36px;
+    background:linear-gradient(180deg, rgba(0,0,0,0.03), transparent 60%);
+  }
+  .titleblock::before{
+    content:"AZ-CUP / MÖVZU-01 TEST SHEET / REV. 2026";
+    position:absolute; top:-11px; left:20px;
+    background:var(--blueprint-deep);
+    padding:0 10px;
+    font-family:var(--mono);
+    font-size:11px;
+    letter-spacing:2px;
+    color:var(--gold-bright);
+  }
+  .titleblock h1{
+    font-family:var(--mono);
+    font-size:clamp(24px,4.5vw,36px);
+    line-height:1.2;
+    margin:8px 0 8px;
+    color:var(--ink);
+    letter-spacing:-0.5px;
+  }
+  .titleblock h1 span{ color:var(--gold-bright); }
+  .titleblock p{ color:var(--ink-soft); font-size:14.5px; line-height:1.6; max-width:920px; margin:0 0 16px; }
+  .specs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px,1fr)); border-top:1px solid var(--grid-line-strong); }
+  .specs div{ padding:10px 14px; border-right:1px solid var(--grid-line-strong); }
+  .specs div:last-child{ border-right:none; }
+  .specs .k{ font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--gold-bright); text-transform:uppercase; margin-bottom:3px; }
+  .specs .v{ font-size:14px; font-weight:600; color:var(--ink); }
+
+  .section-label{
+    font-family:var(--mono); font-size:11px; letter-spacing:3px; color:var(--gold-bright);
+    text-transform:uppercase; display:flex; align-items:center; gap:12px; margin:44px 0 16px;
+  }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--grid-line-strong); }
+
+  .problem{
+    background:var(--paper); color:var(--ink); border-radius:2px; margin-bottom:12px;
+    box-shadow:0 1px 0 rgba(0,0,0,0.2); overflow:hidden;
+  }
+  .problem-head{
+    display:flex; align-items:center; gap:14px; padding:16px 18px;
+    cursor:pointer; user-select:none; transition:background 0.15s ease;
+  }
+  .problem-head:hover{ background:rgba(18,19,26,0.03); }
+  .problem-num{
+    font-family:var(--mono); font-size:12px; color:var(--on-accent); background:var(--bronze);
+    padding:5px 9px; border-radius:2px; flex-shrink:0; letter-spacing:1px;
+  }
+  .problem-main{ flex:1; min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; }
+  .problem-main h3{ margin:0; font-size:16px; }
+  .difficulty{ display:inline-block; font-family:var(--mono); font-size:10.5px; font-weight:700; }
+  .difficulty.easy{ color:var(--green-text); }
+  .difficulty.mid{ color:var(--bronze-text); }
+  .problem-chevron{
+    font-family:var(--mono); font-size:13px; color:var(--ink-soft); flex-shrink:0;
+    transition:transform 0.2s ease, color 0.2s ease;
+  }
+  .problem.expanded .problem-chevron{ transform:rotate(180deg); color:var(--gold-bright); }
+  .problem-body{
+    padding:0 18px 16px; grid-template-columns:minmax(0,1fr) minmax(380px,1.1fr); gap:28px; align-items:start;
+    display:none;
+  }
+  .problem.expanded .problem-body{ display:grid; }
+  .problem-left{ min-width:0; }
+  .problem-right{ position:sticky; top:16px; }
+  @media (max-width: 900px){
+    .problem-body{ grid-template-columns:1fr; }
+    .problem-right{ position:static; }
+  }
+  .problem-body p{ font-size:14px; line-height:1.65; margin:0 0 10px; color:var(--ink); }
+  .io-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:10px 0; }
+  .io-box{ background:var(--paper-warm); border-radius:2px; padding:10px 12px; }
+  .io-box .lbl{ font-family:var(--mono); font-size:10px; letter-spacing:1px; text-transform:uppercase; color:var(--bronze-text); margin-bottom:4px; }
+  .io-box pre{ margin:0; font-family:var(--mono); font-size:13px; color:var(--ink); white-space:pre-wrap; }
+  .tag-row{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 0; }
+  .tag{ font-family:var(--mono); font-size:10.5px; background:rgba(15,34,51,0.08); color:var(--ink); padding:3px 8px; border-radius:20px; border:1px solid rgba(15,34,51,0.15); }
+
+  .reveal-btn{
+    display:inline-flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; user-select:none;
+    font-family:var(--mono); font-size:11.5px; letter-spacing:1px; color:var(--bronze-text);
+    border:1px solid var(--bronze); border-radius:20px; padding:6px 12px; background:transparent;
+    text-decoration:none; transition:background 0.15s ease, color 0.15s ease;
+  }
+  .reveal-btn:hover{ background:rgba(154,107,60,0.08); }
+  .reveal-btn .arrow{ display:inline-block; }
+
+  /* ---------- Admin üçün "Gizli test halları" paneli ----------
+     Yalnız ADMIN roluna görünür (bax: canManageHiddenTests()) — şagird və müəllim
+     bunu heç vaxt görmür, çünki panel HTML-i render zamanı ümumiyyətlə
+     əlavə olunmur (CSS ilə gizlətmə deyil). */
+  .admin-tc-panel{
+    margin-top:14px; padding:12px 14px; background:rgba(255,122,0,0.05);
+    border:1px solid rgba(255,122,0,0.25); border-radius:4px;
+  }
+  .admin-tc-list{ margin-bottom:8px; }
+  .admin-tc-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:6px 0; border-bottom:1px solid var(--grid-line);
+    font-family:var(--mono); font-size:11.5px; color:var(--ink-soft);
+  }
+  .admin-tc-item:last-child{ border-bottom:none; }
+  .admin-tc-remove{
+    font-family:var(--mono); font-size:11px; color:#e08080; background:transparent;
+    border:1px solid rgba(200,80,80,0.4); border-radius:14px; padding:3px 9px;
+    cursor:pointer; flex-shrink:0;
+  }
+  .admin-tc-add{ display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .admin-tc-input{
+    width:100%; font-family:var(--mono); font-size:12px;
+    background:var(--paper); color:var(--ink); border:1px solid var(--grid-line-strong);
+    border-radius:4px; padding:6px 8px; resize:vertical; box-sizing:border-box;
+  }
+  .admin-tc-btn{
+    align-self:flex-start; font-family:var(--mono); font-size:11.5px; font-weight:600;
+    background:var(--bronze); color:var(--on-accent); border:none; border-radius:16px;
+    padding:6px 14px; cursor:pointer;
+  }
+
+  .solution-inner{
+    background:var(--well); border-left:3px solid var(--green); border-radius:3px;
+    padding:12px 14px; margin:10px 0;
+  }
+  /* Həll panelinin içindəki yanaşma izahı (approach) — mono deyil, adi mətn şrifti */
+  .solution-inner .approach{ font-family:var(--sans); font-size:13px; line-height:1.6; color:#dce8ee; margin:0; }
+  .solution-inner .approach b{ color:#f2c14e; }
+  .solution-inner .sub-label{
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    color:#6fa0bd; margin:0 0 6px; display:flex; align-items:center; justify-content:space-between; gap:8px;
+  }
+
+  .solved-badge{
+    display:inline-block; font-family:var(--mono); font-size:10.5px; padding:2px 8px; margin-left:6px;
+    border-radius:20px; background:rgba(63,143,95,0.18); color:var(--green-text); border:1px solid rgba(63,143,95,0.4);
+  }
+  .submit-panel{ margin:14px 0 0; }
+  .code-editor{ position:relative; }
+  .code-gutter{
+    position:absolute; top:0; left:0; bottom:0; width:34px;
+    background:rgba(18,19,26,0.02); border:1px solid var(--grid-line-strong); border-right:none;
+    border-radius:4px 0 0 4px; font-family:var(--mono); font-size:12.5px; line-height:1.5;
+    color:#4d7188; text-align:right; padding:10px 6px 10px 0; overflow:hidden;
+    white-space:pre; user-select:none; pointer-events:none; transition:border-color 0.15s ease;
+  }
+  .code-editor:focus-within .code-gutter{ border-color:var(--gold); }
+  .code-input{
+    width:100%; min-height:65vh; font-family:var(--mono); font-size:12.5px; line-height:1.5;
+    background:var(--paper); color:var(--ink); border:1px solid var(--grid-line-strong);
+    border-radius:4px; padding:10px 12px 10px 44px; resize:vertical; outline:none; box-sizing:border-box;
+    white-space:pre; overflow:auto;
+  }
+  .code-input:focus{ border-color:var(--gold); }
+  .submit-row{ display:flex; align-items:center; gap:10px; margin-top:8px; flex-wrap:wrap; }
+  .submit-btn{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:0.5px;
+    background:var(--gold-bright); color:var(--on-accent); border:none; border-radius:20px;
+    padding:8px 16px; cursor:pointer; transition:background 0.15s ease, opacity 0.15s ease;
+  }
+  .submit-btn:hover{ background:var(--gold); }
+  .submit-btn:disabled{ opacity:0.6; cursor:default; }
+  .submit-hint{ font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .verdict{ margin-top:10px; display:none; }
+  .verdict.show{ display:block; }
+  .verdict-badge{
+    display:inline-block; font-family:var(--mono); font-size:11.5px; font-weight:700; letter-spacing:0.5px;
+    padding:5px 12px; border-radius:20px; margin-bottom:8px;
+  }
+  .verdict-badge.ACCEPTED{ background:rgba(63,143,95,0.18); color:var(--green-text); border:1px solid rgba(63,143,95,0.4); }
+  .verdict-badge.WRONG_ANSWER{ background:rgba(200,80,80,0.16); color:#e08080; border:1px solid rgba(200,80,80,0.4); }
+  .verdict-badge.COMPILE_ERROR{ background:rgba(255,161,22,0.16); color:var(--bronze-text); border:1px solid rgba(255,161,22,0.4); }
+  .verdict-badge.RUNTIME_ERROR{ background:rgba(200,80,80,0.16); color:#e08080; border:1px solid rgba(200,80,80,0.4); }
+  .verdict-badge.TIME_LIMIT_EXCEEDED{ background:rgba(150,110,220,0.16); color:#b79ce8; border:1px solid rgba(150,110,220,0.4); }
+  .history-btn{
+    font-family:var(--mono); font-size:11px; background:transparent; color:var(--ink-soft);
+    border:1px solid var(--grid-line-strong); border-radius:16px; padding:6px 12px; cursor:pointer;
+    transition:background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .history-btn:hover{ background:rgba(75,139,190,0.1); color:var(--ink); border-color:#6fb1e0; }
+  .history-list{ display:none; margin-top:10px; }
+  .history-list.show{ display:block; }
+  .history-item{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:6px 10px; border-bottom:1px solid rgba(15,34,51,0.08); font-size:12px;
+  }
+  .history-item:last-child{ border-bottom:none; }
+  .history-item .verdict-badge{ font-size:10px; padding:3px 9px; margin:0; }
+  .history-time{ font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); white-space:nowrap; }
+  .history-empty{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 0; }
+
+  .footer{ margin-top:56px; text-align:center; font-family:var(--mono); font-size:11px; letter-spacing:1.5px; color:var(--ink-soft); }
+
+  .author-card{
+    display:flex; align-items:center; justify-content:center; gap:14px;
+    margin-top:28px; padding:16px; border-top:1px solid var(--grid-line-strong);
+  }
+  .author-card img{
+    width:52px; height:52px; border-radius:50%; object-fit:cover;
+    border:2px solid var(--gold-bright); flex-shrink:0;
+  }
+  .author-card .author-text{ text-align:left; }
+  .author-card .author-role{
+    font-family:var(--mono); font-size:10px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--gold-bright); margin:0 0 2px;
+  }
+  .author-card .author-name{ font-size:15px; font-weight:600; color:var(--ink); margin:0; }
+
+  /* ---------- HƏLL PANELİ DAXİLİNDƏKİ RƏNGLİ KOD BLOKU ---------- */
+  .code-block{
+    background:transparent; font-family:var(--mono); border-radius:3px;
+    overflow-x:auto; margin:0; padding:4px 0;
+  }
+  .solution-code{
+    background:var(--ink); border-radius:4px; padding:6px 10px;
+    border-left:3px solid var(--green);
+  }
+  .code-line{ display:flex; gap:8px; padding:1px 0; white-space:pre; }
+  .code-line .line-no{ flex-shrink:0; width:16px; text-align:right; font-size:11px; color:#4d7188; user-select:none; }
+  .code-line code{ font-family:var(--mono); font-size:12.5px; line-height:1.6; color:#cfe3ee; white-space:pre; }
+  .code-block .cmt{ color:#7fa6bd; font-style:italic; }
+  .code-block .kw{ color:#f2c14e; font-weight:600; }
+  .code-block .tp{ color:#8fd0a8; }
+  .code-block .str{ color:#e0b96b; }
+  .code-block .num{ color:#c9a0dc; }
+  .code-block .pp{ color:#e0708a; }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+
+  @media (max-width: 480px){
+    .wrap{ padding:24px 12px 80px; }
+    .io-grid{ grid-template-columns:1fr; }
+    .specs{ grid-template-columns:1fr 1fr; }
+    .titleblock{ padding:22px 16px 16px; }
+    .problem-head{ padding:14px 12px; gap:10px; }
+  }
+
+  .reveal-btn:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+  .confirm-overlay{
+    position:fixed; inset:0; z-index:200; display:none;
+    align-items:center; justify-content:center;
+    background:rgba(13,36,56,0.72); backdrop-filter:blur(2px);
+  }
+  .confirm-overlay.show{ display:flex; }
+  .confirm-box{
+    background:var(--paper); color:var(--ink); border-radius:4px;
+    border-top:3px solid var(--gold); padding:22px 24px; width:min(360px, 88vw);
+    box-shadow:0 8px 30px rgba(0,0,0,0.4);
+  }
+  .confirm-box h4{ margin:0 0 10px; font-size:15.5px; }
+  .confirm-box p{ margin:0 0 18px; font-size:13.5px; line-height:1.55; color:var(--ink-soft); }
+  .confirm-actions{ display:flex; gap:10px; justify-content:flex-end; }
+  .confirm-btn{
+    font-family:var(--mono); font-size:12.5px; padding:9px 15px; border-radius:3px;
+    cursor:pointer; border:1px solid var(--grid-line-strong);
+  }
+  .confirm-btn.cancel{ background:var(--paper-warm); color:var(--ink); }
+  .confirm-btn.ok{ background:var(--gold-bright); color:var(--on-accent); border-color:var(--gold); font-weight:600; }
+</style>
+<style id="azcup-ui-polish">
+/* AZ-CUP ortaq dizayn qatı. tools/build-index.js bu faylı HƏM index.html-in qabığına (UI_POLISH:BEGIN/END),
+   HƏM də hər iframe səhifəsinin </head>-indən əvvəl (id="azcup-ui-polish") əlavə edir; ona görə ən sonda gəlir və
+   eyni xüsusiyyətlilikdə səhifənin öz qaydalarını əvəz edir. Mənbə səhifələrinə (frontend-src/*.html) toxunulmur.
+   Sıra: 1) şriftlər  2) tokenlər  3) baza  4) toast/dialoq/skeleton  5) ortaq səhifə komponentləri  6) azaldılmış hərəkət. */
+
+/* ---------- 1) Şriftlər: öz serverimizdən (xarici sorğu yoxdur), dəyişən çəkili woff2 ---------- */
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- 2) Tokenlər: köhnə dəyişən adları saxlanılıb, yalnız şrift və hərəkət/forma tokenləri əlavə olunur ---------- */
+:root{
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-fast:140ms; --dur:240ms; --dur-slow:420ms;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --ring:0 0 0 3px rgba(38,210,255,.20);
+  --lift:0 1px 0 rgba(255,255,255,.045) inset, 0 10px 28px rgba(0,0,0,.38);
+  --glow:0 0 0 1px rgba(38,210,255,.5), 0 10px 32px rgba(38,210,255,.14);
+}
+
+/* ---------- 3) Baza ---------- */
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+/* JetBrains Mono ">=" və "->" kimi yazılışları tək simvola (≥, →) çevirir. Dərs və kod mühitində şagird nə yazdığını görməlidir. */
+html, pre, code, kbd, samp, textarea, input{ font-variant-ligatures:none; font-feature-settings:"liga" 0, "calt" 0; }
+body{ text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+h1,h2,h3,h4{ text-wrap:balance; }
+p,li{ text-wrap:pretty; }
+::selection{ background:rgba(38,210,255,.28); color:#fff; }
+button,[role="button"],summary{ -webkit-tap-highlight-color:transparent; }
+:where(a,button,summary,[role="button"],[role="tab"],[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:2px solid var(--gold-bright,#26D2FF); outline-offset:2px;
+}
+:where(input,textarea,select):focus-visible{ outline:none; box-shadow:var(--ring); }
+:where(button):not(:disabled):active{ transform:translateY(1px) scale(.985); }
+:where(button):disabled{ cursor:not-allowed; }
+/* Rəqəmlər cədvəl və sayğaclarda sütun-sütun hizalansın */
+:where(table,.pbar,.specs .v,.progress-badge,.contest-countdown){ font-variant-numeric:tabular-nums; }
+
+/* ---------- 4) Ortaq hərəkət: yalnız istifadəçi əməlinə cavab (açılma, keçid, təsdiq) ---------- */
+@keyframes azFade   { from{ opacity:0 } to{ opacity:1 } }
+@keyframes azRise   { from{ opacity:0; transform:translateY(10px) } to{ opacity:1; transform:none } }
+@keyframes azPop    { from{ opacity:0; transform:scale(.94) } to{ opacity:1; transform:none } }
+@keyframes azReveal { from{ opacity:0; transform:translateY(-6px) } to{ opacity:1; transform:none } }
+@keyframes azShimmer{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
+@keyframes azSpin   { to{ transform:rotate(360deg) } }
+
+/* Skeleton: "Yüklənir..." mətninin yerinə parıldayan yer tutucu (az-skeleton sinfi və ya JS-siz .teacher-panel-loading) */
+.az-skeleton{
+  display:block; min-height:14px; border-radius:var(--r-sm);
+  background:linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 70%);
+  background-size:200% 100%; animation:azShimmer 1.4s linear infinite;
+}
+
+/* Toast */
+.az-toasts{
+  position:fixed; right:18px; bottom:18px; z-index:5200; display:flex; flex-direction:column; gap:10px;
+  width:min(380px, calc(100vw - 28px)); pointer-events:none;
+}
+.az-toast{
+  pointer-events:auto; position:relative; overflow:hidden; display:flex; align-items:flex-start; gap:10px;
+  padding:12px 14px 14px 14px; border-radius:var(--r-md); color:var(--ink,#F2F3F7);
+  background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 14px 34px rgba(0,0,0,.5); font:500 13.5px/1.45 var(--sans);
+  animation:azRise var(--dur) var(--ease-out) both;
+}
+.az-toast.leaving{ opacity:0; transform:translateY(8px); transition:opacity .2s ease, transform .2s ease; }
+.az-toast-ic{ flex:0 0 auto; width:18px; height:18px; margin-top:1px; }
+.az-toast-msg{ flex:1 1 auto; min-width:0; word-break:break-word; }
+.az-toast-x{
+  flex:0 0 auto; margin:-4px -6px 0 0; width:26px; height:26px; border:0; border-radius:8px; cursor:pointer;
+  background:transparent; color:var(--ink-soft,#9AA3B2); font-size:16px; line-height:1;
+}
+.az-toast-x:hover{ background:rgba(255,255,255,.08); color:var(--ink,#fff); }
+.az-toast-bar{ position:absolute; left:0; bottom:0; height:3px; width:100%; transform-origin:left; animation:azBar linear forwards; }
+@keyframes azBar{ from{ transform:scaleX(1) } to{ transform:scaleX(0) } }
+.az-toast.error  { border-color:rgba(255,107,118,.55); } .az-toast.error  .az-toast-ic,.az-toast.error  .az-toast-bar{ color:var(--alert,#FF6B76); background:currentColor; }
+.az-toast.warn   { border-color:rgba(226,166,77,.5);  } .az-toast.warn   .az-toast-ic,.az-toast.warn   .az-toast-bar{ color:var(--bronze,#E2A64D); background:currentColor; }
+.az-toast.success{ border-color:rgba(74,223,185,.5);  } .az-toast.success .az-toast-ic,.az-toast.success .az-toast-bar{ color:var(--green,#4ADFB9); background:currentColor; }
+.az-toast.info   { border-color:rgba(63,196,222,.5);  } .az-toast.info   .az-toast-ic,.az-toast.info   .az-toast-bar{ color:var(--gold,#3FC4DE); background:currentColor; }
+.az-toast-ic{ background:none !important; }
+@media (max-width:560px){ .az-toasts{ right:14px; left:14px; width:auto; bottom:14px; } }
+
+/* "Yuxarı qayıt" düyməsi (uzun iframe səhifələrində, bax: ui-kit.js initBackToTop) */
+.az-top{
+  position:fixed; right:18px; bottom:18px; z-index:4000; width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  color:var(--ink,#F2F3F7); background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 10px 24px rgba(0,0,0,.45); cursor:pointer; opacity:0; transform:translateY(8px); pointer-events:none;
+  transition:opacity var(--dur) ease, transform var(--dur) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out);
+}
+.az-top.show{ opacity:1; transform:none; pointer-events:auto; }
+.az-top:hover{ border-color:var(--gold,#3FC4DE); box-shadow:0 10px 28px rgba(38,210,255,.22); }
+.az-top svg{ width:18px; height:18px; }
+body:has(.az-top.show) .az-toasts{ bottom:72px; }
+
+/* Dialoq (confirm / prompt / gizli dəyər) */
+.az-modal-backdrop{
+  position:fixed; inset:0; z-index:5100; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(6,8,12,.66); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  animation:azFade var(--dur-fast) ease both;
+}
+.az-modal-backdrop.leaving{ opacity:0; transition:opacity .16s ease; }
+.az-modal{
+  width:min(420px,100%); border-radius:var(--r-lg); padding:22px 22px 18px; color:var(--ink,#F2F3F7);
+  background:var(--paper,#151822); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.05) inset;
+  animation:azPop var(--dur) var(--ease-out) both; font-family:var(--sans);
+}
+.az-modal.danger{ border-top:3px solid var(--alert,#FF6B76); }
+.az-modal h4{ margin:0 0 8px; font:700 16px/1.35 var(--sans); letter-spacing:-.01em; }
+.az-modal p{ margin:0 0 16px; font-size:14px; line-height:1.6; color:var(--ink-soft,#9AA3B2); white-space:pre-line; }
+.az-modal-input{
+  width:100%; margin:0 0 16px; padding:11px 13px; border-radius:var(--r-md); color:var(--ink,#fff);
+  background:var(--blueprint-deep,#0B0D12); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  font:500 14px var(--sans); outline:none; transition:border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.az-modal-input.mono{ font-family:var(--mono); letter-spacing:.04em; }
+.az-modal-input:focus{ border-color:var(--gold,#3FC4DE); box-shadow:var(--ring); }
+.az-modal-actions{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.az-btn{
+  font:600 13px var(--sans); padding:10px 18px; border-radius:999px; cursor:pointer; border:1px solid transparent;
+  transition:background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.az-btn.ghost{ background:transparent; color:var(--ink,#F2F3F7); border-color:var(--grid-line-strong,rgba(255,255,255,.16)); }
+.az-btn.ghost:hover{ border-color:var(--ink-soft,#9AA3B2); background:rgba(255,255,255,.05); }
+.az-btn.primary{ background:var(--gold-bright,#26D2FF); color:var(--on-accent,#001529); }
+.az-btn.primary:hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+.az-btn.danger{ background:var(--alert,#FF6B76); color:#2a0307; }
+.az-btn.danger:hover{ box-shadow:0 6px 22px rgba(255,107,118,.32); }
+
+/* ---------- 5) Ortaq səhifə komponentləri (Hazırlıq Planı, Mövzu testləri, alətlər üçün eyni sinif adları) ---------- */
+
+/* Başlıq bloku: mavi çərçivə + künc işarələri ("training schematic" kimliyi) */
+.titleblock{ border-width:1px !important; border-color:rgba(38,210,255,.55) !important; border-radius:4px;
+  box-shadow:inset 0 0 0 1px rgba(38,210,255,.06), 0 18px 50px rgba(0,0,0,.35); }
+.titleblock h1{ font-weight:800; letter-spacing:-.035em; line-height:1.12; text-wrap:balance; }
+.titleblock p, .titleblock p.sub{ line-height:1.7; }
+/* Dar ekranda çərçivənin üstündəki etiket (::before) iki sətrə sarılıb çərçivəni pozmasın */
+@media (max-width:520px){
+  .titleblock::before{ max-width:calc(100% - 28px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px !important; letter-spacing:1px !important; }
+}
+.specs .v{ font-weight:600; }
+.section-label{ font-weight:600; }
+
+/* Mövzu seçimi çipləri */
+.pset-tab{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) ease; }
+.pset-tab:hover{ transform:translateY(-1px); }
+.pset-tab.active{ box-shadow:0 6px 22px rgba(38,210,255,.28); }
+
+/* Məsələ kartları: yumşaq künc, görünən sərhəd, açıq olanda vurğu kənarı, açılma animasiyası */
+.problem{
+  border-radius:var(--r-md) !important; border:1px solid var(--grid-line);
+  box-shadow:var(--lift) !important;
+  transition:border-color var(--dur) ease, background var(--dur) ease, box-shadow var(--dur) var(--ease-out);
+}
+.problem:hover{ border-color:rgba(38,210,255,.28); }
+.problem.expanded{ border-color:rgba(38,210,255,.5); box-shadow:var(--glow) !important; }
+.problem-head:hover{ background:rgba(255,255,255,.03) !important; }
+.problem-num{ border-radius:var(--r-sm) !important; font-weight:700; }
+.problem-main h3{ font-weight:650; letter-spacing:-.01em; }
+.difficulty{ padding:2px 8px; border-radius:999px; border:1px solid currentColor; font-weight:600 !important; }
+.difficulty.easy{ background:rgba(74,223,185,.08); }
+.difficulty.mid{ background:rgba(226,166,77,.08); }
+.problem.expanded .problem-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.io-box{ border-radius:8px !important; border:1px solid var(--grid-line); }
+.tag{ border-radius:6px !important; }
+.reveal-btn, .history-btn, .test-btn, .open-code-modal-btn{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out); }
+.reveal-btn:hover, .history-btn:hover{ box-shadow:0 4px 16px rgba(0,0,0,.28); }
+
+/* Əsas əməliyyat düymələri */
+.submit-btn, .run-btn{ transition:background var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), opacity var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.submit-btn:not(:disabled):hover, .run-btn:not(:disabled):hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+
+/* Redaktor/inputlar: fokusda yumşaq halqa */
+.code-input:focus, .code-editor-textarea:focus, .stdin-input:focus{ box-shadow:var(--ring); }
+
+/* Nəticə nişanı və hökm blokları göründükdə yumşaq çıxış */
+.verdict.show{ animation:azReveal var(--dur) var(--ease-out) both; }
+.verdict.show .verdict-badge{ animation:azPop var(--dur) var(--ease-out) both; }
+.run-output{ animation:azReveal var(--dur) var(--ease-out) both; }
+
+/* Modal pəncərələr (iframe səhifələrində): görünəndə yumşaq giriş */
+.confirm-overlay.show, .code-modal-backdrop.show{ animation:azFade var(--dur-fast) ease both; }
+.confirm-overlay.show .confirm-box, .code-modal-backdrop.show .code-modal{ animation:azPop var(--dur) var(--ease-out) both; }
+.confirm-box, .code-modal{ border-radius:var(--r-lg) !important; }
+.confirm-btn{ border-radius:999px !important; }
+
+/* Yol xəritəsi: həftə kartları */
+.week{ transition:border-color var(--dur) ease, box-shadow var(--dur) var(--ease-out); }
+.week.open .week-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.roadmap-nav-item{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.resource{ transition:border-color var(--dur) ease, transform var(--dur) var(--ease-out); }
+.resource:hover{ transform:translateY(-2px); }
+
+/* "Yüklənir..." yazısı skeleton rolunda (yalnız az-skel sinfi olanlar): mətn ekran oxuyucuya qalır, gözə parıltı göstərilir.
+   .teacher-panel-loading sinfi bəzi yerlərdə adi bildiriş mətni üçün də işlənir ("Fayl seçdikdə..."), onlar dəyişməz qalır. */
+.teacher-panel-loading.az-skel{
+  position:relative; display:block; min-height:96px; overflow:hidden; border-radius:var(--r-md);
+  color:transparent !important; font-size:0 !important;
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255,255,255,.07) 50%, transparent 70%) 200% 0 / 200% 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)) 0 8px / 100% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 36px / 82% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 64px / 64% 14px no-repeat;
+  animation:azShimmerBg 1.4s linear infinite;
+}
+@keyframes azShimmerBg{ from{ background-position:200% 0, 0 8px, 0 36px, 0 64px } to{ background-position:-200% 0, 0 8px, 0 36px, 0 64px } }
+
+/* ---------- 6) Azaldılmış hərəkət: bütün animasiya və keçidlər söndürülür ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
+  .az-skeleton, .teacher-panel-loading.az-skel{ animation:none !important; }
+}
+</style>
+<script id="azcup-ui-kit">
+/* AZ-CUP ortaq interfeys alətləri: toast (alert əvəzi), confirm/prompt dialoqları, "gizli dəyər" dialoqu və ekran keçidi.
+   tools/build-index.js bu faylı index.html-ə (UI_KIT:BEGIN/END) və hər iframe səhifəsinə (id="azcup-ui-kit") əlavə edir.
+   Brauzerin yerli alert/confirm/prompt pəncərələri səhifəni bloklayır və dizayna uyğun gəlmir; bunlar onların asinxron əvəzidir.
+   Mətnlər textContent ilə yazılır (innerHTML yox), ona görə istifadəçi məlumatı təhlükəsizdir. */
+(function (root) {
+  'use strict';
+
+  /* ---------- Saf məntiq (node --test tools/ui-kit.test.js ilə yoxlanılır) ---------- */
+
+  // alert mətninə görə rəng: uğursuzluq -> error, çatışmayan sahə/gözləmə -> warn, qalanı -> info
+  function inferType(msg) {
+    var s = String(msg == null ? '' : msg);
+    if (/mümkün olmadı|xəta|uğursuz|alınmadı|olmadı/i.test(s)) return 'error';
+    if (/mütləqdir|daxil et|boş ola bilməz|əvvəlcə|bir azdan|gözlə|yazın/i.test(s)) return 'warn';
+    return 'info';
+  }
+
+  // Geri qaytarılmaz əməliyyatlar (silmək, rədd etmək) qırmızı təsdiq düyməsi alır
+  function inferDanger(msg) {
+    return /sil(mək|inəcək|iləcək|mə)|rədd|TAMAMİL/i.test(String(msg == null ? '' : msg));
+  }
+
+  /* ---------- DOM hissəsi ---------- */
+
+  var SVG = {
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>',
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg>',
+  };
+
+  function doc() { return root.document; }
+  function reducedMotion() {
+    try { return !!root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function el(tag, cls, text) {
+    var n = doc().createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* --- toast --- */
+  var toastBox = null;
+  function ensureToastBox() {
+    if (toastBox && toastBox.isConnected) return toastBox;
+    toastBox = el('div', 'az-toasts');
+    toastBox.setAttribute('aria-live', 'polite');
+    toastBox.setAttribute('aria-atomic', 'false');
+    doc().body.appendChild(toastBox);
+    return toastBox;
+  }
+
+  function toast(msg, type, opts) {
+    if (!doc() || !doc().body) return;
+    type = type || inferType(msg);
+    opts = opts || {};
+    var box = ensureToastBox();
+    // eyni anda ən çox 4 bildiriş: köhnələr çıxarılır
+    while (box.children.length >= 4) box.removeChild(box.firstChild);
+
+    var ms = opts.duration || (type === 'error' ? 6500 : 4200);
+    var t = el('div', 'az-toast ' + type);
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    var ic = el('span', 'az-toast-ic');
+    ic.innerHTML = SVG[type] || SVG.info; // sabit, öz yazdığımız SVG
+    var m = el('div', 'az-toast-msg', msg);
+    var x = el('button', 'az-toast-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Bağla');
+    var bar = el('span', 'az-toast-bar');
+    bar.style.animationDuration = ms + 'ms';
+    t.appendChild(ic); t.appendChild(m); t.appendChild(x); t.appendChild(bar);
+    box.appendChild(t);
+
+    var timer = null, left = ms, started = 0, gone = false;
+    function dismiss() {
+      if (gone) return; gone = true;
+      clearTimeout(timer);
+      t.classList.add('leaving');
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, reducedMotion() ? 0 : 200);
+    }
+    function start() { started = Date.now(); timer = setTimeout(dismiss, left); bar.style.animationPlayState = 'running'; }
+    function pause() { clearTimeout(timer); left -= Date.now() - started; bar.style.animationPlayState = 'paused'; }
+    x.addEventListener('click', dismiss);
+    t.addEventListener('mouseenter', pause);
+    t.addEventListener('mouseleave', function () { if (!gone) start(); });
+    start();
+    return { dismiss: dismiss };
+  }
+
+  /* --- dialoq (növbəli: eyni anda yalnız biri) --- */
+  var queue = [], opened = false;
+
+  function open(cfg) {
+    return new Promise(function (resolve) { queue.push({ cfg: cfg, resolve: resolve }); next(); });
+  }
+  function next() {
+    if (opened || !queue.length || !doc() || !doc().body) return;
+    opened = true;
+    var job = queue.shift();
+    render(job.cfg, function (value) { opened = false; job.resolve(value); next(); });
+  }
+
+  function focusables(root_) {
+    return Array.prototype.slice.call(root_.querySelectorAll('button, input, textarea, select, [href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+  }
+
+  function render(cfg, done) {
+    var prevFocus = doc().activeElement;
+    var back = el('div', 'az-modal-backdrop');
+    var box = el('div', 'az-modal' + (cfg.danger ? ' danger' : ''));
+    box.setAttribute('role', cfg.kind === 'confirm' && cfg.danger ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    var titleId = 'az-modal-t-' + Math.random().toString(36).slice(2, 8);
+    box.setAttribute('aria-labelledby', titleId);
+    var h = el('h4', null, cfg.title || ''); h.id = titleId;
+    box.appendChild(h);
+    if (cfg.message) box.appendChild(el('p', null, cfg.message));
+
+    var input = null;
+    if (cfg.kind === 'prompt' || cfg.kind === 'secret') {
+      input = el('input', 'az-modal-input' + (cfg.mono ? ' mono' : ''));
+      input.type = 'text';
+      input.value = cfg.value == null ? '' : String(cfg.value);
+      input.setAttribute('aria-label', cfg.title || 'Dəyər');
+      if (cfg.placeholder) input.placeholder = cfg.placeholder;
+      if (cfg.kind === 'secret') input.readOnly = true;
+      box.appendChild(input);
+    }
+
+    var actions = el('div', 'az-modal-actions');
+    var cancel = null;
+    if (!cfg.hideCancel) {
+      cancel = el('button', 'az-btn ghost', cfg.cancelText || 'Ləğv et');
+      cancel.type = 'button';
+      actions.appendChild(cancel);
+    }
+    var ok = el('button', 'az-btn ' + (cfg.danger ? 'danger' : 'primary'), cfg.okText || 'Təsdiqlə');
+    ok.type = 'button';
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    back.appendChild(box);
+    doc().body.appendChild(back);
+
+    var closed = false;
+    function close(value) {
+      if (closed) return; closed = true;
+      doc().removeEventListener('keydown', onKey, true);
+      back.classList.add('leaving');
+      setTimeout(function () {
+        if (back.parentNode) back.parentNode.removeChild(back);
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* element artıq yoxdur */ }
+        done(value);
+      }, reducedMotion() ? 0 : 160);
+    }
+    // prompt: yazılan mətn / ləğv -> null; confirm və secret: true / false
+    function accept() { close(cfg.kind === 'prompt' ? input.value : true); }
+    function cancelIt() { close(cfg.kind === 'prompt' ? null : false); }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelIt(); return; }
+      if (e.key === 'Enter' && input && e.target === input && cfg.kind === 'prompt') { e.preventDefault(); accept(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(box);
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && doc().activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && doc().activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!box.contains(doc().activeElement)) { e.preventDefault(); first.focus(); }
+      }
+    }
+    ok.addEventListener('click', accept);
+    if (cancel) cancel.addEventListener('click', cancelIt);
+    back.addEventListener('mousedown', function (e) { if (e.target === back && !cfg.hideCancel) cancelIt(); });
+    doc().addEventListener('keydown', onKey, true);
+
+    // Fokus: yazı sahəsi varsa ora (hamısı seçilmiş), yoxdursa təsdiq düyməsinə; təhlükəli əməliyyatda "Ləğv et"-ə
+    var target = input || (cfg.danger && cancel ? cancel : ok);
+    setTimeout(function () { try { target.focus(); if (input) input.select(); } catch (e) { /* yoxdur */ } }, 30);
+  }
+
+  function confirmDialog(msg, opts) {
+    opts = opts || {};
+    var danger = opts.danger != null ? opts.danger : inferDanger(msg);
+    return open({
+      kind: 'confirm', message: String(msg), danger: danger,
+      title: opts.title || (danger ? 'Əminsən?' : 'Təsdiq'),
+      okText: opts.okText || (danger ? 'Bəli, davam et' : 'Təsdiqlə'), cancelText: opts.cancelText,
+    });
+  }
+  function promptDialog(msg, value, opts) {
+    opts = opts || {};
+    return open({
+      kind: 'prompt', message: String(msg), value: value, title: opts.title || 'Dəyər daxil et',
+      okText: opts.okText || 'Yadda saxla', placeholder: opts.placeholder, mono: opts.mono,
+    });
+  }
+  function copyText(text) {
+    try {
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+        return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) { /* aşağıdakı ehtiyat yol */ }
+    try {
+      var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      doc().body.appendChild(ta); ta.select();
+      var okc = doc().execCommand('copy'); doc().body.removeChild(ta);
+      return Promise.resolve(!!okc);
+    } catch (e2) { return Promise.resolve(false); }
+  }
+
+  // Bir dəfə göstərilən dəyər (məs. yeni parol): "Kopyala və bağla" basılanda buferə yazılır, "Yalnız bağla" heç nə etmir
+  function secret(msg, value, opts) {
+    return open({
+      kind: 'secret', message: String(msg), value: value, title: (opts && opts.title) || 'Bir daha göstərilməyəcək',
+      okText: 'Kopyala və bağla', cancelText: 'Yalnız bağla', mono: true,
+    }).then(function (accepted) {
+      if (accepted === true) {
+        return copyText(value).then(function (okc) { if (okc) toast('Kopyalandı', 'success', { duration: 2200 }); });
+      }
+    });
+  }
+
+  // Ekran keçidi: köhnə hissə yumşaq çıxır, yenisi yumşaq girir (azaldılmış hərəkətdə dərhal)
+  function swap(out, inn, display) {
+    display = display || 'block';
+    function show() {
+      if (!inn) return;
+      inn.style.display = display;
+      if (reducedMotion()) return;
+      inn.classList.remove('az-in'); void inn.offsetWidth; inn.classList.add('az-in');
+    }
+    if (!out || out === inn || out.style.display === 'none' || reducedMotion()) {
+      if (out && out !== inn) out.style.display = 'none';
+      show(); return;
+    }
+    out.classList.add('az-out');
+    setTimeout(function () { out.classList.remove('az-out'); out.style.display = 'none'; show(); }, 150);
+  }
+
+  // Uzun səhifələrdə (Mövzu testləri) bir qədər sürüşəndən sonra görünən "yuxarı" düyməsi. Yalnız iframe səhifələrində (.wrap olanda).
+  function initBackToTop() {
+    var d = doc();
+    if (!d || !d.body || root.self === root.top || !d.querySelector('.wrap')) return;
+    var btn = el('button', 'az-top');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Yuxarı qayıt');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    d.body.appendChild(btn);
+    function update() { btn.classList.toggle('show', (root.scrollY || d.documentElement.scrollTop) > 700); }
+    root.addEventListener('scroll', update, { passive: true });
+    btn.addEventListener('click', function () { root.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); });
+    update();
+  }
+  if (doc()) {
+    if (doc().readyState === 'loading') doc().addEventListener('DOMContentLoaded', initBackToTop, { once: true });
+    else initBackToTop();
+  }
+
+  var api = {
+    toast: toast,
+    alert: function (msg) { return toast(msg); },
+    confirm: confirmDialog,
+    prompt: promptDialog,
+    secret: secret,
+    swap: swap,
+    reducedMotion: reducedMotion,
+    inferType: inferType,
+    inferDanger: inferDanger,
+  };
+
+  root.AzcupUI = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { inferType: inferType, inferDanger: inferDanger };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="titleblock">
+    <h1>Mövzu <span>08</span> — Test Vərəqi</h1>
+    <p>Mövzu: rekursiyanın baza şərti (base case) və rekursiv addımı, faktorial, Fibonacci, massiv/sətir üzərində rekursiya, ƏBOB, qüvvətə yüksəltmə, rekursiv axtarış. Aşağıdakı 103 məsələ yalnız Mövzu 8-in mövzularına əsaslanır.</p>
+    <div class="specs">
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
+      <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
+      <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
+      <div><div class="k">Dil</div><div class="v">C++</div></div>
+    </div>
+  </div>
+
+  <div class="section-label">Məsələlər</div>
+  <div id="problems"></div>
+
+  <div class="author-card">
+    <img src="data:image/jpeg;base64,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" alt="İsmayıl Qarayev">
+    <div class="author-text">
+      <p class="author-role">Tərtib edən</p>
+      <p class="author-name">İsmayıl Qarayev</p>
+    </div>
+  </div>
+  <div class="footer">AZ·CUP — MÖVZU 04 TEST VƏRƏQİ — MÜSTƏQİL HƏLL ÜÇÜN</div>
+</div>
+
+<script>
+/* ============================================================================
+   Bu massiv Mövzu 8 mövzularına uyğun 100 məsələni saxlayır. Hər element:
+     title      — məsələnin adı
+     difficulty — "easy" və ya "mid" (rəng/etiket üçün)
+     tags       — hansı mövzuya aid olduğunu göstərən kiçik etiketlər
+     statement  — məsələ mətni
+     input      — giriş formatının təsviri
+     output     — çıxış formatının təsviri
+     example    — {in, out} nümunə test
+     solution   — kliklə açılan həll kodu (C++) — müəllim/şagird üçün yoxlama məqsədilə
+   ============================================================================ */
+const problems = [
+  {
+    title: "5! (5 faktorial) rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "faktorial"],
+    statement: "N ədədi verilib. N! (N faktorial) qiymətini REKURSİV funksiya ilə hesablayıb çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 20).",
+    output: "N!-ın qiyməti.",
+    example: {in:"5", out:"120"},
+    approach: "<b>Baza şərti:</b> fact(0) = 1. <b>Rekursiv addım:</b> fact(n) = n * fact(n-1). Hər çağırış problemi BİR KİÇİK versiyasına endirir, nəhayət baza şərtinə çatır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fact(int n){
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fact(n) << "\\n";
+}`},
+  {
+    title: "0! (0 faktorial) rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "faktorial"],
+    statement: "N ədədi verilib. N! (N faktorial) qiymətini REKURSİV funksiya ilə hesablayıb çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 20).",
+    output: "N!-ın qiyməti.",
+    example: {in:"0", out:"1"},
+    approach: "<b>Baza şərti:</b> fact(0) = 1. <b>Rekursiv addım:</b> fact(n) = n * fact(n-1). Hər çağırış problemi BİR KİÇİK versiyasına endirir, nəhayət baza şərtinə çatır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fact(int n){
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fact(n) << "\\n";
+}`},
+  {
+    title: "1! (1 faktorial) rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "faktorial"],
+    statement: "N ədədi verilib. N! (N faktorial) qiymətini REKURSİV funksiya ilə hesablayıb çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 20).",
+    output: "N!-ın qiyməti.",
+    example: {in:"1", out:"1"},
+    approach: "<b>Baza şərti:</b> fact(0) = 1. <b>Rekursiv addım:</b> fact(n) = n * fact(n-1). Hər çağırış problemi BİR KİÇİK versiyasına endirir, nəhayət baza şərtinə çatır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fact(int n){
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fact(n) << "\\n";
+}`},
+  {
+    title: "10! (10 faktorial) rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "faktorial"],
+    statement: "N ədədi verilib. N! (N faktorial) qiymətini REKURSİV funksiya ilə hesablayıb çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 20).",
+    output: "N!-ın qiyməti.",
+    example: {in:"10", out:"3628800"},
+    approach: "<b>Baza şərti:</b> fact(0) = 1. <b>Rekursiv addım:</b> fact(n) = n * fact(n-1). Hər çağırış problemi BİR KİÇİK versiyasına endirir, nəhayət baza şərtinə çatır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fact(int n){
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fact(n) << "\\n";
+}`},
+  {
+    title: "7! (7 faktorial) rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "faktorial"],
+    statement: "N ədədi verilib. N! (N faktorial) qiymətini REKURSİV funksiya ilə hesablayıb çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 20).",
+    output: "N!-ın qiyməti.",
+    example: {in:"7", out:"5040"},
+    approach: "<b>Baza şərti:</b> fact(0) = 1. <b>Rekursiv addım:</b> fact(n) = n * fact(n-1). Hər çağırış problemi BİR KİÇİK versiyasına endirir, nəhayət baza şərtinə çatır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fact(int n){
+    if (n == 0) return 1;
+    return n * fact(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fact(n) << "\\n";
+}`},
+  {
+    title: "Fibonaccinin 10-cu həddini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. Fibonacci ardıcıllığının N-ci həddini (F(0)=0, F(1)=1) REKURSİV funksiya ilə tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "F(N)-in qiyməti.",
+    example: {in:"10", out:"55"},
+    approach: "<b>İKİ baza şərti</b> var: fib(0)=0, fib(1)=1. <b>Rekursiv addım:</b> fib(n) = fib(n-1) + fib(n-2) — hər addım problemi İKİ kiçik alt-probleme bölür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(){
+    int n; cin >> n;
+    cout << fib(n) << "\\n";
+}`},
+  {
+    title: "Fibonaccinin 0-cı həddini rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "easy",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. Fibonacci ardıcıllığının N-ci həddini (F(0)=0, F(1)=1) REKURSİV funksiya ilə tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "F(N)-in qiyməti.",
+    example: {in:"0", out:"0"},
+    approach: "<b>İKİ baza şərti</b> var: fib(0)=0, fib(1)=1. <b>Rekursiv addım:</b> fib(n) = fib(n-1) + fib(n-2) — hər addım problemi İKİ kiçik alt-probleme bölür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(){
+    int n; cin >> n;
+    cout << fib(n) << "\\n";
+}`},
+  {
+    title: "Fibonaccinin 1-ci həddini rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "easy",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. Fibonacci ardıcıllığının N-ci həddini (F(0)=0, F(1)=1) REKURSİV funksiya ilə tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "F(N)-in qiyməti.",
+    example: {in:"1", out:"1"},
+    approach: "<b>İKİ baza şərti</b> var: fib(0)=0, fib(1)=1. <b>Rekursiv addım:</b> fib(n) = fib(n-1) + fib(n-2) — hər addım problemi İKİ kiçik alt-probleme bölür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(){
+    int n; cin >> n;
+    cout << fib(n) << "\\n";
+}`},
+  {
+    title: "Fibonaccinin 15-ci həddini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. Fibonacci ardıcıllığının N-ci həddini (F(0)=0, F(1)=1) REKURSİV funksiya ilə tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "F(N)-in qiyməti.",
+    example: {in:"15", out:"610"},
+    approach: "<b>İKİ baza şərti</b> var: fib(0)=0, fib(1)=1. <b>Rekursiv addım:</b> fib(n) = fib(n-1) + fib(n-2) — hər addım problemi İKİ kiçik alt-probleme bölür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(){
+    int n; cin >> n;
+    cout << fib(n) << "\\n";
+}`},
+  {
+    title: "Fibonaccinin 20-ci həddini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. Fibonacci ardıcıllığının N-ci həddini (F(0)=0, F(1)=1) REKURSİV funksiya ilə tapın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "F(N)-in qiyməti.",
+    example: {in:"20", out:"6765"},
+    approach: "<b>İKİ baza şərti</b> var: fib(0)=0, fib(1)=1. <b>Rekursiv addım:</b> fib(n) = fib(n-1) + fib(n-2) — hər addım problemi İKİ kiçik alt-probleme bölür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+int main(){
+    int n; cin >> n;
+    cout << fib(n) << "\\n";
+}`},
+  {
+    title: "1-dən 10-a qədər cəmi rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "cəm"],
+    statement: "N verilib. 1-dən N-ə qədər bütün tam ədədlərin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 100000).",
+    output: "1+2+...+N cəmi.",
+    example: {in:"10", out:"55"},
+    approach: "<b>Baza şərti:</b> sum(0) = 0. <b>Rekursiv addım:</b> sum(n) = n + sum(n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sum1n(int n){
+    if (n == 0) return 0;
+    return n + sum1n(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << sum1n(n) << "\\n";
+}`},
+  {
+    title: "1-dən 5-ə qədər cəmi rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "cəm"],
+    statement: "N verilib. 1-dən N-ə qədər bütün tam ədədlərin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 100000).",
+    output: "1+2+...+N cəmi.",
+    example: {in:"5", out:"15"},
+    approach: "<b>Baza şərti:</b> sum(0) = 0. <b>Rekursiv addım:</b> sum(n) = n + sum(n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sum1n(int n){
+    if (n == 0) return 0;
+    return n + sum1n(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << sum1n(n) << "\\n";
+}`},
+  {
+    title: "1-dən 0-a qədər cəmi rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "easy",
+    tags: ["rekursiya", "cəm"],
+    statement: "N verilib. 1-dən N-ə qədər bütün tam ədədlərin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 100000).",
+    output: "1+2+...+N cəmi.",
+    example: {in:"0", out:"0"},
+    approach: "<b>Baza şərti:</b> sum(0) = 0. <b>Rekursiv addım:</b> sum(n) = n + sum(n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sum1n(int n){
+    if (n == 0) return 0;
+    return n + sum1n(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << sum1n(n) << "\\n";
+}`},
+  {
+    title: "1-dən 100-ə qədər cəmi rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "cəm"],
+    statement: "N verilib. 1-dən N-ə qədər bütün tam ədədlərin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 100000).",
+    output: "1+2+...+N cəmi.",
+    example: {in:"100", out:"5050"},
+    approach: "<b>Baza şərti:</b> sum(0) = 0. <b>Rekursiv addım:</b> sum(n) = n + sum(n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sum1n(int n){
+    if (n == 0) return 0;
+    return n + sum1n(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << sum1n(n) << "\\n";
+}`},
+  {
+    title: "1-dən 1-ə qədər cəmi rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "cəm"],
+    statement: "N verilib. 1-dən N-ə qədər bütün tam ədədlərin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 100000).",
+    output: "1+2+...+N cəmi.",
+    example: {in:"1", out:"1"},
+    approach: "<b>Baza şərti:</b> sum(0) = 0. <b>Rekursiv addım:</b> sum(n) = n + sum(n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sum1n(int n){
+    if (n == 0) return 0;
+    return n + sum1n(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << sum1n(n) << "\\n";
+}`},
+  {
+    title: "12345 ədədinin rəqəmlər cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun rəqəmlərinin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəmlərinin cəmi.",
+    example: {in:"12345", out:"15"},
+    approach: "<b>Baza şərti:</b> digitSum(0) = 0. <b>Rekursiv addım:</b> digitSum(n) = (n%10) + digitSum(n/10) — hər addımda sonuncu rəqəm ayrılır, qalanı ilə rekursiya davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long digitSum(long long n){
+    if (n == 0) return 0;
+    return (n % 10) + digitSum(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << digitSum(n) << "\\n";
+}`},
+  {
+    title: "999 ədədinin rəqəmlər cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun rəqəmlərinin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəmlərinin cəmi.",
+    example: {in:"999", out:"27"},
+    approach: "<b>Baza şərti:</b> digitSum(0) = 0. <b>Rekursiv addım:</b> digitSum(n) = (n%10) + digitSum(n/10) — hər addımda sonuncu rəqəm ayrılır, qalanı ilə rekursiya davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long digitSum(long long n){
+    if (n == 0) return 0;
+    return (n % 10) + digitSum(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << digitSum(n) << "\\n";
+}`},
+  {
+    title: "0 ədədinin rəqəmlər cəmini rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun rəqəmlərinin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəmlərinin cəmi.",
+    example: {in:"0", out:"0"},
+    approach: "<b>Baza şərti:</b> digitSum(0) = 0. <b>Rekursiv addım:</b> digitSum(n) = (n%10) + digitSum(n/10) — hər addımda sonuncu rəqəm ayrılır, qalanı ilə rekursiya davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long digitSum(long long n){
+    if (n == 0) return 0;
+    return (n % 10) + digitSum(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << digitSum(n) << "\\n";
+}`},
+  {
+    title: "7 ədədinin rəqəmlər cəmini rekursiya ilə tapmaq (tək rəqəm)",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun rəqəmlərinin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəmlərinin cəmi.",
+    example: {in:"7", out:"7"},
+    approach: "<b>Baza şərti:</b> digitSum(0) = 0. <b>Rekursiv addım:</b> digitSum(n) = (n%10) + digitSum(n/10) — hər addımda sonuncu rəqəm ayrılır, qalanı ilə rekursiya davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long digitSum(long long n){
+    if (n == 0) return 0;
+    return (n % 10) + digitSum(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << digitSum(n) << "\\n";
+}`},
+  {
+    title: "1000000 ədədinin rəqəmlər cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun rəqəmlərinin cəmini REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəmlərinin cəmi.",
+    example: {in:"1000000", out:"1"},
+    approach: "<b>Baza şərti:</b> digitSum(0) = 0. <b>Rekursiv addım:</b> digitSum(n) = (n%10) + digitSum(n/10) — hər addımda sonuncu rəqəm ayrılır, qalanı ilə rekursiya davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long digitSum(long long n){
+    if (n == 0) return 0;
+    return (n % 10) + digitSum(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << digitSum(n) << "\\n";
+}`},
+  {
+    title: "5, 3, 8, 1, 9 massivinin cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivin bütün elementlərinin cəmini REKURSİV funksiya ilə hesablayın (dövr İŞLƏTMƏDƏN).",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivin cəmi.",
+    example: {in:"5\n5 3 8 1 9", out:"26"},
+    approach: "Funksiya massivi VƏ cari indeksi parametr kimi alır. <b>Baza şərti:</b> indeks == n (massiv bitib) — 0 qaytarılır. <b>Rekursiv addım:</b> a[indeks] + qalan hissənin cəmi.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sumArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    return a[idx] + sumArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << sumArr(a, 0) << "\\n";
+}`},
+  {
+    title: "0 massivinin cəmini rekursiya ilə tapmaq (boş massiv)",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivin bütün elementlərinin cəmini REKURSİV funksiya ilə hesablayın (dövr İŞLƏTMƏDƏN).",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivin cəmi.",
+    example: {in:"0", out:"0"},
+    approach: "Funksiya massivi VƏ cari indeksi parametr kimi alır. <b>Baza şərti:</b> indeks == n (massiv bitib) — 0 qaytarılır. <b>Rekursiv addım:</b> a[indeks] + qalan hissənin cəmi.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sumArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    return a[idx] + sumArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << sumArr(a, 0) << "\\n";
+}`},
+  {
+    title: "7 massivinin cəmini rekursiya ilə tapmaq (tək element)",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivin bütün elementlərinin cəmini REKURSİV funksiya ilə hesablayın (dövr İŞLƏTMƏDƏN).",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivin cəmi.",
+    example: {in:"1\n7", out:"7"},
+    approach: "Funksiya massivi VƏ cari indeksi parametr kimi alır. <b>Baza şərti:</b> indeks == n (massiv bitib) — 0 qaytarılır. <b>Rekursiv addım:</b> a[indeks] + qalan hissənin cəmi.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sumArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    return a[idx] + sumArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << sumArr(a, 0) << "\\n";
+}`},
+  {
+    title: "-1, -2, -3, -4 massivinin cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivin bütün elementlərinin cəmini REKURSİV funksiya ilə hesablayın (dövr İŞLƏTMƏDƏN).",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivin cəmi.",
+    example: {in:"4\n-1 -2 -3 -4", out:"-10"},
+    approach: "Funksiya massivi VƏ cari indeksi parametr kimi alır. <b>Baza şərti:</b> indeks == n (massiv bitib) — 0 qaytarılır. <b>Rekursiv addım:</b> a[indeks] + qalan hissənin cəmi.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sumArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    return a[idx] + sumArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << sumArr(a, 0) << "\\n";
+}`},
+  {
+    title: "10, 20, 30, 40, 50 massivinin cəmini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivin bütün elementlərinin cəmini REKURSİV funksiya ilə hesablayın (dövr İŞLƏTMƏDƏN).",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivin cəmi.",
+    example: {in:"5\n10 20 30 40 50", out:"150"},
+    approach: "Funksiya massivi VƏ cari indeksi parametr kimi alır. <b>Baza şərti:</b> indeks == n (massiv bitib) — 0 qaytarılır. <b>Rekursiv addım:</b> a[indeks] + qalan hissənin cəmi.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long sumArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    return a[idx] + sumArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << sumArr(a, 0) << "\\n";
+}`},
+  {
+    title: "5, 3, 8, 1, 9 massivinin maksimumunu rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivdəki ən böyük ədədi REKURSİV funksiya ilə tapın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivdəki ən böyük ədəd.",
+    example: {in:"5\n5 3 8 1 9", out:"9"},
+    approach: "<b>Baza şərti:</b> yalnız 1 element qalıbsa, o elementin özü maksimumdur. <b>Rekursiv addım:</b> cari elementi qalan hissənin (rekursiv tapılmış) maksimumu ilə müqayisə et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int maxArr(vector<int>& a, int idx){
+    if (idx == (int)a.size() - 1) return a[idx];
+    int restMax = maxArr(a, idx + 1);
+    return max(a[idx], restMax);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << maxArr(a, 0) << "\\n";
+}`},
+  {
+    title: "4 massivinin maksimumunu rekursiya ilə tapmaq (tək element)",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivdəki ən böyük ədədi REKURSİV funksiya ilə tapın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivdəki ən böyük ədəd.",
+    example: {in:"1\n4", out:"4"},
+    approach: "<b>Baza şərti:</b> yalnız 1 element qalıbsa, o elementin özü maksimumdur. <b>Rekursiv addım:</b> cari elementi qalan hissənin (rekursiv tapılmış) maksimumu ilə müqayisə et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int maxArr(vector<int>& a, int idx){
+    if (idx == (int)a.size() - 1) return a[idx];
+    int restMax = maxArr(a, idx + 1);
+    return max(a[idx], restMax);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << maxArr(a, 0) << "\\n";
+}`},
+  {
+    title: "-5, -1, -10, -3 massivinin maksimumunu rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivdəki ən böyük ədədi REKURSİV funksiya ilə tapın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivdəki ən böyük ədəd.",
+    example: {in:"4\n-5 -1 -10 -3", out:"-1"},
+    approach: "<b>Baza şərti:</b> yalnız 1 element qalıbsa, o elementin özü maksimumdur. <b>Rekursiv addım:</b> cari elementi qalan hissənin (rekursiv tapılmış) maksimumu ilə müqayisə et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int maxArr(vector<int>& a, int idx){
+    if (idx == (int)a.size() - 1) return a[idx];
+    int restMax = maxArr(a, idx + 1);
+    return max(a[idx], restMax);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << maxArr(a, 0) << "\\n";
+}`},
+  {
+    title: "100, 100, 100 massivinin maksimumunu rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivdəki ən böyük ədədi REKURSİV funksiya ilə tapın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivdəki ən böyük ədəd.",
+    example: {in:"3\n100 100 100", out:"100"},
+    approach: "<b>Baza şərti:</b> yalnız 1 element qalıbsa, o elementin özü maksimumdur. <b>Rekursiv addım:</b> cari elementi qalan hissənin (rekursiv tapılmış) maksimumu ilə müqayisə et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int maxArr(vector<int>& a, int idx){
+    if (idx == (int)a.size() - 1) return a[idx];
+    int restMax = maxArr(a, idx + 1);
+    return max(a[idx], restMax);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << maxArr(a, 0) << "\\n";
+}`},
+  {
+    title: "1, 2, 3, 4, 5, 6, 7 massivinin maksimumunu rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivdəki ən böyük ədədi REKURSİV funksiya ilə tapın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Massivdəki ən böyük ədəd.",
+    example: {in:"7\n1 2 3 4 5 6 7", out:"7"},
+    approach: "<b>Baza şərti:</b> yalnız 1 element qalıbsa, o elementin özü maksimumdur. <b>Rekursiv addım:</b> cari elementi qalan hissənin (rekursiv tapılmış) maksimumu ilə müqayisə et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int maxArr(vector<int>& a, int idx){
+    if (idx == (int)a.size() - 1) return a[idx];
+    int restMax = maxArr(a, idx + 1);
+    return max(a[idx], restMax);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << maxArr(a, 0) << "\\n";
+}`},
+  {
+    title: "\"salam\" sözünü rekursiya ilə tərsinə çevirmək",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir verilib. Onu REKURSİV funksiya ilə tərsinə çevirib çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "S-in tərsi.",
+    example: {in:"salam", out:"malas"},
+    approach: "<b>Baza şərti:</b> boş sətrin tərsi boş sətirdir. <b>Rekursiv addım:</b> sətrin tərsi = (sondan 1-ci simvoldan sonrakı hissənin tərsi) + (sondan 1-ci simvol) — ya da sadəcə, ilk simvolu ayırıb qalanının tərsinin SONUNA əlavə etmək.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+string rev(const string& s){
+    if (s.empty()) return s;
+    return rev(s.substr(1)) + s[0];
+}
+int main(){
+    string s; cin >> s;
+    cout << rev(s) << "\\n";
+}`},
+  {
+    title: "\"azercell\" sözünü rekursiya ilə tərsinə çevirmək",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir verilib. Onu REKURSİV funksiya ilə tərsinə çevirib çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "S-in tərsi.",
+    example: {in:"azercell", out:"llecreza"},
+    approach: "<b>Baza şərti:</b> boş sətrin tərsi boş sətirdir. <b>Rekursiv addım:</b> sətrin tərsi = (sondan 1-ci simvoldan sonrakı hissənin tərsi) + (sondan 1-ci simvol) — ya da sadəcə, ilk simvolu ayırıb qalanının tərsinin SONUNA əlavə etmək.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+string rev(const string& s){
+    if (s.empty()) return s;
+    return rev(s.substr(1)) + s[0];
+}
+int main(){
+    string s; cin >> s;
+    cout << rev(s) << "\\n";
+}`},
+  {
+    title: "\"a\" sözünü rekursiya ilə tərsinə çevirmək (tək hərf)",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir verilib. Onu REKURSİV funksiya ilə tərsinə çevirib çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "S-in tərsi.",
+    example: {in:"a", out:"a"},
+    approach: "<b>Baza şərti:</b> boş sətrin tərsi boş sətirdir. <b>Rekursiv addım:</b> sətrin tərsi = (sondan 1-ci simvoldan sonrakı hissənin tərsi) + (sondan 1-ci simvol) — ya da sadəcə, ilk simvolu ayırıb qalanının tərsinin SONUNA əlavə etmək.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+string rev(const string& s){
+    if (s.empty()) return s;
+    return rev(s.substr(1)) + s[0];
+}
+int main(){
+    string s; cin >> s;
+    cout << rev(s) << "\\n";
+}`},
+  {
+    title: "\"abcd\" sözünü rekursiya ilə tərsinə çevirmək",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir verilib. Onu REKURSİV funksiya ilə tərsinə çevirib çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "S-in tərsi.",
+    example: {in:"abcd", out:"dcba"},
+    approach: "<b>Baza şərti:</b> boş sətrin tərsi boş sətirdir. <b>Rekursiv addım:</b> sətrin tərsi = (sondan 1-ci simvoldan sonrakı hissənin tərsi) + (sondan 1-ci simvol) — ya da sadəcə, ilk simvolu ayırıb qalanının tərsinin SONUNA əlavə etmək.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+string rev(const string& s){
+    if (s.empty()) return s;
+    return rev(s.substr(1)) + s[0];
+}
+int main(){
+    string s; cin >> s;
+    cout << rev(s) << "\\n";
+}`},
+  {
+    title: "\"cup\" sözünü rekursiya ilə tərsinə çevirmək",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir verilib. Onu REKURSİV funksiya ilə tərsinə çevirib çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "S-in tərsi.",
+    example: {in:"cup", out:"puc"},
+    approach: "<b>Baza şərti:</b> boş sətrin tərsi boş sətirdir. <b>Rekursiv addım:</b> sətrin tərsi = (sondan 1-ci simvoldan sonrakı hissənin tərsi) + (sondan 1-ci simvol) — ya da sadəcə, ilk simvolu ayırıb qalanının tərsinin SONUNA əlavə etmək.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+string rev(const string& s){
+    if (s.empty()) return s;
+    return rev(s.substr(1)) + s[0];
+}
+int main(){
+    string s; cin >> s;
+    cout << rev(s) << "\\n";
+}`},
+  {
+    title: "\"abcba\" sözünün palindrom olub-olmadığını rekursiya ilə yoxlamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "palindrome"],
+    statement: "Bir sətir verilib. Onun palindrom olub-olmadığını REKURSİV funksiya ilə yoxlayın: \"BƏLİ\" və ya \"XEYR\" çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "\"BƏLİ\" və ya \"XEYR\".",
+    example: {in:"abcba", out:"BELI"},
+    approach: "<b>Baza şərti:</b> uzunluğu 0 və ya 1 olan sətir həmişə palindromdur. <b>Rekursiv addım:</b> ilk və son simvollar bərabərdirsə, ARADAKI hissənin palindrom olub-olmadığına baxılır (eyni funksiya, kiçilmiş sətirlə).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool isPal(const string& s, int l, int r){
+    if (l >= r) return true;
+    if (s[l] != s[r]) return false;
+    return isPal(s, l + 1, r - 1);
+}
+int main(){
+    string s; cin >> s;
+    cout << (isPal(s, 0, (int)s.size() - 1) ? "BELI" : "XEYR") << "\\n";
+}`},
+  {
+    title: "\"salam\" sözünün palindrom olub-olmadığını rekursiya ilə yoxlamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "palindrome"],
+    statement: "Bir sətir verilib. Onun palindrom olub-olmadığını REKURSİV funksiya ilə yoxlayın: \"BƏLİ\" və ya \"XEYR\" çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "\"BƏLİ\" və ya \"XEYR\".",
+    example: {in:"salam", out:"XEYR"},
+    approach: "<b>Baza şərti:</b> uzunluğu 0 və ya 1 olan sətir həmişə palindromdur. <b>Rekursiv addım:</b> ilk və son simvollar bərabərdirsə, ARADAKI hissənin palindrom olub-olmadığına baxılır (eyni funksiya, kiçilmiş sətirlə).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool isPal(const string& s, int l, int r){
+    if (l >= r) return true;
+    if (s[l] != s[r]) return false;
+    return isPal(s, l + 1, r - 1);
+}
+int main(){
+    string s; cin >> s;
+    cout << (isPal(s, 0, (int)s.size() - 1) ? "BELI" : "XEYR") << "\\n";
+}`},
+  {
+    title: "\"a\" sözünün palindrom olub-olmadığını rekursiya ilə yoxlamaq (tək hərf)",
+    difficulty: "mid",
+    tags: ["rekursiya", "palindrome"],
+    statement: "Bir sətir verilib. Onun palindrom olub-olmadığını REKURSİV funksiya ilə yoxlayın: \"BƏLİ\" və ya \"XEYR\" çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "\"BƏLİ\" və ya \"XEYR\".",
+    example: {in:"a", out:"BELI"},
+    approach: "<b>Baza şərti:</b> uzunluğu 0 və ya 1 olan sətir həmişə palindromdur. <b>Rekursiv addım:</b> ilk və son simvollar bərabərdirsə, ARADAKI hissənin palindrom olub-olmadığına baxılır (eyni funksiya, kiçilmiş sətirlə).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool isPal(const string& s, int l, int r){
+    if (l >= r) return true;
+    if (s[l] != s[r]) return false;
+    return isPal(s, l + 1, r - 1);
+}
+int main(){
+    string s; cin >> s;
+    cout << (isPal(s, 0, (int)s.size() - 1) ? "BELI" : "XEYR") << "\\n";
+}`},
+  {
+    title: "\"otto\" sözünün palindrom olub-olmadığını rekursiya ilə yoxlamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "palindrome"],
+    statement: "Bir sətir verilib. Onun palindrom olub-olmadığını REKURSİV funksiya ilə yoxlayın: \"BƏLİ\" və ya \"XEYR\" çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "\"BƏLİ\" və ya \"XEYR\".",
+    example: {in:"otto", out:"BELI"},
+    approach: "<b>Baza şərti:</b> uzunluğu 0 və ya 1 olan sətir həmişə palindromdur. <b>Rekursiv addım:</b> ilk və son simvollar bərabərdirsə, ARADAKI hissənin palindrom olub-olmadığına baxılır (eyni funksiya, kiçilmiş sətirlə).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool isPal(const string& s, int l, int r){
+    if (l >= r) return true;
+    if (s[l] != s[r]) return false;
+    return isPal(s, l + 1, r - 1);
+}
+int main(){
+    string s; cin >> s;
+    cout << (isPal(s, 0, (int)s.size() - 1) ? "BELI" : "XEYR") << "\\n";
+}`},
+  {
+    title: "\"azercell\" sözünün palindrom olub-olmadığını rekursiya ilə yoxlamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "palindrome"],
+    statement: "Bir sətir verilib. Onun palindrom olub-olmadığını REKURSİV funksiya ilə yoxlayın: \"BƏLİ\" və ya \"XEYR\" çap edin.",
+    input: "Bir sətir S (1 ≤ |S| ≤ 1000, boşluqsuz).",
+    output: "\"BƏLİ\" və ya \"XEYR\".",
+    example: {in:"azercell", out:"XEYR"},
+    approach: "<b>Baza şərti:</b> uzunluğu 0 və ya 1 olan sətir həmişə palindromdur. <b>Rekursiv addım:</b> ilk və son simvollar bərabərdirsə, ARADAKI hissənin palindrom olub-olmadığına baxılır (eyni funksiya, kiçilmiş sətirlə).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool isPal(const string& s, int l, int r){
+    if (l >= r) return true;
+    if (s[l] != s[r]) return false;
+    return isPal(s, l + 1, r - 1);
+}
+int main(){
+    string s; cin >> s;
+    cout << (isPal(s, 0, (int)s.size() - 1) ? "BELI" : "XEYR") << "\\n";
+}`},
+  {
+    title: "2-nin 10-cu qüvvətini rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "qüvvət"],
+    statement: "A və N verilib. A-nın N-ci qüvvətini (A^N) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir sətirdə A və N (1 ≤ A ≤ 20, 0 ≤ N ≤ 15).",
+    output: "A^N-in qiyməti.",
+    example: {in:"2 10", out:"1024"},
+    approach: "<b>Baza şərti:</b> hər hansı ədədin 0-cı qüvvəti 1-dir. <b>Rekursiv addım:</b> power(a, n) = a * power(a, n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long power(long long a, int n){
+    if (n == 0) return 1;
+    return a * power(a, n - 1);
+}
+int main(){
+    long long a; int n; cin >> a >> n;
+    cout << power(a, n) << "\\n";
+}`},
+  {
+    title: "5-in 0-cı qüvvətini rekursiya ilə hesablamaq (baza şərti)",
+    difficulty: "easy",
+    tags: ["rekursiya", "qüvvət"],
+    statement: "A və N verilib. A-nın N-ci qüvvətini (A^N) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir sətirdə A və N (1 ≤ A ≤ 20, 0 ≤ N ≤ 15).",
+    output: "A^N-in qiyməti.",
+    example: {in:"5 0", out:"1"},
+    approach: "<b>Baza şərti:</b> hər hansı ədədin 0-cı qüvvəti 1-dir. <b>Rekursiv addım:</b> power(a, n) = a * power(a, n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long power(long long a, int n){
+    if (n == 0) return 1;
+    return a * power(a, n - 1);
+}
+int main(){
+    long long a; int n; cin >> a >> n;
+    cout << power(a, n) << "\\n";
+}`},
+  {
+    title: "3-ün 4-cü qüvvətini rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "qüvvət"],
+    statement: "A və N verilib. A-nın N-ci qüvvətini (A^N) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir sətirdə A və N (1 ≤ A ≤ 20, 0 ≤ N ≤ 15).",
+    output: "A^N-in qiyməti.",
+    example: {in:"3 4", out:"81"},
+    approach: "<b>Baza şərti:</b> hər hansı ədədin 0-cı qüvvəti 1-dir. <b>Rekursiv addım:</b> power(a, n) = a * power(a, n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long power(long long a, int n){
+    if (n == 0) return 1;
+    return a * power(a, n - 1);
+}
+int main(){
+    long long a; int n; cin >> a >> n;
+    cout << power(a, n) << "\\n";
+}`},
+  {
+    title: "1-in 15-ci qüvvətini rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "qüvvət"],
+    statement: "A və N verilib. A-nın N-ci qüvvətini (A^N) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir sətirdə A və N (1 ≤ A ≤ 20, 0 ≤ N ≤ 15).",
+    output: "A^N-in qiyməti.",
+    example: {in:"1 15", out:"1"},
+    approach: "<b>Baza şərti:</b> hər hansı ədədin 0-cı qüvvəti 1-dir. <b>Rekursiv addım:</b> power(a, n) = a * power(a, n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long power(long long a, int n){
+    if (n == 0) return 1;
+    return a * power(a, n - 1);
+}
+int main(){
+    long long a; int n; cin >> a >> n;
+    cout << power(a, n) << "\\n";
+}`},
+  {
+    title: "10-un 5-ci qüvvətini rekursiya ilə hesablamaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "qüvvət"],
+    statement: "A və N verilib. A-nın N-ci qüvvətini (A^N) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir sətirdə A və N (1 ≤ A ≤ 20, 0 ≤ N ≤ 15).",
+    output: "A^N-in qiyməti.",
+    example: {in:"10 5", out:"100000"},
+    approach: "<b>Baza şərti:</b> hər hansı ədədin 0-cı qüvvəti 1-dir. <b>Rekursiv addım:</b> power(a, n) = a * power(a, n-1).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long power(long long a, int n){
+    if (n == 0) return 1;
+    return a * power(a, n - 1);
+}
+int main(){
+    long long a; int n; cin >> a >> n;
+    cout << power(a, n) << "\\n";
+}`},
+  {
+    title: "24 və 36 ədədlərinin ƏBOB-unu rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ƏBOB"],
+    statement: "A və B verilib. Onların ƏN BÖYÜK ORTAQ BÖLƏNİNİ (ƏBOB) Evklid alqoritmi ilə, REKURSİV olaraq tapın.",
+    input: "Bir sətirdə A və B (1 ≤ A, B ≤ 10^9).",
+    output: "ƏBOB(A, B).",
+    example: {in:"24 36", out:"12"},
+    approach: "Evklid alqoritmi: <b>Baza şərti:</b> gcd(a, 0) = a. <b>Rekursiv addım:</b> gcd(a, b) = gcd(b, a mod b) — bu, ƏBOB-un dəyişmədiyi riyazi xassəyə əsaslanır və çox sürətli (loqarifmik) yaxınlaşır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long gcdRec(long long a, long long b){
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+int main(){
+    long long a, b; cin >> a >> b;
+    cout << gcdRec(a, b) << "\\n";
+}`},
+  {
+    title: "17 və 5 ədədlərinin ƏBOB-unu rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ƏBOB"],
+    statement: "A və B verilib. Onların ƏN BÖYÜK ORTAQ BÖLƏNİNİ (ƏBOB) Evklid alqoritmi ilə, REKURSİV olaraq tapın.",
+    input: "Bir sətirdə A və B (1 ≤ A, B ≤ 10^9).",
+    output: "ƏBOB(A, B).",
+    example: {in:"17 5", out:"1"},
+    approach: "Evklid alqoritmi: <b>Baza şərti:</b> gcd(a, 0) = a. <b>Rekursiv addım:</b> gcd(a, b) = gcd(b, a mod b) — bu, ƏBOB-un dəyişmədiyi riyazi xassəyə əsaslanır və çox sürətli (loqarifmik) yaxınlaşır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long gcdRec(long long a, long long b){
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+int main(){
+    long long a, b; cin >> a >> b;
+    cout << gcdRec(a, b) << "\\n";
+}`},
+  {
+    title: "100 və 75 ədədlərinin ƏBOB-unu rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ƏBOB"],
+    statement: "A və B verilib. Onların ƏN BÖYÜK ORTAQ BÖLƏNİNİ (ƏBOB) Evklid alqoritmi ilə, REKURSİV olaraq tapın.",
+    input: "Bir sətirdə A və B (1 ≤ A, B ≤ 10^9).",
+    output: "ƏBOB(A, B).",
+    example: {in:"100 75", out:"25"},
+    approach: "Evklid alqoritmi: <b>Baza şərti:</b> gcd(a, 0) = a. <b>Rekursiv addım:</b> gcd(a, b) = gcd(b, a mod b) — bu, ƏBOB-un dəyişmədiyi riyazi xassəyə əsaslanır və çox sürətli (loqarifmik) yaxınlaşır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long gcdRec(long long a, long long b){
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+int main(){
+    long long a, b; cin >> a >> b;
+    cout << gcdRec(a, b) << "\\n";
+}`},
+  {
+    title: "7 və 7 ədədlərinin ƏBOB-unu rekursiya ilə tapmaq (bərabər ədədlər)",
+    difficulty: "mid",
+    tags: ["rekursiya", "ƏBOB"],
+    statement: "A və B verilib. Onların ƏN BÖYÜK ORTAQ BÖLƏNİNİ (ƏBOB) Evklid alqoritmi ilə, REKURSİV olaraq tapın.",
+    input: "Bir sətirdə A və B (1 ≤ A, B ≤ 10^9).",
+    output: "ƏBOB(A, B).",
+    example: {in:"7 7", out:"7"},
+    approach: "Evklid alqoritmi: <b>Baza şərti:</b> gcd(a, 0) = a. <b>Rekursiv addım:</b> gcd(a, b) = gcd(b, a mod b) — bu, ƏBOB-un dəyişmədiyi riyazi xassəyə əsaslanır və çox sürətli (loqarifmik) yaxınlaşır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long gcdRec(long long a, long long b){
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+int main(){
+    long long a, b; cin >> a >> b;
+    cout << gcdRec(a, b) << "\\n";
+}`},
+  {
+    title: "1 və 999 ədədlərinin ƏBOB-unu rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ƏBOB"],
+    statement: "A və B verilib. Onların ƏN BÖYÜK ORTAQ BÖLƏNİNİ (ƏBOB) Evklid alqoritmi ilə, REKURSİV olaraq tapın.",
+    input: "Bir sətirdə A və B (1 ≤ A, B ≤ 10^9).",
+    output: "ƏBOB(A, B).",
+    example: {in:"1 999", out:"1"},
+    approach: "Evklid alqoritmi: <b>Baza şərti:</b> gcd(a, 0) = a. <b>Rekursiv addım:</b> gcd(a, b) = gcd(b, a mod b) — bu, ƏBOB-un dəyişmədiyi riyazi xassəyə əsaslanır və çox sürətli (loqarifmik) yaxınlaşır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long gcdRec(long long a, long long b){
+    if (b == 0) return a;
+    return gcdRec(b, a % b);
+}
+int main(){
+    long long a, b; cin >> a >> b;
+    cout << gcdRec(a, b) << "\\n";
+}`},
+  {
+    title: "5, 3, 8, 1, 9 massivində 8-i rekursiya ilə axtarmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "axtarış"],
+    statement: "N ədəd və axtarılan X verilib. X massivdə varsa \"VAR\", yoxdursa \"YOX\" çap edin — axtarışı REKURSİV funksiya ilə aparın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd, üçüncü sətirdə X.",
+    output: "\"VAR\" və ya \"YOX\".",
+    example: {in:"5\n5 3 8 1 9\n8", out:"VAR"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa — tapılmayıb. <b>Rekursiv addım:</b> cari element X-ə bərabərdirsə tapılıb, əks halda növbəti indekslə davam et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool search(vector<int>& a, int idx, int x){
+    if (idx == (int)a.size()) return false;
+    if (a[idx] == x) return true;
+    return search(a, idx + 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    cout << (search(a, 0, x) ? "VAR" : "YOX") << "\\n";
+}`},
+  {
+    title: "5, 3, 8, 1, 9 massivində 4-ü rekursiya ilə axtarmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "axtarış"],
+    statement: "N ədəd və axtarılan X verilib. X massivdə varsa \"VAR\", yoxdursa \"YOX\" çap edin — axtarışı REKURSİV funksiya ilə aparın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd, üçüncü sətirdə X.",
+    output: "\"VAR\" və ya \"YOX\".",
+    example: {in:"5\n5 3 8 1 9\n4", out:"YOX"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa — tapılmayıb. <b>Rekursiv addım:</b> cari element X-ə bərabərdirsə tapılıb, əks halda növbəti indekslə davam et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool search(vector<int>& a, int idx, int x){
+    if (idx == (int)a.size()) return false;
+    if (a[idx] == x) return true;
+    return search(a, idx + 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    cout << (search(a, 0, x) ? "VAR" : "YOX") << "\\n";
+}`},
+  {
+    title: "0 massivində 1-i rekursiya ilə axtarmaq (boş massiv)",
+    difficulty: "mid",
+    tags: ["rekursiya", "axtarış"],
+    statement: "N ədəd və axtarılan X verilib. X massivdə varsa \"VAR\", yoxdursa \"YOX\" çap edin — axtarışı REKURSİV funksiya ilə aparın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd, üçüncü sətirdə X.",
+    output: "\"VAR\" və ya \"YOX\".",
+    example: {in:"0\n\n1", out:"YOX"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa — tapılmayıb. <b>Rekursiv addım:</b> cari element X-ə bərabərdirsə tapılıb, əks halda növbəti indekslə davam et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool search(vector<int>& a, int idx, int x){
+    if (idx == (int)a.size()) return false;
+    if (a[idx] == x) return true;
+    return search(a, idx + 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    cout << (search(a, 0, x) ? "VAR" : "YOX") << "\\n";
+}`},
+  {
+    title: "7 massivində 7-ni rekursiya ilə axtarmaq (tək element)",
+    difficulty: "mid",
+    tags: ["rekursiya", "axtarış"],
+    statement: "N ədəd və axtarılan X verilib. X massivdə varsa \"VAR\", yoxdursa \"YOX\" çap edin — axtarışı REKURSİV funksiya ilə aparın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd, üçüncü sətirdə X.",
+    output: "\"VAR\" və ya \"YOX\".",
+    example: {in:"1\n7\n7", out:"VAR"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa — tapılmayıb. <b>Rekursiv addım:</b> cari element X-ə bərabərdirsə tapılıb, əks halda növbəti indekslə davam et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool search(vector<int>& a, int idx, int x){
+    if (idx == (int)a.size()) return false;
+    if (a[idx] == x) return true;
+    return search(a, idx + 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    cout << (search(a, 0, x) ? "VAR" : "YOX") << "\\n";
+}`},
+  {
+    title: "10, 20, 30 massivində 30-u rekursiya ilə axtarmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "axtarış"],
+    statement: "N ədəd və axtarılan X verilib. X massivdə varsa \"VAR\", yoxdursa \"YOX\" çap edin — axtarışı REKURSİV funksiya ilə aparın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd, üçüncü sətirdə X.",
+    output: "\"VAR\" və ya \"YOX\".",
+    example: {in:"3\n10 20 30\n30", out:"VAR"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa — tapılmayıb. <b>Rekursiv addım:</b> cari element X-ə bərabərdirsə tapılıb, əks halda növbəti indekslə davam et.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+bool search(vector<int>& a, int idx, int x){
+    if (idx == (int)a.size()) return false;
+    if (a[idx] == x) return true;
+    return search(a, idx + 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    cout << (search(a, 0, x) ? "VAR" : "YOX") << "\\n";
+}`},
+  {
+    title: "1, 3, 5, 7, 9 massivində 7-ni rekursiv binar axtarışla tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "binary search"],
+    statement: "Artan sıraya düzülmüş N ədəd və axtarılan X verilib. X massivdə varsa onun mövqeyini (1-indeksli), yoxdursa -1 çap edin — axtarışı REKURSİV binar axtarışla aparın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə ARTAN sıraya düzülmüş N tam ədəd, üçüncü sətirdə X.",
+    output: "X-in 1-indeksli mövqeyi və ya -1.",
+    example: {in:"5\n1 3 5 7 9\n7", out:"4"},
+    approach: "<b>Baza şərti:</b> axtarış oblastı (lo &gt; hi) boşdursa, tapılmayıb. <b>Rekursiv addım:</b> orta elementə bax; X ona bərabərdirsə tapılıb, kiçikdirsə SOL yarıda, böyükdürsə SAĞ yarıda eyni funksiyanı rekursiv çağır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int bsearch(vector<int>& a, int lo, int hi, int x){
+    if (lo > hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) return bsearch(a, mid + 1, hi, x);
+    return bsearch(a, lo, mid - 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    int pos = bsearch(a, 0, n - 1, x);
+    cout << (pos == -1 ? -1 : pos + 1) << "\\n";
+}`},
+  {
+    title: "1, 3, 5, 7, 9 massivində 4-ü rekursiv binar axtarışla axtarmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "binary search"],
+    statement: "Artan sıraya düzülmüş N ədəd və axtarılan X verilib. X massivdə varsa onun mövqeyini (1-indeksli), yoxdursa -1 çap edin — axtarışı REKURSİV binar axtarışla aparın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə ARTAN sıraya düzülmüş N tam ədəd, üçüncü sətirdə X.",
+    output: "X-in 1-indeksli mövqeyi və ya -1.",
+    example: {in:"5\n1 3 5 7 9\n4", out:"-1"},
+    approach: "<b>Baza şərti:</b> axtarış oblastı (lo &gt; hi) boşdursa, tapılmayıb. <b>Rekursiv addım:</b> orta elementə bax; X ona bərabərdirsə tapılıb, kiçikdirsə SOL yarıda, böyükdürsə SAĞ yarıda eyni funksiyanı rekursiv çağır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int bsearch(vector<int>& a, int lo, int hi, int x){
+    if (lo > hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) return bsearch(a, mid + 1, hi, x);
+    return bsearch(a, lo, mid - 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    int pos = bsearch(a, 0, n - 1, x);
+    cout << (pos == -1 ? -1 : pos + 1) << "\\n";
+}`},
+  {
+    title: "2, 4, 6, 8, 10, 12 massivində 2-ni rekursiv binar axtarışla tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "binary search"],
+    statement: "Artan sıraya düzülmüş N ədəd və axtarılan X verilib. X massivdə varsa onun mövqeyini (1-indeksli), yoxdursa -1 çap edin — axtarışı REKURSİV binar axtarışla aparın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə ARTAN sıraya düzülmüş N tam ədəd, üçüncü sətirdə X.",
+    output: "X-in 1-indeksli mövqeyi və ya -1.",
+    example: {in:"6\n2 4 6 8 10 12\n2", out:"1"},
+    approach: "<b>Baza şərti:</b> axtarış oblastı (lo &gt; hi) boşdursa, tapılmayıb. <b>Rekursiv addım:</b> orta elementə bax; X ona bərabərdirsə tapılıb, kiçikdirsə SOL yarıda, böyükdürsə SAĞ yarıda eyni funksiyanı rekursiv çağır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int bsearch(vector<int>& a, int lo, int hi, int x){
+    if (lo > hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) return bsearch(a, mid + 1, hi, x);
+    return bsearch(a, lo, mid - 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    int pos = bsearch(a, 0, n - 1, x);
+    cout << (pos == -1 ? -1 : pos + 1) << "\\n";
+}`},
+  {
+    title: "2, 4, 6, 8, 10, 12 massivində 12-ni rekursiv binar axtarışla tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "binary search"],
+    statement: "Artan sıraya düzülmüş N ədəd və axtarılan X verilib. X massivdə varsa onun mövqeyini (1-indeksli), yoxdursa -1 çap edin — axtarışı REKURSİV binar axtarışla aparın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə ARTAN sıraya düzülmüş N tam ədəd, üçüncü sətirdə X.",
+    output: "X-in 1-indeksli mövqeyi və ya -1.",
+    example: {in:"6\n2 4 6 8 10 12\n12", out:"6"},
+    approach: "<b>Baza şərti:</b> axtarış oblastı (lo &gt; hi) boşdursa, tapılmayıb. <b>Rekursiv addım:</b> orta elementə bax; X ona bərabərdirsə tapılıb, kiçikdirsə SOL yarıda, böyükdürsə SAĞ yarıda eyni funksiyanı rekursiv çağır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int bsearch(vector<int>& a, int lo, int hi, int x){
+    if (lo > hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) return bsearch(a, mid + 1, hi, x);
+    return bsearch(a, lo, mid - 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    int pos = bsearch(a, 0, n - 1, x);
+    cout << (pos == -1 ? -1 : pos + 1) << "\\n";
+}`},
+  {
+    title: "-5, -1, 0, 3, 8 massivində 0-ı rekursiv binar axtarışla tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "binary search"],
+    statement: "Artan sıraya düzülmüş N ədəd və axtarılan X verilib. X massivdə varsa onun mövqeyini (1-indeksli), yoxdursa -1 çap edin — axtarışı REKURSİV binar axtarışla aparın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 1000), ikinci sətirdə ARTAN sıraya düzülmüş N tam ədəd, üçüncü sətirdə X.",
+    output: "X-in 1-indeksli mövqeyi və ya -1.",
+    example: {in:"5\n-5 -1 0 3 8\n0", out:"3"},
+    approach: "<b>Baza şərti:</b> axtarış oblastı (lo &gt; hi) boşdursa, tapılmayıb. <b>Rekursiv addım:</b> orta elementə bax; X ona bərabərdirsə tapılıb, kiçikdirsə SOL yarıda, böyükdürsə SAĞ yarıda eyni funksiyanı rekursiv çağır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int bsearch(vector<int>& a, int lo, int hi, int x){
+    if (lo > hi) return -1;
+    int mid = (lo + hi) / 2;
+    if (a[mid] == x) return mid;
+    if (a[mid] < x) return bsearch(a, mid + 1, hi, x);
+    return bsearch(a, lo, mid - 1, x);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    int x; cin >> x;
+    int pos = bsearch(a, 0, n - 1, x);
+    cout << (pos == -1 ? -1 : pos + 1) << "\\n";
+}`},
+  {
+    title: "12345 ədədinin rəqəm sayını rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun neçə rəqəmdən ibarət olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəm sayı.",
+    example: {in:"12345", out:"5"},
+    approach: "<b>Baza şərti:</b> N 0-dan kiçikdirsə (bölmədən sonra), 0 qaytarılır. <b>Rekursiv addım:</b> count(n) = 1 + count(n/10) — hər addımda bir rəqəm \"atılır\".",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int digitCount(long long n){
+    if (n == 0) return 0;
+    return 1 + digitCount(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << (n == 0 ? 1 : digitCount(n)) << "\\n";
+}`},
+  {
+    title: "0 ədədinin rəqəm sayını rekursiya ilə tapmaq (xüsusi hal)",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun neçə rəqəmdən ibarət olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəm sayı.",
+    example: {in:"0", out:"1"},
+    approach: "<b>Baza şərti:</b> N 0-dan kiçikdirsə (bölmədən sonra), 0 qaytarılır. <b>Rekursiv addım:</b> count(n) = 1 + count(n/10) — hər addımda bir rəqəm \"atılır\".",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int digitCount(long long n){
+    if (n == 0) return 0;
+    return 1 + digitCount(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << (n == 0 ? 1 : digitCount(n)) << "\\n";
+}`},
+  {
+    title: "7 ədədinin rəqəm sayını rekursiya ilə tapmaq (tək rəqəm)",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun neçə rəqəmdən ibarət olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəm sayı.",
+    example: {in:"7", out:"1"},
+    approach: "<b>Baza şərti:</b> N 0-dan kiçikdirsə (bölmədən sonra), 0 qaytarılır. <b>Rekursiv addım:</b> count(n) = 1 + count(n/10) — hər addımda bir rəqəm \"atılır\".",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int digitCount(long long n){
+    if (n == 0) return 0;
+    return 1 + digitCount(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << (n == 0 ? 1 : digitCount(n)) << "\\n";
+}`},
+  {
+    title: "1000000000 ədədinin rəqəm sayını rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun neçə rəqəmdən ibarət olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəm sayı.",
+    example: {in:"1000000000", out:"10"},
+    approach: "<b>Baza şərti:</b> N 0-dan kiçikdirsə (bölmədən sonra), 0 qaytarılır. <b>Rekursiv addım:</b> count(n) = 1 + count(n/10) — hər addımda bir rəqəm \"atılır\".",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int digitCount(long long n){
+    if (n == 0) return 0;
+    return 1 + digitCount(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << (n == 0 ? 1 : digitCount(n)) << "\\n";
+}`},
+  {
+    title: "42 ədədinin rəqəm sayını rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "rəqəm"],
+    statement: "N ədədi verilib. Onun neçə rəqəmdən ibarət olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^9).",
+    output: "N-in rəqəm sayı.",
+    example: {in:"42", out:"2"},
+    approach: "<b>Baza şərti:</b> N 0-dan kiçikdirsə (bölmədən sonra), 0 qaytarılır. <b>Rekursiv addım:</b> count(n) = 1 + count(n/10) — hər addımda bir rəqəm \"atılır\".",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int digitCount(long long n){
+    if (n == 0) return 0;
+    return 1 + digitCount(n / 10);
+}
+int main(){
+    long long n; cin >> n;
+    cout << (n == 0 ? 1 : digitCount(n)) << "\\n";
+}`},
+  {
+    title: "10 ədədinin ikilik görünüşünü rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ikilik"],
+    statement: "N ədədi verilib. Onun İKİLİK (2-lik) sistemdəki görünüşünü REKURSİV funksiya ilə çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^6).",
+    output: "N-in ikilik görünüşü (aparıcı sıfırlarsız).",
+    example: {in:"10", out:"1010"},
+    approach: "<b>Baza şərti:</b> N 1-dən kiçikdirsə heç nə çap olunmur. <b>Rekursiv addım:</b> ƏVVƏLCƏ n/2-ni rekursiv çap et, SONRA n%2-ni çap et — bu sıra rəqəmlərin düzgün (soldan sağa) görünməsini təmin edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+void printBinary(int n){
+    if (n == 0) return;
+    printBinary(n / 2);
+    cout << (n % 2);
+}
+int main(){
+    int n; cin >> n;
+    if (n == 0) cout << 0;
+    else printBinary(n);
+    cout << "\\n";
+}`},
+  {
+    title: "0 ədədinin ikilik görünüşünü rekursiya ilə tapmaq (xüsusi hal)",
+    difficulty: "mid",
+    tags: ["rekursiya", "ikilik"],
+    statement: "N ədədi verilib. Onun İKİLİK (2-lik) sistemdəki görünüşünü REKURSİV funksiya ilə çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^6).",
+    output: "N-in ikilik görünüşü (aparıcı sıfırlarsız).",
+    example: {in:"0", out:"0"},
+    approach: "<b>Baza şərti:</b> N 1-dən kiçikdirsə heç nə çap olunmur. <b>Rekursiv addım:</b> ƏVVƏLCƏ n/2-ni rekursiv çap et, SONRA n%2-ni çap et — bu sıra rəqəmlərin düzgün (soldan sağa) görünməsini təmin edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+void printBinary(int n){
+    if (n == 0) return;
+    printBinary(n / 2);
+    cout << (n % 2);
+}
+int main(){
+    int n; cin >> n;
+    if (n == 0) cout << 0;
+    else printBinary(n);
+    cout << "\\n";
+}`},
+  {
+    title: "1 ədədinin ikilik görünüşünü rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ikilik"],
+    statement: "N ədədi verilib. Onun İKİLİK (2-lik) sistemdəki görünüşünü REKURSİV funksiya ilə çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^6).",
+    output: "N-in ikilik görünüşü (aparıcı sıfırlarsız).",
+    example: {in:"1", out:"1"},
+    approach: "<b>Baza şərti:</b> N 1-dən kiçikdirsə heç nə çap olunmur. <b>Rekursiv addım:</b> ƏVVƏLCƏ n/2-ni rekursiv çap et, SONRA n%2-ni çap et — bu sıra rəqəmlərin düzgün (soldan sağa) görünməsini təmin edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+void printBinary(int n){
+    if (n == 0) return;
+    printBinary(n / 2);
+    cout << (n % 2);
+}
+int main(){
+    int n; cin >> n;
+    if (n == 0) cout << 0;
+    else printBinary(n);
+    cout << "\\n";
+}`},
+  {
+    title: "255 ədədinin ikilik görünüşünü rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ikilik"],
+    statement: "N ədədi verilib. Onun İKİLİK (2-lik) sistemdəki görünüşünü REKURSİV funksiya ilə çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^6).",
+    output: "N-in ikilik görünüşü (aparıcı sıfırlarsız).",
+    example: {in:"255", out:"11111111"},
+    approach: "<b>Baza şərti:</b> N 1-dən kiçikdirsə heç nə çap olunmur. <b>Rekursiv addım:</b> ƏVVƏLCƏ n/2-ni rekursiv çap et, SONRA n%2-ni çap et — bu sıra rəqəmlərin düzgün (soldan sağa) görünməsini təmin edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+void printBinary(int n){
+    if (n == 0) return;
+    printBinary(n / 2);
+    cout << (n % 2);
+}
+int main(){
+    int n; cin >> n;
+    if (n == 0) cout << 0;
+    else printBinary(n);
+    cout << "\\n";
+}`},
+  {
+    title: "42 ədədinin ikilik görünüşünü rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "ikilik"],
+    statement: "N ədədi verilib. Onun İKİLİK (2-lik) sistemdəki görünüşünü REKURSİV funksiya ilə çap edin.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 10^6).",
+    output: "N-in ikilik görünüşü (aparıcı sıfırlarsız).",
+    example: {in:"42", out:"101010"},
+    approach: "<b>Baza şərti:</b> N 1-dən kiçikdirsə heç nə çap olunmur. <b>Rekursiv addım:</b> ƏVVƏLCƏ n/2-ni rekursiv çap et, SONRA n%2-ni çap et — bu sıra rəqəmlərin düzgün (soldan sağa) görünməsini təmin edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+void printBinary(int n){
+    if (n == 0) return;
+    printBinary(n / 2);
+    cout << (n % 2);
+}
+int main(){
+    int n; cin >> n;
+    if (n == 0) cout << 0;
+    else printBinary(n);
+    cout << "\\n";
+}`},
+  {
+    title: "F(0)-dan F(5)-ə qədər Fibonacci cəmini rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. F(0)-dan F(N)-ə qədər bütün Fibonacci ədədlərinin CƏMİNİ REKURSİV olaraq hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 25).",
+    output: "F(0)+F(1)+...+F(N) cəmi.",
+    example: {in:"5", out:"12"},
+    approach: "Əvvəlcə <b>fib(n)</b> rekursiv funksiyası yazılır (F(0)=0, F(1)=1, fib(n)=fib(n-1)+fib(n-2)), sonra <b>fibSum(n)</b> funksiyası da rekursiv şəkildə fibSum(n) = fib(n) + fibSum(n-1) olaraq cəmi toplayır (baza şərti: fibSum(0)=F(0)=0).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+long long fibSum(int n){
+    if (n == 0) return 0;
+    return fib(n) + fibSum(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fibSum(n) << "\\n";
+}`},
+  {
+    title: "F(0)-dan F(0)-a qədər Fibonacci cəmini rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "mid",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. F(0)-dan F(N)-ə qədər bütün Fibonacci ədədlərinin CƏMİNİ REKURSİV olaraq hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 25).",
+    output: "F(0)+F(1)+...+F(N) cəmi.",
+    example: {in:"0", out:"0"},
+    approach: "Əvvəlcə <b>fib(n)</b> rekursiv funksiyası yazılır (F(0)=0, F(1)=1, fib(n)=fib(n-1)+fib(n-2)), sonra <b>fibSum(n)</b> funksiyası da rekursiv şəkildə fibSum(n) = fib(n) + fibSum(n-1) olaraq cəmi toplayır (baza şərti: fibSum(0)=F(0)=0).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+long long fibSum(int n){
+    if (n == 0) return 0;
+    return fib(n) + fibSum(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fibSum(n) << "\\n";
+}`},
+  {
+    title: "F(0)-dan F(10)-a qədər Fibonacci cəmini rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. F(0)-dan F(N)-ə qədər bütün Fibonacci ədədlərinin CƏMİNİ REKURSİV olaraq hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 25).",
+    output: "F(0)+F(1)+...+F(N) cəmi.",
+    example: {in:"10", out:"143"},
+    approach: "Əvvəlcə <b>fib(n)</b> rekursiv funksiyası yazılır (F(0)=0, F(1)=1, fib(n)=fib(n-1)+fib(n-2)), sonra <b>fibSum(n)</b> funksiyası da rekursiv şəkildə fibSum(n) = fib(n) + fibSum(n-1) olaraq cəmi toplayır (baza şərti: fibSum(0)=F(0)=0).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+long long fibSum(int n){
+    if (n == 0) return 0;
+    return fib(n) + fibSum(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fibSum(n) << "\\n";
+}`},
+  {
+    title: "F(0)-dan F(1)-ə qədər Fibonacci cəmini rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. F(0)-dan F(N)-ə qədər bütün Fibonacci ədədlərinin CƏMİNİ REKURSİV olaraq hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 25).",
+    output: "F(0)+F(1)+...+F(N) cəmi.",
+    example: {in:"1", out:"1"},
+    approach: "Əvvəlcə <b>fib(n)</b> rekursiv funksiyası yazılır (F(0)=0, F(1)=1, fib(n)=fib(n-1)+fib(n-2)), sonra <b>fibSum(n)</b> funksiyası da rekursiv şəkildə fibSum(n) = fib(n) + fibSum(n-1) olaraq cəmi toplayır (baza şərti: fibSum(0)=F(0)=0).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+long long fibSum(int n){
+    if (n == 0) return 0;
+    return fib(n) + fibSum(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fibSum(n) << "\\n";
+}`},
+  {
+    title: "F(0)-dan F(15)-ə qədər Fibonacci cəmini rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "fibonacci"],
+    statement: "N verilib. F(0)-dan F(N)-ə qədər bütün Fibonacci ədədlərinin CƏMİNİ REKURSİV olaraq hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 25).",
+    output: "F(0)+F(1)+...+F(N) cəmi.",
+    example: {in:"15", out:"1596"},
+    approach: "Əvvəlcə <b>fib(n)</b> rekursiv funksiyası yazılır (F(0)=0, F(1)=1, fib(n)=fib(n-1)+fib(n-2)), sonra <b>fibSum(n)</b> funksiyası da rekursiv şəkildə fibSum(n) = fib(n) + fibSum(n-1) olaraq cəmi toplayır (baza şərti: fibSum(0)=F(0)=0).",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long fib(int n){
+    if (n == 0) return 0;
+    if (n == 1) return 1;
+    return fib(n - 1) + fib(n - 2);
+}
+long long fibSum(int n){
+    if (n == 0) return 0;
+    return fib(n) + fibSum(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << fibSum(n) << "\\n";
+}`},
+  {
+    title: "5, 3, 8, 1, 9, 4 massivində cüt ədədlərin sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivdə neçə CÜT ədəd olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Cüt ədədlərin sayı.",
+    example: {in:"6\n5 3 8 1 9 4", out:"2"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, 0 qaytarılır. <b>Rekursiv addım:</b> cari elementin cüt olub-olmamasına görə (0 və ya 1) qalan hissənin nəticəsinə əlavə edilir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countEven(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    int rest = countEven(a, idx + 1);
+    return (a[idx] % 2 == 0 ? 1 : 0) + rest;
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << countEven(a, 0) << "\\n";
+}`},
+  {
+    title: "1, 3, 5, 7 massivində cüt ədədlərin sayını rekursiya ilə tapmaq (heç biri cüt deyil)",
+    difficulty: "mid",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivdə neçə CÜT ədəd olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Cüt ədədlərin sayı.",
+    example: {in:"4\n1 3 5 7", out:"0"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, 0 qaytarılır. <b>Rekursiv addım:</b> cari elementin cüt olub-olmamasına görə (0 və ya 1) qalan hissənin nəticəsinə əlavə edilir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countEven(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    int rest = countEven(a, idx + 1);
+    return (a[idx] % 2 == 0 ? 1 : 0) + rest;
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << countEven(a, 0) << "\\n";
+}`},
+  {
+    title: "2, 4, 6, 8 massivində cüt ədədlərin sayını rekursiya ilə tapmaq (hamısı cüt)",
+    difficulty: "mid",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivdə neçə CÜT ədəd olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Cüt ədədlərin sayı.",
+    example: {in:"4\n2 4 6 8", out:"4"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, 0 qaytarılır. <b>Rekursiv addım:</b> cari elementin cüt olub-olmamasına görə (0 və ya 1) qalan hissənin nəticəsinə əlavə edilir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countEven(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    int rest = countEven(a, idx + 1);
+    return (a[idx] % 2 == 0 ? 1 : 0) + rest;
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << countEven(a, 0) << "\\n";
+}`},
+  {
+    title: "0 massivində cüt ədədlərin sayını rekursiya ilə tapmaq (boş massiv)",
+    difficulty: "mid",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivdə neçə CÜT ədəd olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Cüt ədədlərin sayı.",
+    example: {in:"0", out:"0"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, 0 qaytarılır. <b>Rekursiv addım:</b> cari elementin cüt olub-olmamasına görə (0 və ya 1) qalan hissənin nəticəsinə əlavə edilir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countEven(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    int rest = countEven(a, idx + 1);
+    return (a[idx] % 2 == 0 ? 1 : 0) + rest;
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << countEven(a, 0) << "\\n";
+}`},
+  {
+    title: "-2, -3, -4, 5 massivində cüt ədədlərin sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "massiv"],
+    statement: "N ədəd verilib. Massivdə neçə CÜT ədəd olduğunu REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (0 ≤ N ≤ 1000), ikinci sətirdə N tam ədəd.",
+    output: "Cüt ədədlərin sayı.",
+    example: {in:"4\n-2 -3 -4 5", out:"2"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, 0 qaytarılır. <b>Rekursiv addım:</b> cari elementin cüt olub-olmamasına görə (0 və ya 1) qalan hissənin nəticəsinə əlavə edilir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countEven(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 0;
+    int rest = countEven(a, idx + 1);
+    return (a[idx] % 2 == 0 ? 1 : 0) + rest;
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << countEven(a, 0) << "\\n";
+}`},
+  {
+    title: "\"azercell\" sözündə \"e\" hərfinin sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir və bir hərf (C) verilib. Sətirdə C hərfinin neçə dəfə rast gəlindiyini REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə S (boşluqsuz, 1 ≤ |S| ≤ 1000), ikinci sətirdə C (tək hərf).",
+    output: "C hərfinin S-də neçə dəfə rast gəldiyi.",
+    example: {in:"azercell\ne", out:"2"},
+    approach: "<b>Baza şərti:</b> sətir boşdursa, 0 qaytarılır. <b>Rekursiv addım:</b> ilk simvol C-yə bərabərdirsə 1, deyilsə 0, + qalan hissədə (sətrin 1-ci simvoldan sonrakı hissəsi) C-nin sayı.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countChar(const string& s, char c){
+    if (s.empty()) return 0;
+    int first = (s[0] == c) ? 1 : 0;
+    return first + countChar(s.substr(1), c);
+}
+int main(){
+    string s; cin >> s;
+    char c; cin >> c;
+    cout << countChar(s, c) << "\\n";
+}`},
+  {
+    title: "\"salam\" sözündə \"a\" hərfinin sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir və bir hərf (C) verilib. Sətirdə C hərfinin neçə dəfə rast gəlindiyini REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə S (boşluqsuz, 1 ≤ |S| ≤ 1000), ikinci sətirdə C (tək hərf).",
+    output: "C hərfinin S-də neçə dəfə rast gəldiyi.",
+    example: {in:"salam\na", out:"2"},
+    approach: "<b>Baza şərti:</b> sətir boşdursa, 0 qaytarılır. <b>Rekursiv addım:</b> ilk simvol C-yə bərabərdirsə 1, deyilsə 0, + qalan hissədə (sətrin 1-ci simvoldan sonrakı hissəsi) C-nin sayı.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countChar(const string& s, char c){
+    if (s.empty()) return 0;
+    int first = (s[0] == c) ? 1 : 0;
+    return first + countChar(s.substr(1), c);
+}
+int main(){
+    string s; cin >> s;
+    char c; cin >> c;
+    cout << countChar(s, c) << "\\n";
+}`},
+  {
+    title: "\"programming\" sözündə \"m\" hərfinin sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir və bir hərf (C) verilib. Sətirdə C hərfinin neçə dəfə rast gəlindiyini REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə S (boşluqsuz, 1 ≤ |S| ≤ 1000), ikinci sətirdə C (tək hərf).",
+    output: "C hərfinin S-də neçə dəfə rast gəldiyi.",
+    example: {in:"programming\nm", out:"2"},
+    approach: "<b>Baza şərti:</b> sətir boşdursa, 0 qaytarılır. <b>Rekursiv addım:</b> ilk simvol C-yə bərabərdirsə 1, deyilsə 0, + qalan hissədə (sətrin 1-ci simvoldan sonrakı hissəsi) C-nin sayı.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countChar(const string& s, char c){
+    if (s.empty()) return 0;
+    int first = (s[0] == c) ? 1 : 0;
+    return first + countChar(s.substr(1), c);
+}
+int main(){
+    string s; cin >> s;
+    char c; cin >> c;
+    cout << countChar(s, c) << "\\n";
+}`},
+  {
+    title: "\"test\" sözündə \"z\" hərfinin sayını rekursiya ilə tapmaq (rast gəlinmir)",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir və bir hərf (C) verilib. Sətirdə C hərfinin neçə dəfə rast gəlindiyini REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə S (boşluqsuz, 1 ≤ |S| ≤ 1000), ikinci sətirdə C (tək hərf).",
+    output: "C hərfinin S-də neçə dəfə rast gəldiyi.",
+    example: {in:"test\nz", out:"0"},
+    approach: "<b>Baza şərti:</b> sətir boşdursa, 0 qaytarılır. <b>Rekursiv addım:</b> ilk simvol C-yə bərabərdirsə 1, deyilsə 0, + qalan hissədə (sətrin 1-ci simvoldan sonrakı hissəsi) C-nin sayı.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countChar(const string& s, char c){
+    if (s.empty()) return 0;
+    int first = (s[0] == c) ? 1 : 0;
+    return first + countChar(s.substr(1), c);
+}
+int main(){
+    string s; cin >> s;
+    char c; cin >> c;
+    cout << countChar(s, c) << "\\n";
+}`},
+  {
+    title: "\"aaa\" sözündə \"a\" hərfinin sayını rekursiya ilə tapmaq (hamısı eyni)",
+    difficulty: "mid",
+    tags: ["rekursiya", "string"],
+    statement: "Bir sətir və bir hərf (C) verilib. Sətirdə C hərfinin neçə dəfə rast gəlindiyini REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə S (boşluqsuz, 1 ≤ |S| ≤ 1000), ikinci sətirdə C (tək hərf).",
+    output: "C hərfinin S-də neçə dəfə rast gəldiyi.",
+    example: {in:"aaa\na", out:"3"},
+    approach: "<b>Baza şərti:</b> sətir boşdursa, 0 qaytarılır. <b>Rekursiv addım:</b> ilk simvol C-yə bərabərdirsə 1, deyilsə 0, + qalan hissədə (sətrin 1-ci simvoldan sonrakı hissəsi) C-nin sayı.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+int countChar(const string& s, char c){
+    if (s.empty()) return 0;
+    int first = (s[0] == c) ? 1 : 0;
+    return first + countChar(s.substr(1), c);
+}
+int main(){
+    string s; cin >> s;
+    char c; cin >> c;
+    cout << countChar(s, c) << "\\n";
+}`},
+  {
+    title: "3 elementli çoxluğun alt çoxluqlarının sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "alt-çoxluq"],
+    statement: "N elementdən ibarət çoxluq verilib (elementlərin özü vacib deyil, yalnız sayı N). Onun bütün ALT ÇOXLUQLARININ sayını (boş çoxluq və çoxluğun özü daxil) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt çoxluqların sayı (2^N).",
+    example: {in:"3", out:"8"},
+    approach: "Hər element ya alt çoxluğa DAXİLDİR, ya da DEYİL — bu İKİ seçim var. <b>Baza şərti:</b> subsets(0) = 1 (yalnız boş çoxluq). <b>Rekursiv addım:</b> subsets(n) = 2 * subsets(n-1) — bir elementin əlavəsi hər mövcud alt çoxluğu İKİ versiyaya (o elementlə və onsuz) ayırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long subsets(int n){
+    if (n == 0) return 1;
+    return 2 * subsets(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << subsets(n) << "\\n";
+}`},
+  {
+    title: "0 elementli çoxluğun alt çoxluqlarının sayını rekursiya ilə tapmaq (baza şərti)",
+    difficulty: "mid",
+    tags: ["rekursiya", "alt-çoxluq"],
+    statement: "N elementdən ibarət çoxluq verilib (elementlərin özü vacib deyil, yalnız sayı N). Onun bütün ALT ÇOXLUQLARININ sayını (boş çoxluq və çoxluğun özü daxil) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt çoxluqların sayı (2^N).",
+    example: {in:"0", out:"1"},
+    approach: "Hər element ya alt çoxluğa DAXİLDİR, ya da DEYİL — bu İKİ seçim var. <b>Baza şərti:</b> subsets(0) = 1 (yalnız boş çoxluq). <b>Rekursiv addım:</b> subsets(n) = 2 * subsets(n-1) — bir elementin əlavəsi hər mövcud alt çoxluğu İKİ versiyaya (o elementlə və onsuz) ayırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long subsets(int n){
+    if (n == 0) return 1;
+    return 2 * subsets(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << subsets(n) << "\\n";
+}`},
+  {
+    title: "1 elementli çoxluğun alt çoxluqlarının sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "alt-çoxluq"],
+    statement: "N elementdən ibarət çoxluq verilib (elementlərin özü vacib deyil, yalnız sayı N). Onun bütün ALT ÇOXLUQLARININ sayını (boş çoxluq və çoxluğun özü daxil) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt çoxluqların sayı (2^N).",
+    example: {in:"1", out:"2"},
+    approach: "Hər element ya alt çoxluğa DAXİLDİR, ya da DEYİL — bu İKİ seçim var. <b>Baza şərti:</b> subsets(0) = 1 (yalnız boş çoxluq). <b>Rekursiv addım:</b> subsets(n) = 2 * subsets(n-1) — bir elementin əlavəsi hər mövcud alt çoxluğu İKİ versiyaya (o elementlə və onsuz) ayırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long subsets(int n){
+    if (n == 0) return 1;
+    return 2 * subsets(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << subsets(n) << "\\n";
+}`},
+  {
+    title: "5 elementli çoxluğun alt çoxluqlarının sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "alt-çoxluq"],
+    statement: "N elementdən ibarət çoxluq verilib (elementlərin özü vacib deyil, yalnız sayı N). Onun bütün ALT ÇOXLUQLARININ sayını (boş çoxluq və çoxluğun özü daxil) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt çoxluqların sayı (2^N).",
+    example: {in:"5", out:"32"},
+    approach: "Hər element ya alt çoxluğa DAXİLDİR, ya da DEYİL — bu İKİ seçim var. <b>Baza şərti:</b> subsets(0) = 1 (yalnız boş çoxluq). <b>Rekursiv addım:</b> subsets(n) = 2 * subsets(n-1) — bir elementin əlavəsi hər mövcud alt çoxluğu İKİ versiyaya (o elementlə və onsuz) ayırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long subsets(int n){
+    if (n == 0) return 1;
+    return 2 * subsets(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << subsets(n) << "\\n";
+}`},
+  {
+    title: "10 elementli çoxluğun alt çoxluqlarının sayını rekursiya ilə tapmaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "alt-çoxluq"],
+    statement: "N elementdən ibarət çoxluq verilib (elementlərin özü vacib deyil, yalnız sayı N). Onun bütün ALT ÇOXLUQLARININ sayını (boş çoxluq və çoxluğun özü daxil) REKURSİV funksiya ilə hesablayın.",
+    input: "Bir tam ədəd N (0 ≤ N ≤ 30).",
+    output: "Alt çoxluqların sayı (2^N).",
+    example: {in:"10", out:"1024"},
+    approach: "Hər element ya alt çoxluğa DAXİLDİR, ya da DEYİL — bu İKİ seçim var. <b>Baza şərti:</b> subsets(0) = 1 (yalnız boş çoxluq). <b>Rekursiv addım:</b> subsets(n) = 2 * subsets(n-1) — bir elementin əlavəsi hər mövcud alt çoxluğu İKİ versiyaya (o elementlə və onsuz) ayırır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long subsets(int n){
+    if (n == 0) return 1;
+    return 2 * subsets(n - 1);
+}
+int main(){
+    int n; cin >> n;
+    cout << subsets(n) << "\\n";
+}`},
+  {
+    title: "C(5, 2) qiymətini rekursiya ilə hesablamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "kombinatorika"],
+    statement: "N və K verilib. C(N, K) (N elementdən K-nı seçmənin yolları sayı) qiymətini Paskal üçbucağının REKURSİV düsturu ilə hesablayın.",
+    input: "Bir sətirdə N və K (0 ≤ K ≤ N ≤ 20).",
+    output: "C(N, K)-nın qiyməti.",
+    example: {in:"5 2", out:"10"},
+    approach: "Paskal üçbucağının qaydası: <b>Baza şərtləri:</b> C(n, 0) = 1 və C(n, n) = 1. <b>Rekursiv addım:</b> C(n, k) = C(n-1, k-1) + C(n-1, k) — N-ci elementi ya seçirik, ya da seçmirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long C(int n, int k){
+    if (k == 0 || k == n) return 1;
+    return C(n - 1, k - 1) + C(n - 1, k);
+}
+int main(){
+    int n, k; cin >> n >> k;
+    cout << C(n, k) << "\\n";
+}`},
+  {
+    title: "C(4, 0) qiymətini rekursiya ilə hesablamaq (baza şərti)",
+    difficulty: "mid",
+    tags: ["rekursiya", "kombinatorika"],
+    statement: "N və K verilib. C(N, K) (N elementdən K-nı seçmənin yolları sayı) qiymətini Paskal üçbucağının REKURSİV düsturu ilə hesablayın.",
+    input: "Bir sətirdə N və K (0 ≤ K ≤ N ≤ 20).",
+    output: "C(N, K)-nın qiyməti.",
+    example: {in:"4 0", out:"1"},
+    approach: "Paskal üçbucağının qaydası: <b>Baza şərtləri:</b> C(n, 0) = 1 və C(n, n) = 1. <b>Rekursiv addım:</b> C(n, k) = C(n-1, k-1) + C(n-1, k) — N-ci elementi ya seçirik, ya da seçmirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long C(int n, int k){
+    if (k == 0 || k == n) return 1;
+    return C(n - 1, k - 1) + C(n - 1, k);
+}
+int main(){
+    int n, k; cin >> n >> k;
+    cout << C(n, k) << "\\n";
+}`},
+  {
+    title: "C(6, 6) qiymətini rekursiya ilə hesablamaq (baza şərti)",
+    difficulty: "mid",
+    tags: ["rekursiya", "kombinatorika"],
+    statement: "N və K verilib. C(N, K) (N elementdən K-nı seçmənin yolları sayı) qiymətini Paskal üçbucağının REKURSİV düsturu ilə hesablayın.",
+    input: "Bir sətirdə N və K (0 ≤ K ≤ N ≤ 20).",
+    output: "C(N, K)-nın qiyməti.",
+    example: {in:"6 6", out:"1"},
+    approach: "Paskal üçbucağının qaydası: <b>Baza şərtləri:</b> C(n, 0) = 1 və C(n, n) = 1. <b>Rekursiv addım:</b> C(n, k) = C(n-1, k-1) + C(n-1, k) — N-ci elementi ya seçirik, ya da seçmirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long C(int n, int k){
+    if (k == 0 || k == n) return 1;
+    return C(n - 1, k - 1) + C(n - 1, k);
+}
+int main(){
+    int n, k; cin >> n >> k;
+    cout << C(n, k) << "\\n";
+}`},
+  {
+    title: "C(10, 3) qiymətini rekursiya ilə hesablamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "kombinatorika"],
+    statement: "N və K verilib. C(N, K) (N elementdən K-nı seçmənin yolları sayı) qiymətini Paskal üçbucağının REKURSİV düsturu ilə hesablayın.",
+    input: "Bir sətirdə N və K (0 ≤ K ≤ N ≤ 20).",
+    output: "C(N, K)-nın qiyməti.",
+    example: {in:"10 3", out:"120"},
+    approach: "Paskal üçbucağının qaydası: <b>Baza şərtləri:</b> C(n, 0) = 1 və C(n, n) = 1. <b>Rekursiv addım:</b> C(n, k) = C(n-1, k-1) + C(n-1, k) — N-ci elementi ya seçirik, ya da seçmirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long C(int n, int k){
+    if (k == 0 || k == n) return 1;
+    return C(n - 1, k - 1) + C(n - 1, k);
+}
+int main(){
+    int n, k; cin >> n >> k;
+    cout << C(n, k) << "\\n";
+}`},
+  {
+    title: "C(7, 4) qiymətini rekursiya ilə hesablamaq",
+    difficulty: "mid",
+    tags: ["rekursiya", "kombinatorika"],
+    statement: "N və K verilib. C(N, K) (N elementdən K-nı seçmənin yolları sayı) qiymətini Paskal üçbucağının REKURSİV düsturu ilə hesablayın.",
+    input: "Bir sətirdə N və K (0 ≤ K ≤ N ≤ 20).",
+    output: "C(N, K)-nın qiyməti.",
+    example: {in:"7 4", out:"35"},
+    approach: "Paskal üçbucağının qaydası: <b>Baza şərtləri:</b> C(n, 0) = 1 və C(n, n) = 1. <b>Rekursiv addım:</b> C(n, k) = C(n-1, k-1) + C(n-1, k) — N-ci elementi ya seçirik, ya da seçmirik.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long C(int n, int k){
+    if (k == 0 || k == n) return 1;
+    return C(n - 1, k - 1) + C(n - 1, k);
+}
+int main(){
+    int n, k; cin >> n >> k;
+    cout << C(n, k) << "\\n";
+}`},
+  {
+    title: "2, 3, 4 massivinin hasilini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivin bütün elementlərinin HASİLİNİ (vurma nəticəsini) REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 15), ikinci sətirdə N tam ədəd.",
+    output: "Massivin bütün elementlərinin hasili.",
+    example: {in:"3\n2 3 4", out:"24"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, hasilin \"neytral\" elementi 1 qaytarılır (1 ilə vurmaq heç nəyi dəyişmir). <b>Rekursiv addım:</b> a[indeks] * qalan hissənin hasili.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long prodArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 1;
+    return a[idx] * prodArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << prodArr(a, 0) << "\\n";
+}`},
+  {
+    title: "5 massivinin hasilini rekursiya ilə tapmaq (tək element)",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivin bütün elementlərinin HASİLİNİ (vurma nəticəsini) REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 15), ikinci sətirdə N tam ədəd.",
+    output: "Massivin bütün elementlərinin hasili.",
+    example: {in:"1\n5", out:"5"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, hasilin \"neytral\" elementi 1 qaytarılır (1 ilə vurmaq heç nəyi dəyişmir). <b>Rekursiv addım:</b> a[indeks] * qalan hissənin hasili.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long prodArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 1;
+    return a[idx] * prodArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << prodArr(a, 0) << "\\n";
+}`},
+  {
+    title: "1, 1, 1, 1 massivinin hasilini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivin bütün elementlərinin HASİLİNİ (vurma nəticəsini) REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 15), ikinci sətirdə N tam ədəd.",
+    output: "Massivin bütün elementlərinin hasili.",
+    example: {in:"4\n1 1 1 1", out:"1"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, hasilin \"neytral\" elementi 1 qaytarılır (1 ilə vurmaq heç nəyi dəyişmir). <b>Rekursiv addım:</b> a[indeks] * qalan hissənin hasili.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long prodArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 1;
+    return a[idx] * prodArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << prodArr(a, 0) << "\\n";
+}`},
+  {
+    title: "-2, 3, -1 massivinin hasilini rekursiya ilə tapmaq (mənfi ədədlər)",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivin bütün elementlərinin HASİLİNİ (vurma nəticəsini) REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 15), ikinci sətirdə N tam ədəd.",
+    output: "Massivin bütün elementlərinin hasili.",
+    example: {in:"3\n-2 3 -1", out:"6"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, hasilin \"neytral\" elementi 1 qaytarılır (1 ilə vurmaq heç nəyi dəyişmir). <b>Rekursiv addım:</b> a[indeks] * qalan hissənin hasili.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long prodArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 1;
+    return a[idx] * prodArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << prodArr(a, 0) << "\\n";
+}`},
+  {
+    title: "2, 2, 2, 2, 2 massivinin hasilini rekursiya ilə tapmaq",
+    difficulty: "easy",
+    tags: ["rekursiya", "massiv"],
+    statement: "N (N ≥ 1) ədəd verilib. Massivin bütün elementlərinin HASİLİNİ (vurma nəticəsini) REKURSİV funksiya ilə hesablayın.",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 15), ikinci sətirdə N tam ədəd.",
+    output: "Massivin bütün elementlərinin hasili.",
+    example: {in:"5\n2 2 2 2 2", out:"32"},
+    approach: "<b>Baza şərti:</b> indeks massivin sonuna çatıbsa, hasilin \"neytral\" elementi 1 qaytarılır (1 ilə vurmaq heç nəyi dəyişmir). <b>Rekursiv addım:</b> a[indeks] * qalan hissənin hasili.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+long long prodArr(vector<int>& a, int idx){
+    if (idx == (int)a.size()) return 1;
+    return a[idx] * prodArr(a, idx + 1);
+}
+int main(){
+    int n; cin >> n;
+    vector<int> a(n);
+    for (int i = 0; i < n; i++) cin >> a[i];
+    cout << prodArr(a, 0) << "\\n";
+}`},
+  {
+    title: "Qapılı bağ",
+    difficulty: "easy",
+    tags: ["hekayə", "rekursiya"],
+    statement: "Şahzadə sehrli bağdan alma yığıb qayıdır. Çıxışa qədər N qapı var və hər qapıda bir keşikçi dayanıb. Hər keşikçi eyni şeyi tələb edir: \"Əlindəki almaların yarısını, üstəlik daha bir alma ver!\"<br><br>Şahzadə bütün qapılardan keçəndən sonra əlində M alma qaldı. Heç bir alma kəsilməyib. Şahzadə bağdan neçə alma yığmışdı?",
+    input: "Bir sətirdə iki tam ədəd: qapıların sayı N (1 ≤ N ≤ 40) və sonda qalan almaların sayı M (0 ≤ M ≤ 1000).",
+    output: "Əvvəldə yığılmış almaların sayı.",
+    example: {in:"3 1", out:"22"},
+    approach: "Hekayəni sondan əvvələ danışın. Qapıdan sonra x alma qalıbsa, qapıdan əvvəl 2 · (x + 1) alma olub. Baza: 0 qapı qalanda cavab M-dir. Rekursiv addım: bir qapını geri qaytarıb qalan N − 1 qapı üçün eyni sualı verin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+long long before(int gates, long long apples){
+    if (gates == 0) return apples;
+    return before(gates - 1, 2 * (apples + 1));
+}
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+    cout << before(n, m) << "\\n";
+}`},
+  {
+    title: "Saxta sikkə",
+    difficulty: "mid",
+    tags: ["hekayə", "rekursiya", "məntiq"],
+    statement: "Zərgərin N qızıl sikkəsi var. Hamısı eyni görünür, amma biri saxtadır və digərlərindən bir az yüngüldür. Zərgərin yalnız iki gözlü tərəzisi var: hər çəkidə tərəzi hansı gözün yüngül olduğunu və ya gözlərin bərabər olduğunu göstərir. Çəki daşı yoxdur.<br><br>Zərgər bəxtə güvənmir. Ən pis halda belə saxta sikkəni mütləq tapmaq üçün ən azı neçə çəki lazımdır?",
+    input: "Bir tam ədəd N: sikkələrin sayı (1 ≤ N ≤ 10^18).",
+    output: "Lazım olan ən az çəki sayı.",
+    example: {in:"8", out:"2"},
+    approach: "Bir çəkinin üç nəticəsi var, ona görə sikkələri iki yox, mümkün qədər bərabər üç hissəyə bölün: ikisi tərəziyə, biri kənara. Ən pis halda saxta sikkə ən böyük hissədə, yəni yuxarı yuvarlaqlaşdırılmış N / 3 sikkənin içində qalır. Baza: 1 sikkə üçün çəki lazım deyil.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int weighings(long long n){
+    if (n == 1) return 0;
+    return 1 + weighings((n + 2) / 3);
+}
+
+int main(){
+    long long n;
+    cin >> n;
+    cout << weighings(n) << "\\n";
+}`},
+  {
+    title: "Qatlanan kağız",
+    difficulty: "mid",
+    tags: ["hekayə", "rekursiya", "simmetriya"],
+    statement: "Nigar uzun kağız zolağı masaya qoyur və sağ yarısını sol yarısının üstünə qatlayır. Sonra alınan zolağı yenə eyni qaydada, sağdan sola, ortadan qatlayır. Bunu N dəfə təkrarlayır və kağızı ilkin vəziyyətinə qaytarıb açır.<br><br>Kağızda 2^N − 1 qat izi qalır. Bəzi izlər çuxur, bəziləri qabar formadadır. Bir dəfə qatlayanda yeganə iz çuxur olur. İki dəfə qatlayanda soldan sağa izlər belədir: çuxur, çuxur, qabar.<br><br>Soldan K-cı iz hansı formadadır?",
+    input: "Bir sətirdə iki tam ədəd N (1 ≤ N ≤ 60) və K (1 ≤ K ≤ 2^N − 1).",
+    output: "Çuxur üçün \"CUXUR\", qabar üçün \"QABAR\".",
+    example: {in:"2 3", out:"QABAR"},
+    approach: "Ortadakı iz həmişə çuxurdur, sol yarı N − 1 dəfə qatlanmış zolağın özüdür. Sağ yarı isə sol yarının üstünə qatlandığı üçün onun güzgü əksidir və formaları tərsinədir. K ortadan sağdadırsa, simmetrik yerə keçib cavabı çevirin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+// true = çuxur
+bool isValley(int n, long long k){
+    long long middle = 1LL << (n - 1);
+    if (k == middle) return true;
+    if (k < middle) return isValley(n - 1, k);
+    return !isValley(n - 1, 2 * middle - k);
+}
+
+int main(){
+    int n;
+    long long k;
+    cin >> n >> k;
+    cout << (isValley(n, k) ? "CUXUR" : "QABAR") << "\\n";
+}`},
+];
+
+function escapeHtml(str){
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+/* Kod sətirlərini rəngli <span>-larla vurğulamaq üçün sadə tokenləşdirmə —
+   əsas hazırlıq faylındakı highlightCppLine məntiqi ilə eynidir. */
+const CPP_TOKEN_PATTERNS = [
+  ['cmt', /\/\/.*$/],
+  ['str', /"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'/],
+  ['pp', /#\s*include\s*(?:&lt;[^&]*&gt;|"[^"]*")/],
+  ['num', /\b\d+(?:\.\d+)?\b/],
+  ['kw', /\b(?:for|while|if|else|return|break|continue|switch|case|default|struct|class|public|private|using|namespace|const|auto|static|void|do|new|delete|cin|cout|endl|true|false|nullptr)\b/],
+  ['tp', /\b(?:int|long|double|float|char|bool|string|vector|map|size_t|short|unsigned)\b/],
+];
+function highlightCppLine(rawLine){
+  const escaped = escapeHtml(rawLine);
+  const combined = new RegExp(CPP_TOKEN_PATTERNS.map(p => '(' + p[1].source + ')').join('|'), 'g');
+  let out = '', last = 0, m;
+  while ((m = combined.exec(escaped)) !== null){
+    out += escaped.slice(last, m.index);
+    for (let i = 0; i < CPP_TOKEN_PATTERNS.length; i++){
+      if (m[i + 1] !== undefined){
+        out += `<span class="${CPP_TOKEN_PATTERNS[i][0]}">${m[i + 1]}</span>`;
+        break;
+      }
+    }
+    last = combined.lastIndex;
+    if (m.index === combined.lastIndex) combined.lastIndex++;
+  }
+  out += escaped.slice(last);
+  return out || '&nbsp;';
+}
+function renderCodeBlock(code){
+  const lines = code.split('\n');
+  const rows = lines.map((line, idx) => `<div class="code-line"><span class="line-no">${idx+1}</span><code>${highlightCppLine(line)}</code></div>`).join('');
+  return `<div class="code-block">${rows}</div>`;
+}
+
+
+const solutionLinks = [
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/001_faktorial.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/002_faktorial.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/003_faktorial.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/004_faktorial.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/005_faktorial.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/006_fibonacci.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/007_fibonacci.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/008_fibonacci.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/009_fibonacci.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/010_fibonacci.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/011_cem_1_n.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/012_cem_1_n.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/013_cem_1_n.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/014_cem_1_n.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/015_cem_1_n.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/016_reqem_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/017_reqem_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/018_reqem_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/019_reqem_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/020_reqem_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/021_massiv_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/022_massiv_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/023_massiv_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/024_massiv_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/025_massiv_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/026_massiv_max.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/027_massiv_max.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/028_massiv_max.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/029_massiv_max.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/030_massiv_max.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/031_setri_tersine.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/032_setri_tersine.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/033_setri_tersine.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/034_setri_tersine.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/035_setri_tersine.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/036_palindrom_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/037_palindrom_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/038_palindrom_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/039_palindrom_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/040_palindrom_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/041_quvvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/042_quvvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/043_quvvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/044_quvvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/045_quvvet.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/046_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/047_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/048_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/049_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/050_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/051_xetti_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/052_xetti_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/053_xetti_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/054_xetti_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/055_xetti_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/056_binar_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/057_binar_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/058_binar_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/059_binar_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/060_binar_axtaris_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/061_reqem_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/062_reqem_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/063_reqem_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/064_reqem_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/065_reqem_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/066_ikilik_gorunus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/067_ikilik_gorunus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/068_ikilik_gorunus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/069_ikilik_gorunus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/070_ikilik_gorunus.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/071_fib_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/072_fib_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/073_fib_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/074_fib_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/075_fib_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/076_cut_say_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/077_cut_say_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/078_cut_say_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/079_cut_say_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/080_cut_say_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/081_herf_sayi_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/082_herf_sayi_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/083_herf_sayi_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/084_herf_sayi_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/085_herf_sayi_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/086_altcoxluq_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/087_altcoxluq_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/088_altcoxluq_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/089_altcoxluq_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/090_altcoxluq_sayi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/091_kombinasiya_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/092_kombinasiya_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/093_kombinasiya_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/094_kombinasiya_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/095_kombinasiya_rek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/096_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/097_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/098_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/099_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/100_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/101_qapili_bag.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/102_saxta_sikke.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/103_qatlanan_kagiz.cpp",
+];
+
+const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';
+
+const container = document.getElementById('problems');
+const showAdminTc = canManageHiddenTests();
+problems.forEach((p, i) => {
+  const el = document.createElement('div');
+  el.className = 'problem';
+  el.id = 'problem-' + i;
+  const adminTcHtml = showAdminTc ? `
+        <div class="admin-tc-panel">
+          <p class="sub-label">🔒 Gizli test halları (admin/müəllim)</p>
+          <div class="admin-tc-list" id="adminTcList-${i}"><span style="font-size:11px;color:var(--ink-soft);">Açanda yüklənəcək...</span></div>
+          <div class="admin-tc-add">
+            <textarea class="admin-tc-input" id="newTcInput-${i}" placeholder="Giriş (stdin)" rows="2"></textarea>
+            <textarea class="admin-tc-input" id="newTcOutput-${i}" placeholder="Gözlənilən çıxış" rows="2"></textarea>
+            <button type="button" class="admin-tc-btn" onclick="addAdminTestCase(${i})">+ Gizli test əlavə et</button>
+          </div>
+        </div>` : '';
+  el.innerHTML = `
+    <div class="problem-head" onclick="toggleProblem(${i})">
+      <div class="problem-num">M${String(i+1).padStart(2,'0')}</div>
+      <div class="problem-main">
+        <h3>${p.title}</h3>
+        <span class="difficulty ${p.difficulty}">${p.difficulty === 'easy' ? 'ASAN' : 'ORTA'}</span>
+        <span class="solved-badge" id="solved-${i}" style="display:none;">✓ Həll edilib</span>
+      </div>
+      <span class="problem-chevron">▾</span>
+    </div>
+    <div class="problem-body">
+      <div class="problem-left">
+        <p>${p.statement}</p>
+        <div class="io-grid">
+          <div class="io-box"><div class="lbl">Giriş</div><pre>${escapeHtml(p.input)}</pre></div>
+          <div class="io-box"><div class="lbl">Çıxış</div><pre>${escapeHtml(p.output)}</pre></div>
+        </div>
+        <div class="io-grid">
+          <div class="io-box"><div class="lbl">Nümunə giriş</div><pre>${escapeHtml(p.example.in)}</pre></div>
+          <div class="io-box"><div class="lbl">Nümunə çıxış</div><pre>${escapeHtml(p.example.out)}</pre></div>
+        </div>
+        <div class="tag-row">${p.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+        <div class="solution-inner approach-block">
+          <p class="sub-label">Yanaşma</p>
+          <p class="approach">${p.approach}</p>
+        </div>
+        <button type="button" class="reveal-btn" data-url="${solutionLinks[i]}" onclick="requestReveal(this)">
+          <span class="arrow">↗</span><span class="reveal-label">Həlli göstər (GitHub)</span>
+        </button>${adminTcHtml}
+      </div>
+      <div class="problem-right">
+        <div class="submit-panel">
+          <p class="sub-label">Kodunu göndər</p>
+          <div class="code-editor">
+            <div class="code-gutter" id="gutter-${i}"></div>
+            <textarea class="code-input" id="code-${i}" spellcheck="false" wrap="off" oninput="syncGutter(${i})" onscroll="syncGutterScroll(${i})">${escapeHtml(STARTER_CPP)}</textarea>
+          </div>
+          <div class="submit-row">
+            <button type="button" class="submit-btn" id="submit-btn-${i}" onclick="submitCode(${i})">Kodu göndər</button>
+            <button type="button" class="history-btn" onclick="toggleHistory(${i})">Tarixçə</button>
+            <span class="submit-hint" id="hint-${i}"></span>
+          </div>
+          <div class="history-list" id="history-${i}"></div>
+          <div class="verdict" id="verdict-${i}">
+            <span class="verdict-badge" id="badge-${i}"></span>
+            <div class="io-grid">
+              <div class="io-box"><div class="lbl">STDOUT</div><pre id="stdout-${i}"></pre></div>
+              <div class="io-box"><div class="lbl">STDERR</div><pre id="stderr-${i}"></pre></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  container.appendChild(el);
+  syncGutter(i);
+});
+
+// Bir məsələ kartını aç/bağla (accordion) — bütün məsələlərin eyni anda
+// açıq olmaması üçün, default olaraq bağlıdır, klikləyəndə açılır.
+// Bir məsələ kartını aç/bağla (accordion). Admin/müəllim üçün, İLK dəfə
+// açılanda gizli test halları da yüklənir (bax: el.dataset.tcLoaded — hər
+// problem üçün YALNIZ BİR DƏFƏ sorğu getsin deyə).
+function toggleProblem(i){
+  const el = document.getElementById('problem-' + i);
+  if (!el) return;
+  el.classList.toggle('expanded');
+  if (el.classList.contains('expanded') && canManageHiddenTests() && !el.dataset.tcLoaded) {
+    el.dataset.tcLoaded = '1';
+    loadAdminTestCases(i);
+  }
+}
+
+// "Gizli test halları" paneli yalnız ADMIN-ə göstərilir: onun endpoint-ləri (/api/admin/problems/{id}/test-cases)
+// serverdə yalnız ADMIN-ə açıqdır. Əvvəl panel müəllimə də göstərilirdi, amma hər sorğusu 403 ilə rədd olunurdu.
+function canManageHiddenTests(){
+  const user = window.parent.AzcupAuth && window.parent.AzcupAuth.getUser();
+  return !!user && user.role === 'ADMIN';
+}
+
+// Bir problemin admin panelindəki gizli test halları siyahısını yükləyib göstərir.
+async function loadAdminTestCases(i){
+  const meta = problemIdByTitle[problems[i].title];
+  const listEl = document.getElementById('adminTcList-' + i);
+  if (!listEl) return;
+  if (!meta) {
+    listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Məsələ məlumatı hələ yüklənir...</span>';
+    return;
+  }
+  listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Yüklənir...</span>';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases');
+    if (!res.ok) throw new Error('fetch failed');
+    const cases = await res.json();
+    if (!cases.length) {
+      listEl.innerHTML = '<span style="font-size:11px;color:var(--ink-soft);">Hələ əlavə gizli test yoxdur — bu problem yalnız yuxarıdakı nümunəyə qarşı yoxlanılır.</span>';
+      return;
+    }
+    listEl.innerHTML = cases.map(tc => {
+      const preview = tc.input.length > 24 ? tc.input.slice(0, 24) + '…' : tc.input;
+      return '<div class="admin-tc-item"><span>#' + tc.orderIndex + ' — giriş: ' + escapeHtml(preview || '(boş)') + '</span>'
+        + '<button type="button" class="admin-tc-remove" onclick="deleteAdminTestCase(' + i + ',' + tc.id + ')">Sil</button></div>';
+    }).join('');
+  } catch (e) {
+    listEl.innerHTML = '<span style="font-size:11px;color:#e08080;">Yükləmək mümkün olmadı.</span>';
+  }
+}
+
+// Cari problemə yeni gizli test halı əlavə edir.
+async function addAdminTestCase(i){
+  const meta = problemIdByTitle[problems[i].title];
+  if (!meta) {
+    AzcupUI.alert('Məsələ məlumatı hələ yüklənir, bir az gözlə.');
+    return;
+  }
+  const input = document.getElementById('newTcInput-' + i).value;
+  const output = document.getElementById('newTcOutput-' + i).value.trim();
+  if (!output) {
+    AzcupUI.alert('Gözlənilən çıxışı daxil et.');
+    return;
+  }
+  try {
+    // Növbəti sıra nömrəsini mövcud siyahının uzunluğundan hesablayır ki,
+    // şagirdə göstəriləcək "N-ci testdə səhv" nömrələri kiçik, ardıcıl olsun.
+    const listRes = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases');
+    const existing = listRes.ok ? await listRes.json() : [];
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases', {
+      method: 'POST',
+      body: JSON.stringify({ orderIndex: existing.length + 1, input, expectedOutput: output }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      AzcupUI.toast(data.message || 'Əlavə etmək mümkün olmadı.', 'error');
+      return;
+    }
+    document.getElementById('newTcInput-' + i).value = '';
+    document.getElementById('newTcOutput-' + i).value = '';
+    loadAdminTestCases(i);
+  } catch (e) {
+    AzcupUI.alert('Əlavə etmək mümkün olmadı.');
+  }
+}
+
+// Bir gizli test halını silir.
+async function deleteAdminTestCase(i, testCaseId){
+  if (!(await AzcupUI.confirm('Bu gizli testi silmək istəyirsən?', { danger: true, okText: 'Sil' }))) return;
+  const meta = problemIdByTitle[problems[i].title];
+  if (!meta) return;
+  try {
+    const res = await window.parent.azcupApiFetch('/api/admin/problems/' + meta.id + '/test-cases/' + testCaseId, { method: 'DELETE' });
+    if (!res.ok) throw new Error('delete failed');
+    loadAdminTestCases(i);
+  } catch (e) {
+    AzcupUI.alert('Silmək mümkün olmadı.');
+  }
+}
+
+// Kod redaktorunun sol tərəfindəki sətir nömrələrini mətnin sətir sayına
+// uyğunlaşdırır (dəyişdikcə çağırılır — bax: textarea-nın oninput atributu).
+function syncGutter(i){
+  const ta = document.getElementById('code-' + i);
+  const gutter = document.getElementById('gutter-' + i);
+  if (!ta || !gutter) return;
+  const lineCount = ta.value.split('\n').length;
+  let out = '';
+  for (let n = 1; n <= lineCount; n++) out += n + '\n';
+  gutter.textContent = out;
+}
+
+// Kod redaktoru üfüqi/şaquli sürüşdürüləndə sətir nömrələri sütununu da
+// eyni sürüşmə mövqeyinə gətirir ki, nömrələr həmişə düzgün sətirlə üst-üstə düşsün.
+function syncGutterScroll(i){
+  const ta = document.getElementById('code-' + i);
+  const gutter = document.getElementById('gutter-' + i);
+  if (!ta || !gutter) return;
+  gutter.scrollTop = ta.scrollTop;
+}
+
+let pendingRevealUrl = null;
+
+/* ---------- Backend inteqrasiyası: məsələ ID-lərini tapmaq və kod göndərmək ---------- */
+let problemIdByTitle = {};
+async function loadProblemMeta(){
+  try {
+    const res = await window.parent.azcupApiFetch('/api/topics/week8/problems');
+    if (!res.ok) return;
+    const list = await res.json();
+    list.forEach(item => {
+      problemIdByTitle[item.title] = item;
+      if (item.solved) {
+        const idx = problems.findIndex(p => p.title === item.title);
+        if (idx !== -1) {
+          const badge = document.getElementById('solved-' + idx);
+          if (badge) badge.style.display = 'inline-block';
+        }
+      }
+    });
+  } catch (e) { /* backend əlçatan deyil — sadəcə sakitcə keç */ }
+}
+loadProblemMeta();
+
+const VERDICT_LABELS = {
+  ACCEPTED: '✓ QƏBUL EDİLDİ',
+  WRONG_ANSWER: '✗ SƏHV CAVAB',
+  COMPILE_ERROR: '⚠ KOMPİLYASİYA XƏTASI',
+  RUNTIME_ERROR: '⚠ İCRA XƏTASI',
+  TIME_LIMIT_EXCEEDED: '⏱ VAXT LİMİTİ AŞILDI',
+};
+
+async function submitCode(i){
+  const p = problems[i];
+  const meta = problemIdByTitle[p.title];
+  const hint = document.getElementById('hint-' + i);
+  const btn = document.getElementById('submit-btn-' + i);
+  hint.textContent = '';
+  if (!window.parent.AzcupAuth || !window.parent.AzcupAuth.getUser()){
+    hint.textContent = 'Davam etmək üçün yenidən daxil ol.';
+    return;
+  }
+  if (!meta){
+    hint.textContent = 'Məsələ məlumatı hələ yüklənir, bir az gözlə...';
+    return;
+  }
+  const sourceCode = document.getElementById('code-' + i).value;
+  btn.disabled = true;
+  hint.textContent = 'Kompilyasiya edilir və yoxlanılır...';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/problems/' + meta.id + '/submissions', {
+      method: 'POST',
+      body: JSON.stringify({ sourceCode }),
+    });
+    const data = await res.json();
+    if (!res.ok){
+      hint.textContent = data.message || 'Göndərmə uğursuz oldu.';
+      return;
+    }
+    hint.textContent = '';
+    const verdictEl = document.getElementById('verdict-' + i);
+    const badgeEl = document.getElementById('badge-' + i);
+    verdictEl.classList.add('show');
+    badgeEl.className = 'verdict-badge ' + data.status;
+    // Əlavə gizli test halı olan problemlərdə "N/M test" göstəricisi əlavə
+    // olunur (adi, tək-nümunəli problemlərdə bu, əlavə səs-küy olmasın deyə
+    // göstərilmir — bax: SubmissionResponse.totalTestCases).
+    let badgeText = VERDICT_LABELS[data.status] || data.status;
+    if (data.totalTestCases > 1) {
+      badgeText += ' · ' + data.passedTestCases + '/' + data.totalTestCases + ' test';
+      if (data.firstFailedTestCaseOrder !== null && data.firstFailedTestCaseOrder !== undefined) {
+        badgeText += ' (' + (data.firstFailedTestCaseOrder + 1) + '-ci testdə səhv)';
+      }
+    }
+    badgeEl.textContent = badgeText;
+    document.getElementById('stdout-' + i).textContent = data.stdout || '';
+    document.getElementById('stderr-' + i).textContent = data.stderr || '';
+    if (data.status === 'ACCEPTED'){
+      const badge = document.getElementById('solved-' + i);
+      if (badge) badge.style.display = 'inline-block';
+    }
+  } catch (e) {
+    hint.textContent = 'Serverə qoşulmaq mümkün olmadı.';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function toggleHistory(i){
+  const el = document.getElementById('history-' + i);
+  if (el.classList.contains('show')){
+    el.classList.remove('show');
+    return;
+  }
+  const p = problems[i];
+  const meta = problemIdByTitle[p.title];
+  el.classList.add('show');
+  if (!meta){
+    el.innerHTML = '<p class="history-empty">Məsələ məlumatı hələ yüklənməyib.</p>';
+    return;
+  }
+  el.innerHTML = '<p class="history-empty">Yüklənir...</p>';
+  try {
+    const res = await window.parent.azcupApiFetch('/api/problems/' + meta.id + '/submissions');
+    const list = await res.json();
+    if (!list.length){
+      el.innerHTML = '<p class="history-empty">Hələ göndəriş yoxdur.</p>';
+      return;
+    }
+    el.innerHTML = list.map(s => {
+      const dateStr = new Date(s.submittedAt).toLocaleString('az-AZ', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+      return '<div class="history-item"><span class="verdict-badge ' + s.status + '">' + (VERDICT_LABELS[s.status] || s.status) + '</span><span class="history-time">' + dateStr + '</span></div>';
+    }).join('');
+  } catch (e) {
+    el.innerHTML = '<p class="history-empty">Yüklənə bilmədi.</p>';
+  }
+}
+
+function requestReveal(btn){
+  pendingRevealUrl = btn.dataset.url;
+  document.getElementById('confirmOverlay').classList.add('show');
+}
+function confirmReveal(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  if (pendingRevealUrl) window.open(pendingRevealUrl, '_blank', 'noopener,noreferrer');
+  pendingRevealUrl = null;
+}
+function cancelReveal(){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  pendingRevealUrl = null;
+}
+</script>
+
+<div class="confirm-overlay" id="confirmOverlay">
+  <div class="confirm-box">
+    <h4>Bir dəqiqə...</h4>
+    <p>Doğrudan bu məsələni özün həll etməyə çalışdın? Həlli görmədən əvvəl bir daha cəhd etməyin faydalı ola bilər.</p>
+    <div class="confirm-actions">
+      <button type="button" class="confirm-btn cancel" onclick="cancelReveal()">Xeyr, davam edirəm</button>
+      <button type="button" class="confirm-btn ok" onclick="confirmReveal()">Bəli, göstər</button>
+    </div>
+  </div>
+</div>
+</body>
+</html>

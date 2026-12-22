@@ -154,19 +154,6 @@ public class QuizAdminService {
         quizRepository.delete(quiz);
     }
 
-    // Əvvəlki buraxılışda başlanğıcda avtomatik yaradılan hazır testləri (seedKey-i olanları) cəhdləri və cavabları ilə BİRLİKDƏ silir.
-    // Əl ilə (panel və ya JSON yükləmə ilə) yaradılan testlərə toxunmur. Bax: QuizSeedCleanup. Silinən testlərin sayını qaytarır.
-    @Transactional
-    public int deleteSeededQuizzes() {
-        List<Long> ids = quizRepository.findSeededIds();
-        for (Long id : ids) {
-            answerRepository.deleteByQuizId(id);
-            attemptRepository.deleteAllByQuizId(id);
-            quizRepository.deleteById(id);
-        }
-        return ids.size();
-    }
-
     // Şagirdlər üzrə ən yaxşı nəticə və sual üzrə doğru cavab faizi. Müəllim yalnız öz qruplarındakı şagirdləri görür.
     @Transactional(readOnly = true)
     public QuizResultsDto results(Long id, User user) {

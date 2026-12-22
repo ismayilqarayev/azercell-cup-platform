@@ -17,6 +17,8 @@ COPY --from=build /app/target/*.jar app.jar
 COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 # Windows-da CRLF ilə yazılıbsa belə skript işləsin; icra icazəsi də burada verilir.
 RUN sed -i 's/\r$//' /usr/local/bin/docker-entrypoint.sh && chmod 755 /usr/local/bin/docker-entrypoint.sh
+# Production rejimi: JWT_SECRET (və ilk başlanğıcda ADMIN_PASSWORD) təyin olunmayıbsa tətbiq başlamır.
+ENV APP_PRODUCTION=true
 EXPOSE 8080
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD ["java", "-jar", "app.jar"]

@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>12</span> — Test Vərəqi</h1>
-    <p>Mövzu: DP-nin əsas fikri (təkrarlanan alt-məsələlər), Fibonacci/pilləkən ilə giriş, memoization və tabulation, Kadane, sikkə dəfişi, grid yolları. Aşağıdakı 100 məsələ yalnız Mövzu 12-nin mövzularına əsaslanır.</p>
+    <p>Mövzu: DP-nin əsas fikri (təkrarlanan alt-məsələlər), Fibonacci/pilləkən ilə giriş, memoization və tabulation, Kadane, sikkə dəfişi, grid yolları. Aşağıdakı 103 məsələ yalnız Mövzu 12-nin mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2599,6 +2599,97 @@ int main(){
         }
     cout << dp[m-1][n-1] << "\\n";
 }`},
+  {
+    title: "Dairəvi bağdakı arılar",
+    difficulty: "mid",
+    tags: ["hekayə", "DP", "dairə"],
+    statement: "Dairəvi bağda N alma ağacı var: 1-ci ağacın qonşuları 2-ci və N-ci ağaclardır. Hər ağacda bir arı yuvası var. Bağban bir ağacdan alma yığan kimi həm o ağacın, həm də qonşu ağacların arıları oyanır, ona görə qonşu iki ağacın hər ikisindən yığmaq olmaz.<br><br>Hər ağacdakı alma sayı məlumdur. Bağban ən çoxu neçə alma yığa bilər?",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: ağaclardakı almaların sayı (0-dan 10^9-a qədər).",
+    output: "Yığıla bilən almaların ən böyük sayı.",
+    example: {in:"5\n6 1 3 9 8", out:"15"},
+    approach: "Bir sırada düzülmüş ağaclar üçün sadə DP var: hər ağacda \"yığ\" (əvvəlkindən əvvəlkinin cavabı + bu ağac) və ya \"keç\" seçimi. Dairəni açmaq üçün iki hala baxın: birinci ağac ümumiyyətlə istifadə olunmur, yaxud sonuncu ağac istifadə olunmur. N = 1 halını ayrıca yoxlayın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+long long bestLine(const vector<long long> &a, int from, int to){
+    long long skip = 0, take = 0;     // əvvəlkindən əvvəlki və əvvəlki cavab
+    for (int i = from; i < to; i++) {
+        long long now = max(take, skip + a[i]);
+        skip = take;
+        take = now;
+    }
+    return take;
+}
+
+int main(){
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+    if (n == 1) cout << a[0] << "\\n";
+    else cout << max(bestLine(a, 0, n - 1), bestLine(a, 1, n)) << "\\n";
+}`},
+  {
+    title: "Qalanın sınıq pilləkəni",
+    difficulty: "mid",
+    tags: ["hekayə", "DP", "modul"],
+    statement: "Qız qalasının gizli pilləkənində N pillə var, amma illər keçdikcə onlardan bəziləri çürüyüb və üstünə basmaq olmaz. Səyyah bir addımda 1, 2 və ya 3 pillə qalxa bilir. O, yerdən (0-cı pillə) başlayır və düz N-ci pilləyə çatmalıdır.<br><br>Səyyah yuxarıya neçə fərqli yolla qalxa bilər? Cavabı 10^9 + 7-yə bölünəndə alınan qalıq kimi çap edin.",
+    input: "Birinci sətirdə N və K (2 ≤ N ≤ 100000, 0 ≤ K < N). İkinci sətirdə K fərqli tam ədəd: çürük pillələrin nömrələri (1-dən N − 1-ə qədər). K = 0 olanda ikinci sətir boşdur.",
+    output: "Yolların sayının 10^9 + 7-yə qalığı.",
+    example: {in:"5 1\n3", out:"5"},
+    approach: "ways[i] i-ci pilləyə gəlmə yollarının sayı olsun. Son addım 1, 2 və ya 3 pillə ola bilər, ona görə ways[i] əvvəlki üç qiymətin cəmidir. Çürük pillə üçün ways[i] = 0 götürün, başlanğıcda ways[0] = 1.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    const long long MOD = 1000000007;
+    int n, k;
+    cin >> n >> k;
+    vector<bool> broken(n + 1, false);
+    for (int i = 0; i < k; i++) {
+        int x;
+        cin >> x;
+        broken[x] = true;
+    }
+
+    vector<long long> ways(n + 1, 0);
+    ways[0] = 1;
+    for (int i = 1; i <= n; i++) {
+        if (broken[i]) continue;
+        for (int step = 1; step <= 3 && step <= i; step++)
+            ways[i] = (ways[i] + ways[i - step]) % MOD;
+    }
+    cout << ways[n] << "\\n";
+}`},
+  {
+    title: "Əjdahanın sikkələri",
+    difficulty: "mid",
+    tags: ["hekayə", "DP", "sikkə"],
+    statement: "Körpünü qoruyan əjdaha keçid üçün düz S qızıl istəyir: nə az, nə çox, qalıq da qaytarmır. Bu ölkədə N növ sikkə var və cəngavərin hər növdən istədiyi qədər sikkəsi var. Amma əjdaha tənbəldir və sikkə saymağı sevmir, ona görə cəngavər mümkün qədər az sikkə verməlidir.<br><br>Cəngavər ən azı neçə sikkə ilə keçə bilər?",
+    input: "Birinci sətirdə N və S (1 ≤ N ≤ 50, 1 ≤ S ≤ 100000). İkinci sətirdə N fərqli tam ədəd: sikkələrin dəyərləri (1-dən 100000-ə qədər).",
+    output: "Sikkələrin ən az sayı. Düz S yığmaq mümkün deyilsə, -1.",
+    example: {in:"3 6\n1 3 4", out:"2"},
+    approach: "best[x] məbləği üçün lazım olan ən az sikkə sayı olsun. Son verilən sikkə c-dirsə, qalan x − c məbləği də ən yaxşı şəkildə yığılmalıdır: best[x] = min(best[x − c]) + 1. Nümunədə acgöz seçim 4 + 1 + 1, düzgün cavab isə 3 + 3-dür.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, s;
+    cin >> n >> s;
+    vector<int> coin(n);
+    for (int &c : coin) cin >> c;
+
+    const int INF = 1000000000;
+    vector<int> best(s + 1, INF);
+    best[0] = 0;
+    for (int x = 1; x <= s; x++)
+        for (int c : coin)
+            if (c <= x && best[x - c] + 1 < best[x]) best[x] = best[x - c] + 1;
+    cout << (best[s] >= INF ? -1 : best[s]) << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2741,6 +2832,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/098_grid_minimum_yol_cemi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/099_grid_minimum_yol_cemi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/100_grid_minimum_yol_cemi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/101_dairevi_bag.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/102_qala_pillekeni.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu12/103_ejdahanin_sikkeleri.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

@@ -1,5 +1,6 @@
 package az.azcup.backend.auth;
 
+import az.azcup.backend.service.AdminService;
 import az.azcup.backend.entity.User;
 import az.azcup.backend.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -40,6 +41,10 @@ class AuthIntegrationTest {
     // Hesabı birbaşa bazada deaktiv etmək üçün (admin panelinin etdiyi kimi).
     @Autowired
     private UserRepository userRepository;
+
+    // Parolu admin panelindəki kimi sıfırlamaq üçün.
+    @Autowired
+    private AdminService adminService;
 
     // Uğurlu ssenari: qeydiyyatdan keç -> giriş et -> "mən kiməm" sorğusu ilə
     // token-in etibarlı olduğunu təsdiqlə. Hər dəfə TƏSADÜFİ e-poçt istifadə
@@ -141,5 +146,30 @@ class AuthIntegrationTest {
 
         mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token))
             .andExpect(status().isUnauthorized());
+    }
+
+    // Admin parolu sıfırlayanda əvvəl alınmış token dərhal işləməz olur, yeni parolla alınan token isə işləyir.
+    @Test
+    void passwordResetInvalidatesOldTokens() throws Exception {
+        String email = "student-" + UUID.randomUUID() + "@example.com";
+        Map<String, String> body = new HashMap<>();
+        body.put("fullName", "Test Student");
+        body.put("email", email);
+        body.put("password", "password123");
+        String oldToken = objectMapper.readTree(mockMvc.perform(post("/api/auth/register")
+                .contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(body)))
+            .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString()).get("token").asString();
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + oldToken)).andExpect(status().isOk());
+
+        String newPassword = adminService.resetPassword(userRepository.findByEmail(email).getId(), null);
+
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + oldToken)).andExpect(status().isUnauthorized());
+        Map<String, String> login = new HashMap<>();
+        login.put("email", email);
+        login.put("password", newPassword);
+        String newToken = objectMapper.readTree(mockMvc.perform(post("/api/auth/login")
+                .contentType(APPLICATION_JSON).content(objectMapper.writeValueAsString(login)))
+            .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("token").asString();
+        mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + newToken)).andExpect(status().isOk());
     }
 }

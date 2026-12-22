@@ -1,0 +1,2844 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python proqramlaşdırma dərsləri</title>
+<style>
+  :root{
+    --blueprint-deep:   #0B0D12;
+    --grid-line:        rgba(255, 255, 255, 0.08);
+    --grid-line-strong: rgba(255, 255, 255, 0.16);
+    --paper:            #151822;
+    --paper-warm:       #1B1E27;
+    --well:             #1E2230;
+    --ink:              #F2F3F7;
+    --ink-soft:         #9AA3B2;
+    --gold:             #3FC4DE;
+    --gold-bright:      #26D2FF;
+    --on-accent:        #001529;
+    --bronze:           #E2A64D;
+    --green:            #4ADFB9;
+    --alert:            #FF6B76;
+    --mono: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:var(--blueprint-deep); color:var(--ink); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .wrap{ max-width:1180px; margin:0 auto; padding:36px 20px 100px; }
+
+  /* ---------- Başlıq bloku ---------- */
+  .titleblock{ border:1px solid var(--bronze); position:relative; padding:28px 26px 8px; margin-bottom:28px; background:linear-gradient(180deg, rgba(226,166,77,0.05), transparent 70%); }
+  .titleblock::before{
+    content:"PYTHON / DƏRSLƏR / REV. 2026"; position:absolute; top:-11px; left:20px; background:var(--blueprint-deep);
+    padding:0 10px; font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--bronze);
+  }
+  .wrap > .titleblock{ border-color:var(--bronze) !important; }  /* ortaq qatın cyan çərçivəsi əvəzinə Python bölməsinin bürünc vurğusu */
+  .titleblock h1{ font-family:var(--mono); font-size:clamp(26px,4.6vw,40px); line-height:1.15; margin:6px 0 10px; letter-spacing:-0.5px; }
+  .titleblock h1 span{ color:var(--bronze); }
+  .titleblock p.sub{ color:var(--ink-soft); font-size:15px; line-height:1.65; max-width:680px; margin:0 0 20px; }
+  .specs{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); border-top:1px solid var(--grid-line-strong); }
+  .specs > div{ padding:12px 14px; border-right:1px solid var(--grid-line-strong); }
+  .specs > div:last-child{ border-right:none; }
+  .specs .k{ font-family:var(--mono); font-size:10px; letter-spacing:1.5px; color:var(--bronze); text-transform:uppercase; margin-bottom:3px; }
+  .specs .v{ font-size:14px; font-weight:600; }
+
+  /* ---------- Alət paneli: gedişat, axtarış, filtrlər ---------- */
+  .toolbar{ margin:0 0 22px; padding:16px; background:var(--paper-warm); border:1px solid var(--grid-line-strong); border-radius:10px; }
+  .progress-row{ display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+  .progress-text{ font-family:var(--mono); font-size:12px; color:var(--ink); white-space:nowrap; }
+  .progress-bar{ flex:1; height:6px; border-radius:99px; background:var(--grid-line); overflow:hidden; }
+  .progress-bar i{ display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg, var(--bronze), #F2C879); transition:width .45s ease; }
+  .filters{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+  .search{
+    flex:1 1 240px; min-width:0; font-family:var(--sans); font-size:14px; color:var(--ink); background:var(--paper);
+    border:1px solid var(--grid-line-strong); border-radius:99px; padding:9px 16px; outline:none; transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  .search:focus{ border-color:var(--bronze); }
+  .chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft); background:transparent; border:1px solid var(--grid-line-strong);
+    border-radius:99px; padding:7px 13px; cursor:pointer; transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .chip:hover{ border-color:var(--bronze); color:var(--ink); }
+  .chip[aria-pressed="true"]{ background:rgba(226,166,77,0.16); border-color:var(--bronze); color:var(--ink); }
+  .btn{
+    font-family:var(--mono); font-size:12px; font-weight:700; letter-spacing:.3px; color:var(--on-accent); background:var(--bronze);
+    border:none; border-radius:99px; padding:9px 16px; cursor:pointer; transition:box-shadow .2s ease, transform .12s ease;
+  }
+  .btn:hover{ box-shadow:0 6px 20px rgba(226,166,77,0.32); }
+  .btn.ghost{ background:transparent; color:var(--ink); border:1px solid var(--grid-line-strong); font-weight:600; }
+  .btn.ghost:hover{ border-color:var(--bronze); box-shadow:none; }
+  .count{ margin-top:12px; font-family:var(--mono); font-size:12px; color:var(--ink-soft); min-height:16px; }
+
+  /* ---------- Yerləşmə: sol fəsil naviqasiyası + məzmun ---------- */
+  .layout{ display:grid; grid-template-columns:250px minmax(0,1fr); gap:28px; align-items:start; }
+  .nav{ position:sticky; top:16px; max-height:calc(100vh - 32px); overflow:auto; padding-right:4px; }
+  .nav-title{ font-family:var(--mono); font-size:11px; letter-spacing:2px; color:var(--ink-soft); text-transform:uppercase; margin:0 0 10px 4px; }
+  .nav a{
+    display:flex; align-items:center; gap:10px; padding:9px 10px; margin-bottom:3px; border-radius:8px; color:var(--ink-soft); text-decoration:none;
+    font-size:13px; line-height:1.35; border:1px solid transparent; transition:background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .nav a:hover{ background:rgba(255,255,255,0.05); color:var(--ink); }
+  .nav a.current{ background:rgba(226,166,77,0.12); border-color:rgba(226,166,77,0.4); color:var(--ink); }
+  .nav .n{ flex:0 0 auto; font-family:var(--mono); font-size:11px; color:var(--on-accent); background:var(--bronze); border-radius:5px; padding:2px 6px; font-weight:700; }
+  .nav .t{ flex:1; min-width:0; }
+  .nav .c{ flex:0 0 auto; font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .nav a.done .c{ color:var(--green); }
+
+  .chapter{ margin-bottom:38px; scroll-margin-top:16px; }
+  .chapter h2{ font-family:var(--mono); font-size:22px; margin:0 0 4px; letter-spacing:-0.3px; display:flex; align-items:baseline; gap:12px; }
+  .chapter h2 .num{ color:var(--bronze); }
+  .chapter .blurb{ margin:0 0 16px; color:var(--ink-soft); font-size:14px; line-height:1.6; }
+
+  /* ---------- Dərs kartı (akkordeon) ---------- */
+  .lesson{ background:var(--paper); border:1px solid var(--grid-line); border-radius:10px; margin-bottom:10px; overflow:hidden; transition:border-color .2s ease, box-shadow .25s ease; }
+  .lesson:hover{ border-color:rgba(226,166,77,0.3); }
+  .lesson.open{ border-color:rgba(226,166,77,0.55); }
+  .lesson.is-read .lesson-num{ background:var(--green); }
+  .lesson-head{
+    all:unset; box-sizing:border-box; display:flex; align-items:center; gap:14px; width:100%; padding:15px 18px; cursor:pointer;
+    transition:background .15s ease;
+  }
+  .lesson-head:hover{ background:rgba(255,255,255,0.03); }
+  .lesson-head:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:-2px; }
+  .lesson-num{ flex:0 0 auto; font-family:var(--mono); font-size:12px; font-weight:700; color:var(--on-accent); background:var(--bronze); border-radius:6px; padding:5px 9px; letter-spacing:.5px; min-width:44px; text-align:center; }
+  .lesson-title{ flex:1; min-width:0; font-size:16px; font-weight:650; letter-spacing:-0.01em; }
+  .tag{ flex:0 0 auto; font-family:var(--mono); font-size:10.5px; padding:2px 8px; border-radius:99px; border:1px solid currentColor; }
+  .tag.task{ color:var(--gold); }
+  .tag.read{ color:var(--green); }
+  .chev{ flex:0 0 auto; width:18px; height:18px; color:var(--ink-soft); transition:transform .25s ease, color .2s ease; }
+  .lesson.open .chev{ transform:rotate(180deg); color:var(--bronze); }
+  .lesson-body{ display:none; padding:2px 20px 20px 18px; }
+  .lesson.open .lesson-body{ display:block; animation:lessonOpen .3s ease both; }
+  @keyframes lessonOpen{ from{ opacity:0; transform:translateY(-6px); } to{ opacity:1; transform:none; } }
+  .lesson-text p{ margin:0 0 12px; font-size:15px; line-height:1.75; color:#DDE2EC; max-width:78ch; }
+  .lesson-text code, .tip code, .task p code{ font-family:var(--mono); font-size:0.88em; background:rgba(255,255,255,0.08); border-radius:5px; padding:1px 6px; color:#F2D9A8; }
+  .lesson-text strong{ color:#fff; }
+
+  /* Kod bloku */
+  .code{ margin:14px 0; border:1px solid var(--grid-line-strong); border-radius:8px; overflow:hidden; background:#272822; }
+  .code-head{ display:flex; align-items:center; justify-content:space-between; padding:6px 8px 6px 14px; background:rgba(0,0,0,0.25); border-bottom:1px solid rgba(255,255,255,0.08); }
+  .code-lang{ font-family:var(--mono); font-size:11px; letter-spacing:1.2px; color:#9a967f; text-transform:uppercase; }
+  .copy{ font-family:var(--mono); font-size:11.5px; color:var(--ink-soft); background:transparent; border:1px solid transparent; border-radius:6px; padding:4px 10px; cursor:pointer; transition:background .15s ease, color .15s ease; }
+  .copy:hover{ background:rgba(255,255,255,0.08); color:#fff; }
+  .code pre{ margin:0; padding:14px 16px; overflow:auto; font-family:var(--mono); font-size:13px; line-height:1.65; color:#f8f8f2; tab-size:4; }
+  .code pre code{ font-family:inherit; background:none; padding:0; color:inherit; font-size:inherit; }
+  .kw{ color:#f92672; } .str{ color:#e6db74; } .num{ color:#ae81ff; } .cmt{ color:#9a967f; font-style:italic; }
+  .bi{ color:#66d9ef; } .fn{ color:#a6e22e; } .dec{ color:#fd971f; }
+
+  .tip{ margin:14px 0; padding:11px 14px; border-left:3px solid var(--gold); background:rgba(63,196,222,0.07); border-radius:0 8px 8px 0; font-size:14px; line-height:1.65; color:#CFE9F0; }
+  .tip b{ color:var(--gold-bright); }
+  .task{ margin:16px 0 4px; padding:14px 16px; border:1px dashed rgba(226,166,77,0.5); border-radius:10px; background:rgba(226,166,77,0.05); }
+  .task h4{ margin:0 0 6px; font-family:var(--mono); font-size:12px; letter-spacing:1.5px; text-transform:uppercase; color:var(--bronze); }
+  .task p{ margin:0 0 10px; font-size:14.5px; line-height:1.65; }
+  .task details summary{ cursor:pointer; font-family:var(--mono); font-size:12px; color:var(--bronze); padding:4px 0; }
+  .task details summary:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:4px; }
+  .task details[open] summary{ margin-bottom:8px; }
+  .task .code{ margin:0; }
+
+  .lesson-foot{ display:flex; align-items:center; flex-wrap:wrap; gap:10px 14px; margin-top:18px; padding-top:14px; border-top:1px solid var(--grid-line); }
+  .done-btn[aria-pressed="true"]{ background:rgba(74,223,185,0.15); color:var(--green); border:1px solid var(--green); }
+  .src{ margin-left:auto; font-size:12.5px; color:var(--ink-soft); text-decoration:none; border-bottom:1px solid rgba(255,255,255,0.2); }
+  .src:hover{ color:var(--ink); border-color:var(--bronze); }
+  .src:focus-visible{ outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:3px; }
+
+  .empty{ display:none; padding:34px 18px; text-align:center; color:var(--ink-soft); border:1px dashed var(--grid-line-strong); border-radius:12px; line-height:1.7; }
+  .empty.show{ display:block; }
+  .footer-note{ margin-top:40px; padding-top:18px; border-top:1px solid var(--grid-line-strong); font-size:12.5px; line-height:1.7; color:var(--ink-soft); max-width:80ch; }
+  .footer-note a{ color:var(--ink-soft); }
+
+  /* ---------- Dar ekran: fəsil naviqasiyası üfüqi çiplərə çevrilir ---------- */
+  @media (max-width:900px){
+    .layout{ display:block; }
+    .nav{ position:sticky; top:0; z-index:20; max-height:none; overflow-x:auto; overflow-y:hidden; display:flex; gap:6px; padding:10px 0; margin:0 -20px 18px; padding-left:20px; padding-right:20px; background:var(--blueprint-deep); border-bottom:1px solid var(--grid-line); scrollbar-width:none; }
+    .nav::-webkit-scrollbar{ display:none; }
+    .nav-title{ display:none; }
+    .nav a{ flex:0 0 auto; margin:0; white-space:nowrap; border:1px solid var(--grid-line-strong); border-radius:99px; padding:7px 12px; }
+    .nav .c{ display:none; }
+  }
+  @media (max-width:560px){
+    .wrap{ padding:24px 14px 80px; }
+    .nav{ margin-left:-14px; margin-right:-14px; padding-left:14px; padding-right:14px; } /* .wrap-ın yeni kənar boşluğuna uyğun */
+    .lesson-head{ padding:13px 12px; gap:10px; }
+    .lesson-body{ padding:0 12px 16px; }
+    .tag.task, .tag.read{ display:none; }
+    .src{ margin-left:0; }
+    .specs{ grid-template-columns:1fr 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+<style id="azcup-ui-polish">
+/* AZ-CUP ortaq dizayn qatı. tools/build-index.js bu faylı HƏM index.html-in qabığına (UI_POLISH:BEGIN/END),
+   HƏM də hər iframe səhifəsinin </head>-indən əvvəl (id="azcup-ui-polish") əlavə edir; ona görə ən sonda gəlir və
+   eyni xüsusiyyətlilikdə səhifənin öz qaydalarını əvəz edir. Mənbə səhifələrinə (frontend-src/*.html) toxunulmur.
+   Sıra: 1) şriftlər  2) tokenlər  3) baza  4) toast/dialoq/skeleton  5) ortaq səhifə komponentləri  6) azaldılmış hərəkət. */
+
+/* ---------- 1) Şriftlər: öz serverimizdən (xarici sorğu yoxdur), dəyişən çəkili woff2 ---------- */
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'Inter'; font-style:normal; font-weight:100 900; font-display:swap;
+  src:url('/assets/fonts/inter-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin-ext.woff2') format('woff2');
+  unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF;
+}
+@font-face{
+  font-family:'JetBrains Mono'; font-style:normal; font-weight:100 800; font-display:swap;
+  src:url('/assets/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ---------- 2) Tokenlər: köhnə dəyişən adları saxlanılıb, yalnız şrift və hərəkət/forma tokenləri əlavə olunur ---------- */
+:root{
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --mono:'JetBrains Mono','IBM Plex Mono',ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;
+  --ease-out:cubic-bezier(.22,1,.36,1);
+  --ease-in-out:cubic-bezier(.65,0,.35,1);
+  --dur-fast:140ms; --dur:240ms; --dur-slow:420ms;
+  --r-sm:6px; --r-md:10px; --r-lg:14px;
+  --ring:0 0 0 3px rgba(38,210,255,.20);
+  --lift:0 1px 0 rgba(255,255,255,.045) inset, 0 10px 28px rgba(0,0,0,.38);
+  --glow:0 0 0 1px rgba(38,210,255,.5), 0 10px 32px rgba(38,210,255,.14);
+}
+
+/* ---------- 3) Baza ---------- */
+html{ scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+/* JetBrains Mono ">=" və "->" kimi yazılışları tək simvola (≥, →) çevirir. Dərs və kod mühitində şagird nə yazdığını görməlidir. */
+html, pre, code, kbd, samp, textarea, input{ font-variant-ligatures:none; font-feature-settings:"liga" 0, "calt" 0; }
+body{ text-rendering:optimizeLegibility; -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale; }
+h1,h2,h3,h4{ text-wrap:balance; }
+p,li{ text-wrap:pretty; }
+::selection{ background:rgba(38,210,255,.28); color:#fff; }
+button,[role="button"],summary{ -webkit-tap-highlight-color:transparent; }
+:where(a,button,summary,[role="button"],[role="tab"],[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:2px solid var(--gold-bright,#26D2FF); outline-offset:2px;
+}
+:where(input,textarea,select):focus-visible{ outline:none; box-shadow:var(--ring); }
+:where(button):not(:disabled):active{ transform:translateY(1px) scale(.985); }
+:where(button):disabled{ cursor:not-allowed; }
+/* Rəqəmlər cədvəl və sayğaclarda sütun-sütun hizalansın */
+:where(table,.pbar,.specs .v,.progress-badge,.contest-countdown){ font-variant-numeric:tabular-nums; }
+
+/* ---------- 4) Ortaq hərəkət: yalnız istifadəçi əməlinə cavab (açılma, keçid, təsdiq) ---------- */
+@keyframes azFade   { from{ opacity:0 } to{ opacity:1 } }
+@keyframes azRise   { from{ opacity:0; transform:translateY(10px) } to{ opacity:1; transform:none } }
+@keyframes azPop    { from{ opacity:0; transform:scale(.94) } to{ opacity:1; transform:none } }
+@keyframes azReveal { from{ opacity:0; transform:translateY(-6px) } to{ opacity:1; transform:none } }
+@keyframes azShimmer{ from{ background-position:200% 0 } to{ background-position:-200% 0 } }
+@keyframes azSpin   { to{ transform:rotate(360deg) } }
+
+/* Skeleton: "Yüklənir..." mətninin yerinə parıldayan yer tutucu (az-skeleton sinfi və ya JS-siz .teacher-panel-loading) */
+.az-skeleton{
+  display:block; min-height:14px; border-radius:var(--r-sm);
+  background:linear-gradient(100deg, rgba(255,255,255,.05) 30%, rgba(255,255,255,.11) 50%, rgba(255,255,255,.05) 70%);
+  background-size:200% 100%; animation:azShimmer 1.4s linear infinite;
+}
+
+/* Toast */
+.az-toasts{
+  position:fixed; right:18px; bottom:18px; z-index:5200; display:flex; flex-direction:column; gap:10px;
+  width:min(380px, calc(100vw - 28px)); pointer-events:none;
+}
+.az-toast{
+  pointer-events:auto; position:relative; overflow:hidden; display:flex; align-items:flex-start; gap:10px;
+  padding:12px 14px 14px 14px; border-radius:var(--r-md); color:var(--ink,#F2F3F7);
+  background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 14px 34px rgba(0,0,0,.5); font:500 13.5px/1.45 var(--sans);
+  animation:azRise var(--dur) var(--ease-out) both;
+}
+.az-toast.leaving{ opacity:0; transform:translateY(8px); transition:opacity .2s ease, transform .2s ease; }
+.az-toast-ic{ flex:0 0 auto; width:18px; height:18px; margin-top:1px; }
+.az-toast-msg{ flex:1 1 auto; min-width:0; word-break:break-word; }
+.az-toast-x{
+  flex:0 0 auto; margin:-4px -6px 0 0; width:26px; height:26px; border:0; border-radius:8px; cursor:pointer;
+  background:transparent; color:var(--ink-soft,#9AA3B2); font-size:16px; line-height:1;
+}
+.az-toast-x:hover{ background:rgba(255,255,255,.08); color:var(--ink,#fff); }
+.az-toast-bar{ position:absolute; left:0; bottom:0; height:3px; width:100%; transform-origin:left; animation:azBar linear forwards; }
+@keyframes azBar{ from{ transform:scaleX(1) } to{ transform:scaleX(0) } }
+.az-toast.error  { border-color:rgba(255,107,118,.55); } .az-toast.error  .az-toast-ic,.az-toast.error  .az-toast-bar{ color:var(--alert,#FF6B76); background:currentColor; }
+.az-toast.warn   { border-color:rgba(226,166,77,.5);  } .az-toast.warn   .az-toast-ic,.az-toast.warn   .az-toast-bar{ color:var(--bronze,#E2A64D); background:currentColor; }
+.az-toast.success{ border-color:rgba(74,223,185,.5);  } .az-toast.success .az-toast-ic,.az-toast.success .az-toast-bar{ color:var(--green,#4ADFB9); background:currentColor; }
+.az-toast.info   { border-color:rgba(63,196,222,.5);  } .az-toast.info   .az-toast-ic,.az-toast.info   .az-toast-bar{ color:var(--gold,#3FC4DE); background:currentColor; }
+.az-toast-ic{ background:none !important; }
+@media (max-width:560px){ .az-toasts{ right:14px; left:14px; width:auto; bottom:14px; } }
+
+/* "Yuxarı qayıt" düyməsi (uzun iframe səhifələrində, bax: ui-kit.js initBackToTop) */
+.az-top{
+  position:fixed; right:18px; bottom:18px; z-index:4000; width:42px; height:42px; border-radius:50%; display:grid; place-items:center;
+  color:var(--ink,#F2F3F7); background:var(--paper-raised,#1B1F2B); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 10px 24px rgba(0,0,0,.45); cursor:pointer; opacity:0; transform:translateY(8px); pointer-events:none;
+  transition:opacity var(--dur) ease, transform var(--dur) var(--ease-out), border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out);
+}
+.az-top.show{ opacity:1; transform:none; pointer-events:auto; }
+.az-top:hover{ border-color:var(--gold,#3FC4DE); box-shadow:0 10px 28px rgba(38,210,255,.22); }
+.az-top svg{ width:18px; height:18px; }
+body:has(.az-top.show) .az-toasts{ bottom:72px; }
+
+/* Dialoq (confirm / prompt / gizli dəyər) */
+.az-modal-backdrop{
+  position:fixed; inset:0; z-index:5100; display:flex; align-items:center; justify-content:center; padding:18px;
+  background:rgba(6,8,12,.66); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  animation:azFade var(--dur-fast) ease both;
+}
+.az-modal-backdrop.leaving{ opacity:0; transition:opacity .16s ease; }
+.az-modal{
+  width:min(420px,100%); border-radius:var(--r-lg); padding:22px 22px 18px; color:var(--ink,#F2F3F7);
+  background:var(--paper,#151822); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  box-shadow:0 30px 80px rgba(0,0,0,.6), 0 1px 0 rgba(255,255,255,.05) inset;
+  animation:azPop var(--dur) var(--ease-out) both; font-family:var(--sans);
+}
+.az-modal.danger{ border-top:3px solid var(--alert,#FF6B76); }
+.az-modal h4{ margin:0 0 8px; font:700 16px/1.35 var(--sans); letter-spacing:-.01em; }
+.az-modal p{ margin:0 0 16px; font-size:14px; line-height:1.6; color:var(--ink-soft,#9AA3B2); white-space:pre-line; }
+.az-modal-input{
+  width:100%; margin:0 0 16px; padding:11px 13px; border-radius:var(--r-md); color:var(--ink,#fff);
+  background:var(--blueprint-deep,#0B0D12); border:1px solid var(--grid-line-strong,rgba(255,255,255,.16));
+  font:500 14px var(--sans); outline:none; transition:border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
+}
+.az-modal-input.mono{ font-family:var(--mono); letter-spacing:.04em; }
+.az-modal-input:focus{ border-color:var(--gold,#3FC4DE); box-shadow:var(--ring); }
+.az-modal-actions{ display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap; }
+.az-btn{
+  font:600 13px var(--sans); padding:10px 18px; border-radius:999px; cursor:pointer; border:1px solid transparent;
+  transition:background var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.az-btn.ghost{ background:transparent; color:var(--ink,#F2F3F7); border-color:var(--grid-line-strong,rgba(255,255,255,.16)); }
+.az-btn.ghost:hover{ border-color:var(--ink-soft,#9AA3B2); background:rgba(255,255,255,.05); }
+.az-btn.primary{ background:var(--gold-bright,#26D2FF); color:var(--on-accent,#001529); }
+.az-btn.primary:hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+.az-btn.danger{ background:var(--alert,#FF6B76); color:#2a0307; }
+.az-btn.danger:hover{ box-shadow:0 6px 22px rgba(255,107,118,.32); }
+
+/* ---------- 5) Ortaq səhifə komponentləri (Hazırlıq Planı, Mövzu testləri, alətlər üçün eyni sinif adları) ---------- */
+
+/* Başlıq bloku: mavi çərçivə + künc işarələri ("training schematic" kimliyi) */
+.titleblock{ border-width:1px !important; border-color:rgba(38,210,255,.55) !important; border-radius:4px;
+  box-shadow:inset 0 0 0 1px rgba(38,210,255,.06), 0 18px 50px rgba(0,0,0,.35); }
+.titleblock h1{ font-weight:800; letter-spacing:-.035em; line-height:1.12; text-wrap:balance; }
+.titleblock p, .titleblock p.sub{ line-height:1.7; }
+/* Dar ekranda çərçivənin üstündəki etiket (::before) iki sətrə sarılıb çərçivəni pozmasın */
+@media (max-width:520px){
+  .titleblock::before{ max-width:calc(100% - 28px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:10px !important; letter-spacing:1px !important; }
+}
+.specs .v{ font-weight:600; }
+.section-label{ font-weight:600; }
+
+/* Mövzu seçimi çipləri */
+.pset-tab{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), transform var(--dur-fast) ease; }
+.pset-tab:hover{ transform:translateY(-1px); }
+.pset-tab.active{ box-shadow:0 6px 22px rgba(38,210,255,.28); }
+
+/* Məsələ kartları: yumşaq künc, görünən sərhəd, açıq olanda vurğu kənarı, açılma animasiyası */
+.problem{
+  border-radius:var(--r-md) !important; border:1px solid var(--grid-line);
+  box-shadow:var(--lift) !important;
+  transition:border-color var(--dur) ease, background var(--dur) ease, box-shadow var(--dur) var(--ease-out);
+}
+.problem:hover{ border-color:rgba(38,210,255,.28); }
+.problem.expanded{ border-color:rgba(38,210,255,.5); box-shadow:var(--glow) !important; }
+.problem-head:hover{ background:rgba(255,255,255,.03) !important; }
+.problem-num{ border-radius:var(--r-sm) !important; font-weight:700; }
+.problem-main h3{ font-weight:650; letter-spacing:-.01em; }
+.difficulty{ padding:2px 8px; border-radius:999px; border:1px solid currentColor; font-weight:600 !important; }
+.difficulty.easy{ background:rgba(74,223,185,.08); }
+.difficulty.mid{ background:rgba(226,166,77,.08); }
+.problem.expanded .problem-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.io-box{ border-radius:8px !important; border:1px solid var(--grid-line); }
+.tag{ border-radius:6px !important; }
+.reveal-btn, .history-btn, .test-btn, .open-code-modal-btn{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out); }
+.reveal-btn:hover, .history-btn:hover{ box-shadow:0 4px 16px rgba(0,0,0,.28); }
+
+/* Əsas əməliyyat düymələri */
+.submit-btn, .run-btn{ transition:background var(--dur-fast) ease, box-shadow var(--dur) var(--ease-out), opacity var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.submit-btn:not(:disabled):hover, .run-btn:not(:disabled):hover{ box-shadow:0 6px 22px rgba(38,210,255,.32); }
+
+/* Redaktor/inputlar: fokusda yumşaq halqa */
+.code-input:focus, .code-editor-textarea:focus, .stdin-input:focus{ box-shadow:var(--ring); }
+
+/* Nəticə nişanı və hökm blokları göründükdə yumşaq çıxış */
+.verdict.show{ animation:azReveal var(--dur) var(--ease-out) both; }
+.verdict.show .verdict-badge{ animation:azPop var(--dur) var(--ease-out) both; }
+.run-output{ animation:azReveal var(--dur) var(--ease-out) both; }
+
+/* Modal pəncərələr (iframe səhifələrində): görünəndə yumşaq giriş */
+.confirm-overlay.show, .code-modal-backdrop.show{ animation:azFade var(--dur-fast) ease both; }
+.confirm-overlay.show .confirm-box, .code-modal-backdrop.show .code-modal{ animation:azPop var(--dur) var(--ease-out) both; }
+.confirm-box, .code-modal{ border-radius:var(--r-lg) !important; }
+.confirm-btn{ border-radius:999px !important; }
+
+/* Yol xəritəsi: həftə kartları */
+.week{ transition:border-color var(--dur) ease, box-shadow var(--dur) var(--ease-out); }
+.week.open .week-body{ animation:azReveal var(--dur-slow) var(--ease-out) both; }
+.roadmap-nav-item{ transition:background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease, transform var(--dur-fast) ease; }
+.resource{ transition:border-color var(--dur) ease, transform var(--dur) var(--ease-out); }
+.resource:hover{ transform:translateY(-2px); }
+
+/* "Yüklənir..." yazısı skeleton rolunda (yalnız az-skel sinfi olanlar): mətn ekran oxuyucuya qalır, gözə parıltı göstərilir.
+   .teacher-panel-loading sinfi bəzi yerlərdə adi bildiriş mətni üçün də işlənir ("Fayl seçdikdə..."), onlar dəyişməz qalır. */
+.teacher-panel-loading.az-skel{
+  position:relative; display:block; min-height:96px; overflow:hidden; border-radius:var(--r-md);
+  color:transparent !important; font-size:0 !important;
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(255,255,255,.07) 50%, transparent 70%) 200% 0 / 200% 100% no-repeat,
+    linear-gradient(rgba(255,255,255,.05), rgba(255,255,255,.05)) 0 8px / 100% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 36px / 82% 14px no-repeat,
+    linear-gradient(rgba(255,255,255,.04), rgba(255,255,255,.04)) 0 64px / 64% 14px no-repeat;
+  animation:azShimmerBg 1.4s linear infinite;
+}
+@keyframes azShimmerBg{ from{ background-position:200% 0, 0 8px, 0 36px, 0 64px } to{ background-position:-200% 0, 0 8px, 0 36px, 0 64px } }
+
+/* ---------- 6) Azaldılmış hərəkət: bütün animasiya və keçidlər söndürülür ---------- */
+@media (prefers-reduced-motion: reduce){
+  html{ scroll-behavior:auto; }
+  *,*::before,*::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; animation-delay:0s !important; transition-duration:.01ms !important; }
+  .az-skeleton, .teacher-panel-loading.az-skel{ animation:none !important; }
+}
+</style>
+<script id="azcup-ui-kit">
+/* AZ-CUP ortaq interfeys alətləri: toast (alert əvəzi), confirm/prompt dialoqları, "gizli dəyər" dialoqu və ekran keçidi.
+   tools/build-index.js bu faylı index.html-ə (UI_KIT:BEGIN/END) və hər iframe səhifəsinə (id="azcup-ui-kit") əlavə edir.
+   Brauzerin yerli alert/confirm/prompt pəncərələri səhifəni bloklayır və dizayna uyğun gəlmir; bunlar onların asinxron əvəzidir.
+   Mətnlər textContent ilə yazılır (innerHTML yox), ona görə istifadəçi məlumatı təhlükəsizdir. */
+(function (root) {
+  'use strict';
+
+  /* ---------- Saf məntiq (node --test tools/ui-kit.test.js ilə yoxlanılır) ---------- */
+
+  // alert mətninə görə rəng: uğursuzluq -> error, çatışmayan sahə/gözləmə -> warn, qalanı -> info
+  function inferType(msg) {
+    var s = String(msg == null ? '' : msg);
+    if (/mümkün olmadı|xəta|uğursuz|alınmadı|olmadı/i.test(s)) return 'error';
+    if (/mütləqdir|daxil et|boş ola bilməz|əvvəlcə|bir azdan|gözlə|yazın/i.test(s)) return 'warn';
+    return 'info';
+  }
+
+  // Geri qaytarılmaz əməliyyatlar (silmək, rədd etmək) qırmızı təsdiq düyməsi alır
+  function inferDanger(msg) {
+    return /sil(mək|inəcək|iləcək|mə)|rədd|TAMAMİL/i.test(String(msg == null ? '' : msg));
+  }
+
+  /* ---------- DOM hissəsi ---------- */
+
+  var SVG = {
+    error: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5h.01"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z"/><path d="M12 10v4.5M12 17.2h.01"/></svg>',
+    success: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.7 2.7L16 9.8"/></svg>',
+    info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8h.01"/></svg>',
+  };
+
+  function doc() { return root.document; }
+  function reducedMotion() {
+    try { return !!root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; }
+  }
+  function el(tag, cls, text) {
+    var n = doc().createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  /* --- toast --- */
+  var toastBox = null;
+  function ensureToastBox() {
+    if (toastBox && toastBox.isConnected) return toastBox;
+    toastBox = el('div', 'az-toasts');
+    toastBox.setAttribute('aria-live', 'polite');
+    toastBox.setAttribute('aria-atomic', 'false');
+    doc().body.appendChild(toastBox);
+    return toastBox;
+  }
+
+  function toast(msg, type, opts) {
+    if (!doc() || !doc().body) return;
+    type = type || inferType(msg);
+    opts = opts || {};
+    var box = ensureToastBox();
+    // eyni anda ən çox 4 bildiriş: köhnələr çıxarılır
+    while (box.children.length >= 4) box.removeChild(box.firstChild);
+
+    var ms = opts.duration || (type === 'error' ? 6500 : 4200);
+    var t = el('div', 'az-toast ' + type);
+    t.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    var ic = el('span', 'az-toast-ic');
+    ic.innerHTML = SVG[type] || SVG.info; // sabit, öz yazdığımız SVG
+    var m = el('div', 'az-toast-msg', msg);
+    var x = el('button', 'az-toast-x', '×');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Bağla');
+    var bar = el('span', 'az-toast-bar');
+    bar.style.animationDuration = ms + 'ms';
+    t.appendChild(ic); t.appendChild(m); t.appendChild(x); t.appendChild(bar);
+    box.appendChild(t);
+
+    var timer = null, left = ms, started = 0, gone = false;
+    function dismiss() {
+      if (gone) return; gone = true;
+      clearTimeout(timer);
+      t.classList.add('leaving');
+      setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, reducedMotion() ? 0 : 200);
+    }
+    function start() { started = Date.now(); timer = setTimeout(dismiss, left); bar.style.animationPlayState = 'running'; }
+    function pause() { clearTimeout(timer); left -= Date.now() - started; bar.style.animationPlayState = 'paused'; }
+    x.addEventListener('click', dismiss);
+    t.addEventListener('mouseenter', pause);
+    t.addEventListener('mouseleave', function () { if (!gone) start(); });
+    start();
+    return { dismiss: dismiss };
+  }
+
+  /* --- dialoq (növbəli: eyni anda yalnız biri) --- */
+  var queue = [], opened = false;
+
+  function open(cfg) {
+    return new Promise(function (resolve) { queue.push({ cfg: cfg, resolve: resolve }); next(); });
+  }
+  function next() {
+    if (opened || !queue.length || !doc() || !doc().body) return;
+    opened = true;
+    var job = queue.shift();
+    render(job.cfg, function (value) { opened = false; job.resolve(value); next(); });
+  }
+
+  function focusables(root_) {
+    return Array.prototype.slice.call(root_.querySelectorAll('button, input, textarea, select, [href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function (n) { return !n.disabled && n.offsetParent !== null; });
+  }
+
+  function render(cfg, done) {
+    var prevFocus = doc().activeElement;
+    var back = el('div', 'az-modal-backdrop');
+    var box = el('div', 'az-modal' + (cfg.danger ? ' danger' : ''));
+    box.setAttribute('role', cfg.kind === 'confirm' && cfg.danger ? 'alertdialog' : 'dialog');
+    box.setAttribute('aria-modal', 'true');
+    var titleId = 'az-modal-t-' + Math.random().toString(36).slice(2, 8);
+    box.setAttribute('aria-labelledby', titleId);
+    var h = el('h4', null, cfg.title || ''); h.id = titleId;
+    box.appendChild(h);
+    if (cfg.message) box.appendChild(el('p', null, cfg.message));
+
+    var input = null;
+    if (cfg.kind === 'prompt' || cfg.kind === 'secret') {
+      input = el('input', 'az-modal-input' + (cfg.mono ? ' mono' : ''));
+      input.type = 'text';
+      input.value = cfg.value == null ? '' : String(cfg.value);
+      input.setAttribute('aria-label', cfg.title || 'Dəyər');
+      if (cfg.placeholder) input.placeholder = cfg.placeholder;
+      if (cfg.kind === 'secret') input.readOnly = true;
+      box.appendChild(input);
+    }
+
+    var actions = el('div', 'az-modal-actions');
+    var cancel = null;
+    if (!cfg.hideCancel) {
+      cancel = el('button', 'az-btn ghost', cfg.cancelText || 'Ləğv et');
+      cancel.type = 'button';
+      actions.appendChild(cancel);
+    }
+    var ok = el('button', 'az-btn ' + (cfg.danger ? 'danger' : 'primary'), cfg.okText || 'Təsdiqlə');
+    ok.type = 'button';
+    actions.appendChild(ok);
+    box.appendChild(actions);
+    back.appendChild(box);
+    doc().body.appendChild(back);
+
+    var closed = false;
+    function close(value) {
+      if (closed) return; closed = true;
+      doc().removeEventListener('keydown', onKey, true);
+      back.classList.add('leaving');
+      setTimeout(function () {
+        if (back.parentNode) back.parentNode.removeChild(back);
+        try { if (prevFocus && prevFocus.focus) prevFocus.focus(); } catch (e) { /* element artıq yoxdur */ }
+        done(value);
+      }, reducedMotion() ? 0 : 160);
+    }
+    // prompt: yazılan mətn / ləğv -> null; confirm və secret: true / false
+    function accept() { close(cfg.kind === 'prompt' ? input.value : true); }
+    function cancelIt() { close(cfg.kind === 'prompt' ? null : false); }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancelIt(); return; }
+      if (e.key === 'Enter' && input && e.target === input && cfg.kind === 'prompt') { e.preventDefault(); accept(); return; }
+      if (e.key === 'Tab') {
+        var f = focusables(box);
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && doc().activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && doc().activeElement === last) { e.preventDefault(); first.focus(); }
+        else if (!box.contains(doc().activeElement)) { e.preventDefault(); first.focus(); }
+      }
+    }
+    ok.addEventListener('click', accept);
+    if (cancel) cancel.addEventListener('click', cancelIt);
+    back.addEventListener('mousedown', function (e) { if (e.target === back && !cfg.hideCancel) cancelIt(); });
+    doc().addEventListener('keydown', onKey, true);
+
+    // Fokus: yazı sahəsi varsa ora (hamısı seçilmiş), yoxdursa təsdiq düyməsinə; təhlükəli əməliyyatda "Ləğv et"-ə
+    var target = input || (cfg.danger && cancel ? cancel : ok);
+    setTimeout(function () { try { target.focus(); if (input) input.select(); } catch (e) { /* yoxdur */ } }, 30);
+  }
+
+  function confirmDialog(msg, opts) {
+    opts = opts || {};
+    var danger = opts.danger != null ? opts.danger : inferDanger(msg);
+    return open({
+      kind: 'confirm', message: String(msg), danger: danger,
+      title: opts.title || (danger ? 'Əminsən?' : 'Təsdiq'),
+      okText: opts.okText || (danger ? 'Bəli, davam et' : 'Təsdiqlə'), cancelText: opts.cancelText,
+    });
+  }
+  function promptDialog(msg, value, opts) {
+    opts = opts || {};
+    return open({
+      kind: 'prompt', message: String(msg), value: value, title: opts.title || 'Dəyər daxil et',
+      okText: opts.okText || 'Yadda saxla', placeholder: opts.placeholder, mono: opts.mono,
+    });
+  }
+  function copyText(text) {
+    try {
+      if (root.navigator && root.navigator.clipboard && root.navigator.clipboard.writeText) {
+        return root.navigator.clipboard.writeText(text).then(function () { return true; }, function () { return false; });
+      }
+    } catch (e) { /* aşağıdakı ehtiyat yol */ }
+    try {
+      var ta = el('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      doc().body.appendChild(ta); ta.select();
+      var okc = doc().execCommand('copy'); doc().body.removeChild(ta);
+      return Promise.resolve(!!okc);
+    } catch (e2) { return Promise.resolve(false); }
+  }
+
+  // Bir dəfə göstərilən dəyər (məs. yeni parol): "Kopyala və bağla" basılanda buferə yazılır, "Yalnız bağla" heç nə etmir
+  function secret(msg, value, opts) {
+    return open({
+      kind: 'secret', message: String(msg), value: value, title: (opts && opts.title) || 'Bir daha göstərilməyəcək',
+      okText: 'Kopyala və bağla', cancelText: 'Yalnız bağla', mono: true,
+    }).then(function (accepted) {
+      if (accepted === true) {
+        return copyText(value).then(function (okc) { if (okc) toast('Kopyalandı', 'success', { duration: 2200 }); });
+      }
+    });
+  }
+
+  // Ekran keçidi: köhnə hissə yumşaq çıxır, yenisi yumşaq girir (azaldılmış hərəkətdə dərhal)
+  function swap(out, inn, display) {
+    display = display || 'block';
+    function show() {
+      if (!inn) return;
+      inn.style.display = display;
+      if (reducedMotion()) return;
+      inn.classList.remove('az-in'); void inn.offsetWidth; inn.classList.add('az-in');
+    }
+    if (!out || out === inn || out.style.display === 'none' || reducedMotion()) {
+      if (out && out !== inn) out.style.display = 'none';
+      show(); return;
+    }
+    out.classList.add('az-out');
+    setTimeout(function () { out.classList.remove('az-out'); out.style.display = 'none'; show(); }, 150);
+  }
+
+  // Uzun səhifələrdə (Mövzu testləri) bir qədər sürüşəndən sonra görünən "yuxarı" düyməsi. Yalnız iframe səhifələrində (.wrap olanda).
+  function initBackToTop() {
+    var d = doc();
+    if (!d || !d.body || root.self === root.top || !d.querySelector('.wrap')) return;
+    var btn = el('button', 'az-top');
+    btn.type = 'button';
+    btn.setAttribute('aria-label', 'Yuxarı qayıt');
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    d.body.appendChild(btn);
+    function update() { btn.classList.toggle('show', (root.scrollY || d.documentElement.scrollTop) > 700); }
+    root.addEventListener('scroll', update, { passive: true });
+    btn.addEventListener('click', function () { root.scrollTo({ top: 0, behavior: reducedMotion() ? 'auto' : 'smooth' }); });
+    update();
+  }
+  if (doc()) {
+    if (doc().readyState === 'loading') doc().addEventListener('DOMContentLoaded', initBackToTop, { once: true });
+    else initBackToTop();
+  }
+
+  var api = {
+    toast: toast,
+    alert: function (msg) { return toast(msg); },
+    confirm: confirmDialog,
+    prompt: promptDialog,
+    secret: secret,
+    swap: swap,
+    reducedMotion: reducedMotion,
+    inferType: inferType,
+    inferDanger: inferDanger,
+  };
+
+  root.AzcupUI = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = { inferType: inferType, inferDanger: inferDanger };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="titleblock">
+    <h1>Python <span>proqramlaşdırma</span> dili</h1>
+    <p class="sub">Sıfırdan başlayıb obyekt yönümlü proqramlaşdırmaya, fayllarla işə və asinxron kodlaşdırmaya qədər addım-addım dərslər. Hər dərsdə qısa izah, işlək kod nümunəsi və (əsas mövzularda) tapşırıq var.</p>
+    <div class="specs">
+      <div><div class="k">Fəsil</div><div class="v" id="specChapters">11</div></div>
+      <div><div class="k">Dərs</div><div class="v" id="specLessons">85</div></div>
+      <div><div class="k">Səviyyə</div><div class="v">Başlanğıcdan orta səviyyəyə</div></div>
+      <div><div class="k">Python</div><div class="v">3.10 və yuxarı</div></div>
+    </div>
+  </header>
+
+  <section class="toolbar" aria-label="Dərslərin idarəsi">
+    <div class="progress-row">
+      <span class="progress-text" id="progressText">0 / 0 dərs oxunub</span>
+      <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><i id="progressFill"></i></div>
+      <button type="button" class="btn" id="continueBtn">Davam et</button>
+    </div>
+    <div class="filters">
+      <input type="search" class="search" id="search" placeholder="Dərs axtar: məsələn «lüğət», «if», «dekorator»" aria-label="Dərs axtar" autocomplete="off">
+      <div class="chips" role="group" aria-label="Süzgəc">
+        <button type="button" class="chip" data-filter="all" aria-pressed="true">Hamısı</button>
+        <button type="button" class="chip" data-filter="unread" aria-pressed="false">Oxunmayıb</button>
+        <button type="button" class="chip" data-filter="read" aria-pressed="false">Oxunub</button>
+        <button type="button" class="chip" data-filter="task" aria-pressed="false">Tapşırıqlı</button>
+      </div>
+      <button type="button" class="btn ghost" id="collapseBtn">Hamısını bağla</button>
+    </div>
+    <div class="count" id="count" aria-live="polite"></div>
+  </section>
+
+  <div class="layout">
+    <nav class="nav" id="nav" aria-label="Fəsillər"></nav>
+    <main id="chapters"></main>
+  </div>
+
+  <div class="empty" id="empty">
+    Heç bir dərs tapılmadı.<br>
+    <button type="button" class="btn ghost" id="resetBtn" style="margin-top:12px;">Süzgəci təmizlə</button>
+  </div>
+
+  <p class="footer-note">
+    Dərslərin mətni və kod nümunələri bu platforma üçün Azərbaycan dilində yazılıb. Mövzuların ardıcıllığı
+    <a href="https://metanit.com/python/tutorial/" target="_blank" rel="noopener noreferrer">metanit.com Python təlimatının</a>
+    mövzu siyahısına əsaslanır və hər dərsdə həmin mövzunun orijinal dərsinə (rus dilində) keçid var.
+  </p>
+</div>
+
+<script>
+const PY_CHAPTERS = [];
+/* Python bölməsinin dərsləri, 1-ci hissə: tanışlıq və dilin əsasları.
+   Mətnlər və kod nümunələri bu layihə üçün orijinal yazılıb; sıra pedaqoji məqsədlə düzülüb. Hər dərsin "src" sahəsi
+   https://metanit.com/python/tutorial/<src>.php ünvanındakı uyğun dərsə (rus dilində) keçid verir.
+   Mətn işarələri: `kod` -> <code>, **qalın** -> <strong>. Kod sətirləri String.raw ilə yazılır (geri-xətt olduğu kimi qalır). */
+PY_CHAPTERS.push({
+  id: 'giris',
+  title: 'Python ilə tanışlıq',
+  blurb: 'Dil nədir, necə quraşdırılır, ilk proqramı harada işlədək.',
+  lessons: [
+    {
+      id: 'giris-1', src: '1.1', title: 'Python proqramlaşdırma dili',
+      text: [
+        'Python 1991-ci ildə Guido van Rossum tərəfindən yaradılıb. Bu, ümumi təyinatlı, yüksək səviyyəli və **interpretator** ilə işləyən dildir: kodu əvvəlcə ayrıca fayla tərcümə etmək lazım deyil, interpretator onu sətir-sətir icra edir.',
+        'Dilin əsas xüsusiyyəti oxunaqlı sintaksisdir. Blokları fiqurlu mötərizə yox, **girinti** (sətrin əvvəlindəki boşluqlar) ayırır. Ona görə Python kodu səliqəli yazılmağa məcbur edir və başlayanlar üçün rahatdır.',
+        'Python veb tətbiqlərdə, verilənlərin təhlilində, süni intellektdə, avtomatlaşdırmada və təhsildə geniş işlədilir.',
+      ],
+      code: String.raw`print("Salam, dünya!")`,
+      tip: 'Həmişə Python 3 istifadə et. Python 2 çoxdan dəstəklənmir.',
+    },
+    {
+      id: 'giris-2', src: '1.2', lang: 'shell', title: 'Windows-da quraşdırma və ilk proqram',
+      text: [
+        'python.org saytından Windows üçün son Python 3 quraşdırıcısını yüklə. Quraşdırmanın ilk pəncərəsində **Add python.exe to PATH** xanasını mütləq işarələ, yoxsa komanda sətrindən `python` yazanda sistem proqramı tapmaz.',
+        'Quraşdırmanı yoxlamaq üçün komanda sətrini (Win+R, `cmd`) aç və versiyanı soruş. Sonra istənilən mətn redaktorunda `hello.py` faylı yaradıb işlət.',
+      ],
+      code: String.raw`python --version
+python hello.py`,
+      tip: 'Windows-da `py` işə salıcısı da var: `py hello.py` və `py -3.12 hello.py` (konkret versiya) işləyir.',
+    },
+    {
+      id: 'giris-3', src: '1.5', lang: 'shell', title: 'macOS-da quraşdırma və ilk proqram',
+      text: [
+        'macOS-da Python 3-ü python.org-dan yükləyib quraşdıra və ya Homebrew paket menecerindən istifadə edə bilərsən. Terminalda əmr `python3` adı ilə çağırılır.',
+      ],
+      code: String.raw`brew install python
+python3 --version
+python3 hello.py`,
+    },
+    {
+      id: 'giris-4', src: '1.6', lang: 'shell', title: 'Linux-da quraşdırma və ilk proqram',
+      text: [
+        'Linux paylanmalarının çoxunda Python 3 artıq quraşdırılmış olur. Yoxlamaq və lazım olsa quraşdırmaq üçün paket menecerindən istifadə et (aşağıdakı nümunə Debian və Ubuntu üçündür).',
+      ],
+      code: String.raw`python3 --version
+sudo apt install python3 python3-pip python3-venv
+python3 hello.py`,
+    },
+    {
+      id: 'giris-5', src: '1.7', lang: 'shell', title: 'Python versiyalarını idarə etmək',
+      text: [
+        'Bir kompüterdə bir neçə Python versiyası lazım ola bilər: bir layihə 3.11 tələb edir, digəri 3.13. Windows-da bunu `py -3.12` kimi işə salıcı həll edir. macOS və Linux-da isə **pyenv** aləti versiyaları quraşdırıb layihə üzrə seçməyə imkan verir.',
+        'Layihələrin bir-birinə mane olmaması üçün hər layihəyə ayrıca **virtual mühit** yaradılır (bu barədə «Standart kitabxana» fəslində danışırıq).',
+      ],
+      code: String.raw`py -0                 # Windows: quraşdırılmış versiyaların siyahısı
+pyenv install 3.12    # macOS/Linux: yeni versiya yüklə
+pyenv local 3.12      # cari qovluq üçün həmin versiyanı seç`,
+    },
+    {
+      id: 'giris-6', src: '1.3', title: 'PyCharm-da ilk proqram',
+      text: [
+        'PyCharm JetBrains şirkətinin Python üçün hazırladığı mühitdir, pulsuz Community versiyası var. Yeni layihə yaradanda interpretatoru (Python versiyasını) seçirsən, sonra layihəyə `main.py` faylı əlavə edib yaşıl **Run** düyməsi ilə işlədirsən.',
+        'Mühit kodu tamamlayır, səhvləri yazarkən göstərir və debaqer (addım-addım icra) verir, bu da böyük layihələrdə çox işə yarayır.',
+      ],
+      code: String.raw`# main.py
+name = "Aysel"
+print("Salam,", name)`,
+    },
+    {
+      id: 'giris-7', src: '1.4', title: 'Visual Studio-da Python',
+      text: [
+        'Visual Studio quraşdırıcısında **Python development** iş yükünü seçməklə Python dəstəyi əlavə olunur. Sonra «Python Application» şablonu ilə layihə yaradıb Start düyməsi ilə işlədirsən.',
+        'Yüngül alternativ istəyirsənsə, Visual Studio Code və ona əlavə olunan Python genişlənməsi də eyni işi görür, sürətlə açılır və az yaddaş tutur.',
+      ],
+      code: String.raw`# Visual Studio və ya VS Code-da eyni fayl:
+for i in range(3):
+    print("Addım", i)`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'esaslar',
+  title: 'Dilin əsasları',
+  blurb: 'Dəyişənlər, tiplər, giriş-çıxış, ədədlər, şərtlər və dövrlər.',
+  lessons: [
+    {
+      id: 'esas-1', src: '2.1', title: 'Proqram yazmağa giriş',
+      text: [
+        'Python proqramı əmrlərin ardıcıllığıdır və yuxarıdan aşağı icra olunur. Hər əmr adətən ayrıca sətirdə yazılır, nöqtəli vergül lazım deyil.',
+        '`#` işarəsindən sonrakı hissə **şərhdir**: interpretator onu görmür, oxuyan insan üçün izahdır. Girinti isə sintaksisin hissəsidir: bloka aid sətirlər eyni sayda boşluqla (adətən 4) sürüşdürülür.',
+      ],
+      code: String.raw`# Bu şərhdir, icra olunmur
+print("Başladı")
+
+if True:
+    print("Bu sətir girintilidir, if blokuna aiddir")
+
+print("Bitdi")`,
+      tip: 'Boşluq və tab-ı qarışdırma. Redaktoru Tab düyməsi 4 boşluq yazacaq şəkildə qur.',
+    },
+    {
+      id: 'esas-2', src: '2.2', title: 'Dəyişənlər və məlumat tipləri',
+      text: [
+        'Dəyişən dəyərə verilən addır. Python-da tipi əvvəlcədən yazmırsan: ad dəyər aldıqda yaranır (`x = 5`). Tip dəyişənə yox, **dəyərə** aiddir, ona görə eyni ad sonradan başqa tipli dəyər saxlaya bilər.',
+        'Əsas tiplər: `int` (tam ədəd, ölçüsü məhdud deyil), `float` (kəsr), `str` (mətn), `bool` (`True` və `False`) və `None` («dəyər yoxdur»). Tipi `type()` ilə yoxlayırıq.',
+        'Ad qaydaları: hərflə və ya `_` ilə başlayır, hərflərin böyük-kiçikliyi fərqlidir. Python-da ad `snake_case` üslubunda yazılır (`student_count`).',
+      ],
+      code: String.raw`age = 15
+price = 4.75
+name = "Aysel"
+is_student = True
+nothing = None
+
+print(type(age), type(price), type(name), type(is_student), type(nothing))
+
+a = b = 0          # eyni dəyəri iki dəyişənə
+x, y = 3, 4        # bir sətirdə iki dəyişən
+age = "on beş"     # eyni ad indi mətn saxlayır`,
+      tip: 'Kəsr ədədlər ikilik sistemdə təqribi saxlanılır: `0.1 + 0.2` tam `0.3` etmir. Dəqiq pul hesabı üçün `decimal` modulundan istifadə et.',
+    },
+    {
+      id: 'esas-3', src: '2.5', title: 'Tip çevirmələri',
+      text: [
+        'Bir tipdən digərinə keçmək üçün tipin adı funksiya kimi çağırılır: `int()`, `float()`, `str()`, `bool()`. Ən çox rast gəlinən hal istifadəçidən gələn mətni ədədə çevirməkdir.',
+        'Kəsr ədədi `int()`-ə verəndə hissə **atılır** (yuvarlaqlaşdırılmır): `int(3.9)` nəticəsi `3`-dür. Mətn ədədə oxşamırsa `ValueError` yaranır. Boş sətir, `0`, `0.0`, `None` və boş kolleksiya `bool()`-da `False`, qalan hər şey `True` sayılır.',
+      ],
+      code: String.raw`print(int("42") + 1)       # 43
+print(float("2.5") * 2)     # 5.0
+print(str(7) + " gün")      # 7 gün
+print(int(3.9), round(3.9)) # 3 4
+
+print(bool(0), bool(""), bool([]))      # False False False
+print(bool(5), bool("a"), bool([0]))    # True True True
+
+# int("abc")  ->  ValueError: invalid literal for int()`,
+    },
+    {
+      id: 'esas-4', src: '2.14', title: 'Konsol girişi və çıxışı',
+      text: [
+        '`print()` istənilən sayda dəyəri çap edir. Aralarına `sep` ilə ayırıcı, sonuna `end` ilə başqa simvol qoya bilərsən (susmaya görə boşluq və sətir sonu).',
+        '`input()` istifadəçidən sətir oxuyur və həmişə **mətn** qaytarır. Ədəd lazımdırsa nəticəni çevirmək lazımdır: `int(input())`. Mətnə dəyər qoşmaq üçün ən rahat yol `f"..."` sətirləridir.',
+      ],
+      code: String.raw`print("a", "b", "c", sep="-")     # a-b-c
+print("Yüklənir", end="...")        # sətir sonu əvəzinə ...
+print(" hazır")
+
+name = input("Adın nədir? ")
+age = int(input("Neçə yaşın var? "))
+print(f"Salam, {name}! Gələn il {age + 1} yaşın olacaq.")`,
+      task: 'İstifadəçidən iki tam ədəd oxu və onların cəmini, hasilini çap et.',
+      answer: String.raw`a = int(input())
+b = int(input())
+print("Cəm:", a + b)
+print("Hasil:", a * b)`,
+    },
+    {
+      id: 'esas-5', src: '2.3', title: 'Ədədlər üzərində arifmetik əməliyyatlar',
+      text: [
+        'Əməllər: `+`, `-`, `*`, `/` (həmişə `float` qaytarır), `//` (tam bölmə), `%` (qalıq), `**` (qüvvət). Mənfi ədədlərdə tam bölmə aşağı yuvarlaqlaşdırır: `-7 // 2` nəticəsi `-4`-dür və qalıq həmişə bölənin işarəsini daşıyır.',
+        'Prioritet riyaziyyatdakı kimidir: əvvəl `**`, sonra `*` `/` `//` `%`, sonra `+` `-`. Şübhə edəndə mötərizə qoy. `x += 1` kimi qısa yazılışlar dəyişəni yeniləyir.',
+      ],
+      code: String.raw`print(7 / 2, 7 // 2, 7 % 2, 2 ** 10)   # 3.5 3 1 1024
+print(-7 // 2, -7 % 2)                  # -4 1
+
+q, r = divmod(17, 5)                    # həm nisbət, həm qalıq
+print(q, r)                             # 3 2
+
+x = 10
+x += 5      # 15
+x *= 2      # 30
+print(abs(-3), round(2.675, 2), pow(2, 5))`,
+    },
+    {
+      id: 'esas-6', src: '2.12', title: 'Ədədlər üzərində bit əməliyyatları',
+      text: [
+        'Bit əməliyyatları ədədin ikilik yazılışının hər biti ilə işləyir: `&` (və), `|` (və ya), `^` (xor), `~` (inversiya), `<<` və `>>` (sola və sağa sürüşdürmə).',
+        'Praktik misallar: `n & 1` ədədin təkliyini yoxlayır, `1 << k` ikinin `k`-cı qüvvətini verir, `x >> 1` ikiyə tam bölməyə bərabərdir. İkilik yazılışı `bin()` ilə görmək olar.',
+      ],
+      code: String.raw`a, b = 5, 3          # 101 və 011
+print(a & b, a | b, a ^ b)   # 1 7 6
+print(~a)                    # -6
+print(1 << 3, 16 >> 2)       # 8 4
+print(bin(10), 0b1010)       # 0b1010 10
+
+n = 7
+print("tək" if n & 1 else "cüt")`,
+    },
+    {
+      id: 'esas-7', src: '2.4', title: 'Şərt ifadələri',
+      text: [
+        'Şərt ifadəsi `True` və ya `False` verir. Müqayisə operatorları: `==`, `!=`, `<`, `>`, `<=`, `>=`. Python-da zəncirvari müqayisə mümkündür: `1 < x < 10`.',
+        'Məntiqi operatorlar `and`, `or`, `not` yazılışı ilə gedir və **qısa dövrə** ilə işləyir: nəticə artıq məlumdursa ikinci tərəf hesablanmır. `in` mənsubiyyəti, `is` isə eyni obyekt olub-olmadığını yoxlayır (dəyərlərin bərabərliyi üçün `==` işlət).',
+      ],
+      code: String.raw`x = 7
+print(x > 5 and x < 10)     # True
+print(5 < x < 10)           # True, eyni məna
+print(not x == 7)           # False
+print(x in (1, 7, 9))       # True
+print("a" in "kitab")       # True
+
+name = ""
+print(name or "Naməlum")    # boşdursa ikinci dəyər: Naməlum`,
+    },
+    {
+      id: 'esas-8', src: '2.6', title: 'Şərt konstruksiyası if',
+      text: [
+        '`if` şərt doğru olanda blokunu icra edir. `elif` əlavə şərtlər, `else` isə heç biri uyğun gəlməyəndə işləyir. Şərtdən sonra `:` yazılır və blok girinti ilə ayrılır.',
+        'Sadə seçim üçün qısa yazılış var: `a if şərt else b`. Çoxlu `elif` zəncirində yuxarıdan aşağı yoxlanılır və ilk doğru olan seçilir.',
+      ],
+      code: String.raw`score = 78
+
+if score >= 90:
+    grade = "əla"
+elif score >= 70:
+    grade = "yaxşı"
+elif score >= 50:
+    grade = "kafi"
+else:
+    grade = "qeyri-kafi"
+print(grade)                    # yaxşı
+
+status = "keçdi" if score >= 50 else "kəsildi"
+print(status)`,
+      task: 'Ədəd oxu və onun müsbət, mənfi, yoxsa sıfır olduğunu çap et.',
+      answer: String.raw`n = int(input())
+if n > 0:
+    print("müsbət")
+elif n < 0:
+    print("mənfi")
+else:
+    print("sıfır")`,
+    },
+    {
+      id: 'esas-9', src: '2.7', title: 'Dövrlər',
+      text: [
+        '`while` şərt doğru qaldıqca təkrarlayır, `for` isə ardıcıllığın (siyahı, sətir, `range`) hər elementi üçün işləyir. Say məlumdursa `for`, bitmə şərti məlumdursa `while` seç.',
+        '`break` dövrü dərhal bitirir, `continue` cari addımı atıb növbətiyə keçir. Dövrün `else` blokunu `break` ilə kəsilməyəndə icra olunur.',
+      ],
+      code: String.raw`total = 0
+for i in range(1, 6):           # 1, 2, 3, 4, 5
+    total += i
+print(total)                    # 15
+
+n = 27
+steps = 0
+while n != 1:                   # Collatz ardıcıllığı
+    n = n // 2 if n % 2 == 0 else 3 * n + 1
+    steps += 1
+print(steps)
+
+for x in [3, 8, 11, 14]:
+    if x % 2 == 1:
+        print("ilk tək:", x)
+        break
+else:
+    print("tək ədəd yoxdur")`,
+      task: '1-dən 10-a qədər vurma cədvəlini (7-yə vurma) çap et: «7 x 3 = 21».',
+      answer: String.raw`for i in range(1, 11):
+    print(f"7 x {i} = {7 * i}")`,
+    },
+  ],
+});
+
+/* Python bölməsinin dərsləri, 2-ci hissə: sətirlər və kolleksiyalar (siyahı, kortej, diapazon, lüğət, çoxluq). */
+PY_CHAPTERS.push({
+  id: 'setirler',
+  title: 'Sətirlər',
+  blurb: 'Mətnlə işləmək: indeks, kəsim, metodlar və formatlaşdırma.',
+  lessons: [
+    {
+      id: 'set-1', src: '5.1', title: 'Sətirlərlə iş',
+      text: [
+        'Sətir `\'...\'`, `"..."` və ya üç dırnaqla (`"""..."""`, çoxsətirli) yazılır. `\\n` yeni sətir, `\\t` tab, `\\\\` isə bir əks-xətt verir. `r"..."` ilə yazılan «xam» sətirdə əks-xətt xüsusi məna daşımır.',
+        'Sətirdəki simvollara indekslə müraciət olunur: ilk simvol `s[0]`, sonuncu `s[-1]`. **Kəsim** `s[başla:bit:addım]` alt-sətir qaytarır, bit daxil deyil. Sətirlər **dəyişməzdir**: `s[0] = "x"` yazmaq olmaz, dəyişiklik yeni sətir yaradır.',
+      ],
+      code: String.raw`s = "Azərbaycan"
+print(len(s), s[0], s[-1])        # 10 A n
+print(s[0:3], s[3:], s[::-1])     # Azə rbaycan nacyabrəzA
+print("bay" in s)                 # True
+print("ha" * 3, "Sal" + "am")     # hahaha Salam
+
+path = r"C:\yeni\fayl.txt"        # \y və \f xüsusi məna daşımır
+text = """birinci sətir
+ikinci sətir"""
+print(ord("A"), chr(66))          # 65 B`,
+    },
+    {
+      id: 'set-2', src: '5.2', title: 'Sətirlərin əsas metodları',
+      text: [
+        'Sətir metodları orijinalı dəyişmir, **yeni sətir qaytarır**: `lower()`, `upper()`, `title()`, `strip()` (kənar boşluqları silir), `replace(a, b)`.',
+        'Bölmək və birləşdirmək üçün `split(ayırıcı)` siyahı qaytarır, `", ".join(siyahı)` isə siyahını sətirə çevirir. Axtarış üçün `find()` (tapılmasa `-1`), `count()`, `startswith()`, `endswith()`. Yoxlamalar: `isdigit()`, `isalpha()`, `isspace()`.',
+      ],
+      code: String.raw`line = "  Python çox rahatdır  "
+clean = line.strip()
+print(clean.upper(), clean.replace("çox", "həqiqətən"))
+
+words = clean.split()                 # ["Python", "çox", "rahatdır"]
+print(len(words), "-".join(words))    # 3 Python-çox-rahatdır
+
+print("12345".isdigit(), "abc1".isalpha())     # True False
+print("kitab".find("t"), "kitab".count("a"))   # 2 1
+print("fayl.csv".endswith(".csv"))             # True`,
+    },
+    {
+      id: 'set-3', src: '5.3', title: 'Sətirlərin formatlaşdırılması',
+      text: [
+        'Ən rahat üsul **f-sətirlərdir**: sətrin qarşısına `f` qoyub `{ifadə}` daxilinə istənilən ifadəni yazırsan. İki nöqtədən sonra format göstərilir: `.2f` (2 rəqəm kəsr), `05d` (5 xanaya sıfırlarla), `>10` (sağa düzləmə), `,` (min ayırıcısı).',
+        '`str.format()` və köhnə `%` üsulu da işləyir, amma yeni kodda f-sətir üstünlük təşkil edir. `{x=}` yazılışı dəyişənin adını və dəyərini birlikdə çap edir, bu da sazlamada köməkdir.',
+      ],
+      code: String.raw`pi = 3.14159265
+count = 42
+name = "Leyla"
+
+print(f"π təqribən {pi:.2f}")             # π təqribən 3.14
+print(f"№{count:05d}")                    # №00042
+print(f"{name:>10}|{name:<10}|{name:^10}|")
+print(f"{1234567:,}")                     # 1,234,567
+print(f"{count=}")                        # count=42
+print("{} və {}".format("a", "b"))        # a və b`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'kolleksiyalar',
+  title: 'Kolleksiyalar',
+  blurb: 'Siyahı, kortej, lüğət, çoxluq və onlarla işləmək üsulları.',
+  lessons: [
+    {
+      id: 'kol-1', src: '3.1', title: 'Siyahılar',
+      text: [
+        'Siyahı (`list`) elementlərin sıralı və **dəyişdirilə bilən** kolleksiyasıdır: `[1, 2, 3]`. İndeks və kəsim sətirlərdəki kimidir. Elementlər müxtəlif tipli ola bilər, siyahının içində siyahı da ola bilər.',
+        'Əsas metodlar: `append` (sona əlavə), `extend` (başqa siyahını əlavə), `insert(i, x)`, `remove(x)`, `pop()` (sonuncunu götürüb qaytarır), `sort()` (yerində sıralayır), `reverse()`. `sorted(s)` isə yeni siyahı qaytarır.',
+        'Diqqət: `b = a` yeni siyahı yaratmır, eyni siyahıya ikinci ad verir. Surət üçün `a.copy()` və ya `a[:]` yaz.',
+      ],
+      code: String.raw`nums = [5, 2, 9]
+nums.append(1)
+nums.extend([7, 3])
+nums.insert(0, 100)
+print(nums)                  # [100, 5, 2, 9, 1, 7, 3]
+last = nums.pop()            # 3
+nums.sort()
+print(nums, len(nums))       # [1, 2, 5, 7, 9, 100] 6
+print(sorted(nums, reverse=True))
+
+a = [1, 2]
+b = a            # eyni siyahı
+c = a.copy()     # ayrıca surət
+b.append(3)
+print(a, c)      # [1, 2, 3] [1, 2]`,
+      task: 'Siyahıdakı ən böyük ədədi `max()` işlətmədən tap.',
+      answer: String.raw`nums = [4, 17, 9, 12]
+best = nums[0]
+for x in nums:
+    if x > best:
+        best = x
+print(best)`,
+    },
+    {
+      id: 'kol-2', src: '3.2', title: 'Kortejlər',
+      text: [
+        'Kortej (`tuple`) siyahıya oxşayır, amma **dəyişməzdir**: yaradıldıqdan sonra elementləri dəyişmir. Mötərizə ilə yazılır: `(1, 2)`. Bir elementli kortejdə vergül mütləqdir: `(5,)`.',
+        'Kortejlər sabit qruplar üçün yaxşıdır: koordinat, tarix, funksiyadan bir neçə dəyər qaytarmaq. Dəyişməz olduğundan lüğətdə açar kimi də işlənə bilər.',
+      ],
+      code: String.raw`point = (3, 4)
+x, y = point                  # açılış
+print(x, y, point[0])
+
+single = (5,)
+print(type(single), type((5)))   # tuple int
+
+def min_max(values):
+    return min(values), max(values)    # kortej qaytarır
+
+lo, hi = min_max([4, 9, 1])
+print(lo, hi)                          # 1 9
+
+places = {(0, 0): "mərkəz", (1, 0): "sağ"}
+print(places[(1, 0)])`,
+    },
+    {
+      id: 'kol-3', src: '3.5', title: 'Diapazonlar (range)',
+      text: [
+        '`range` ədədlər ardıcıllığıdır və **tənbəl** işləyir: bütün ədədləri yaddaşda saxlamır, lazım olanda hesablayır. Üç forma: `range(dayan)`, `range(başla, dayan)`, `range(başla, dayan, addım)`. Son ədəd daxil deyil.',
+        'Geriyə saymaq üçün addım mənfi olur. Siyahı lazımdırsa `list(range(...))` yaz. `len()`, indeks və `in` yoxlaması `range` üzərində də işləyir.',
+      ],
+      code: String.raw`print(list(range(5)))             # [0, 1, 2, 3, 4]
+print(list(range(2, 10, 3)))      # [2, 5, 8]
+print(list(range(10, 0, -2)))     # [10, 8, 6, 4, 2]
+
+r = range(1, 1000001)
+print(len(r), 500000 in r)        # 1000000 True, yaddaş az tutur`,
+    },
+    {
+      id: 'kol-4', src: '3.3', title: 'Lüğətlər',
+      text: [
+        'Lüğət (`dict`) **açar: dəyər** cütləri saxlayır: `{"ad": "Leyla", "yaş": 15}`. Açar dəyişməz tipdə olmalıdır (sətir, ədəd, kortej). Python 3.7-dən etibarən lüğət əlavə olunma sırasını saxlayır.',
+        '`d[açar]` olmayan açarda `KeyError` verir, `d.get(açar, susmaya_görə)` isə xəta vermir. Lüğət üzərində `keys()`, `values()`, `items()` ilə dövr edə, `pop()` və `del` ilə silə bilərsən. `in` açarın olub-olmadığını yoxlayır.',
+      ],
+      code: String.raw`student = {"ad": "Leyla", "yaş": 15}
+student["sinif"] = "9A"                 # əlavə
+student["yaş"] = 16                     # dəyişmə
+print(student.get("ünvan", "yoxdur"))   # yoxdur
+
+for key, value in student.items():
+    print(key, "->", value)
+
+print("ad" in student, len(student))    # True 3
+del student["sinif"]
+
+grades = {}
+for word in "a b a c b a".split():
+    grades[word] = grades.get(word, 0) + 1
+print(grades)                           # {'a': 3, 'b': 2, 'c': 1}`,
+      task: 'Mətndəki hər sözün neçə dəfə işləndiyini lüğətlə say.',
+      answer: String.raw`text = "bir iki bir üç iki bir"
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+print(counts)       # {'bir': 3, 'iki': 2, 'üç': 1}`,
+    },
+    {
+      id: 'kol-5', src: '3.4', title: 'Çoxluqlar',
+      text: [
+        'Çoxluq (`set`) **təkrarsız** elementlərin sırasız kolleksiyasıdır. Təkrarlananları silmək və elementin olub-olmadığını tez yoxlamaq üçün idealdır. Boş çoxluğu `set()` ilə yarat, çünki `{}` boş lüğətdir.',
+        'Riyazi əməllər: birləşmə `|`, kəsişmə `&`, fərq `-`, simmetrik fərq `^`. `add`, `remove` (olmasa xəta), `discard` (xəta vermir) metodları da var.',
+      ],
+      code: String.raw`a = {1, 2, 3, 3, 2}
+print(a)                            # {1, 2, 3}
+
+x = {1, 2, 3, 4}
+y = {3, 4, 5}
+print(x | y, x & y)                 # {1, 2, 3, 4, 5} {3, 4}
+print(x - y, x ^ y)                 # {1, 2} {1, 2, 5}
+
+nums = [3, 1, 3, 2, 1]
+print(sorted(set(nums)))            # [1, 2, 3]  təkrarsız və sıralı
+
+seen = set()
+seen.add("a")
+seen.discard("zzz")                 # xəta vermir
+print("a" in seen)`,
+    },
+    {
+      id: 'kol-6', src: '3.6', title: 'List comprehension',
+      text: [
+        '«Siyahı generatoru» (list comprehension) yeni siyahını bir sətirdə qurmağa imkan verir: `[ifadə for element in kolleksiya if şərt]`. Eyni qaydada çoxluq və lüğət də qurula bilər.',
+        'Sadə çevirmə və süzgəc üçün çox oxunaqlıdır. Məntiq mürəkkəbləşəndə (bir neçə iç-içə dövr, uzun şərt) adi `for` dövrü daha anlaşıqlı olur.',
+      ],
+      code: String.raw`squares = [x * x for x in range(6)]
+print(squares)                          # [0, 1, 4, 9, 16, 25]
+
+evens = [x for x in range(10) if x % 2 == 0]
+print(evens)                            # [0, 2, 4, 6, 8]
+
+names = ["leyla", "kamran", "aysel"]
+print([n.title() for n in names])       # ['Leyla', 'Kamran', 'Aysel']
+
+lengths = {n: len(n) for n in names}    # lüğət
+print(lengths)
+pairs = [(i, j) for i in range(2) for j in range(2)]
+print(pairs)                            # [(0, 0), (0, 1), (1, 0), (1, 1)]`,
+      task: '1-dən 20-yə qədər ədədlərin içindən 3-ə bölünənlərin kvadratlarından siyahı qur.',
+      answer: String.raw`result = [x * x for x in range(1, 21) if x % 3 == 0]
+print(result)`,
+    },
+    {
+      id: 'kol-7', src: '3.7', title: 'Qablaşdırma və açılış',
+      text: [
+        '**Açılış** (unpacking) kolleksiyanın elementlərini bir neçə dəyişənə bir əmrlə bölür: `a, b = (1, 2)`. Dəyişənlərin dəyərini dəyişmək üçün də ən qısa yoldur: `a, b = b, a`.',
+        'Ulduzlu dəyişən qalan elementləri siyahı kimi yığır: `first, *rest = siyahı`. Lazımsız dəyər üçün ənənəvi olaraq `_` adı yazılır. İç-içə strukturlar da açıla bilər.',
+      ],
+      code: String.raw`a, b = 1, 2
+a, b = b, a
+print(a, b)                      # 2 1
+
+first, *rest = [10, 20, 30, 40]
+print(first, rest)               # 10 [20, 30, 40]
+
+*head, last = "salam"
+print(head, last)                # ['s', 'a', 'l', 'a'] m
+
+name, (x, y) = "nöqtə", (3, 4)   # iç-içə
+_, year, _ = "12.05.2010".split(".")
+print(name, x, y, year)`,
+    },
+    {
+      id: 'kol-8', src: '3.9', title: 'zip funksiyası',
+      text: [
+        '`zip(a, b, ...)` kolleksiyaları «fermuar» kimi birləşdirir və hər addımda elementlərdən kortej qaytarır. Ən qısa kolleksiya bitəndə dayanır. Python 3.10-dan `strict=True` uzunluqlar fərqli olanda xəta verir.',
+        'İki siyahını paralel gəzmək və ya açar və dəyər siyahılarından lüğət qurmaq üçün istifadə olunur. `zip(*cütlər)` isə əks əməli (ayırmanı) edir.',
+      ],
+      code: String.raw`names = ["Leyla", "Kamran", "Aysel"]
+scores = [90, 75, 88]
+
+for n, s in zip(names, scores):
+    print(n, s)
+
+print(dict(zip(names, scores)))          # {'Leyla': 90, 'Kamran': 75, 'Aysel': 88}
+
+pairs = [(1, "a"), (2, "b"), (3, "c")]
+nums, letters = zip(*pairs)              # ayırma
+print(nums, letters)                     # (1, 2, 3) ('a', 'b', 'c')
+
+for i, name in enumerate(names, start=1):    # nömrələmə üçün enumerate
+    print(i, name)`,
+    },
+  ],
+});
+
+/* Python bölməsinin dərsləri, 3-cü hissə: funksiyalar (generatorlar daxil) və istisnalar. */
+PY_CHAPTERS.push({
+  id: 'funksiyalar',
+  title: 'Funksiyalar',
+  blurb: 'Funksiya yaratmaq, parametrlər, görünmə sahəsi, lambda, qapanma, dekorator və generator.',
+  lessons: [
+    {
+      id: 'fn-1', src: '2.8', title: 'Funksiyalar',
+      text: [
+        'Funksiya adlandırılmış kod blokudur: bir dəfə yazıb dəfələrlə çağırırsan. `def ad(parametrlər):` ilə təyin olunur. Funksiyanın ilk sətrində üç dırnaqla **docstring** (təsvir) yazmaq qəbul olunmuş qaydadır.',
+        'Funksiya çağırılanda parametrlərə arqumentlər verilir. Funksiya təyin olunmaqla icra olunmur, yalnız çağırıldıqda işləyir; ona görə təyin çağırışdan əvvəl gəlməlidir.',
+      ],
+      code: String.raw`def greet(name):
+    """Adla salamlayır."""
+    print(f"Salam, {name}!")
+
+greet("Leyla")
+greet("Kamran")
+
+def is_even(n):
+    return n % 2 == 0
+
+print(is_even(10), is_even(7))     # True False`,
+      task: 'Ədədin sadə olub-olmadığını yoxlayan `is_prime(n)` funksiyası yaz.',
+      answer: String.raw`def is_prime(n):
+    if n < 2:
+        return False
+    i = 2
+    while i * i <= n:
+        if n % i == 0:
+            return False
+        i += 1
+    return True
+
+print([x for x in range(20) if is_prime(x)])   # [2, 3, 5, 7, 11, 13, 17, 19]`,
+    },
+    {
+      id: 'fn-2', src: '2.15', title: 'Funksiyanın parametrləri',
+      text: [
+        'Arqumentləri **mövqeyə görə** (`f(1, 2)`) və ya **adla** (`f(b=2, a=1)`) vermək olar. Parametrə **susmaya görə dəyər** təyin etsən, o arqument məcburi olmur: `def f(a, b=10)`.',
+        'Təhlükəli tələ: susmaya görə dəyər kimi siyahı və ya lüğət yazma (`def f(x=[])`). Həmin obyekt funksiya təyin olunanda bir dəfə yaranır və bütün çağırışlarda paylaşılır. Əvəzində `None` yaz, funksiya daxilində yeni siyahı yarat.',
+      ],
+      code: String.raw`def power(base, exp=2):
+    return base ** exp
+
+print(power(5))             # 25
+print(power(2, 10))         # 1024
+print(power(exp=3, base=2)) # 8
+
+def add_item(item, box=None):
+    if box is None:         # susmaya görə [] yazmaq səhvdir
+        box = []
+    box.append(item)
+    return box
+
+print(add_item("a"), add_item("b"))   # ['a'] ['b']`,
+    },
+    {
+      id: 'fn-3', src: '3.8', title: 'Parametrlərdə qablaşdırma və açılış (*args, **kwargs)',
+      text: [
+        '`*args` parametri artıq mövqeli arqumentləri **kortej** kimi, `**kwargs` isə adlı arqumentləri **lüğət** kimi yığır. Beləliklə funksiya istənilən sayda arqument qəbul edə bilər.',
+        'Çağırışda `*siyahı` elementləri ayrı arqument kimi, `**lüğət` isə cütləri adlı arqument kimi «açır». Bu, bir funksiyanın arqumentlərini başqasına ötürmək üçün tez-tez işlənir.',
+      ],
+      code: String.raw`def total(*numbers):
+    return sum(numbers)
+
+print(total(1, 2, 3, 4))        # 10
+
+def describe(**info):
+    for key, value in info.items():
+        print(key, "=", value)
+
+describe(ad="Leyla", yaş=15)
+
+values = [4, 5, 6]
+print(total(*values))            # 15, siyahı açıldı
+
+config = {"ad": "Kamran", "yaş": 17}
+describe(**config)               # lüğət açıldı`,
+    },
+    {
+      id: 'fn-4', src: '2.16', title: 'return operatoru və nəticənin qaytarılması',
+      text: [
+        '`return` funksiyanı dərhal bitirir və dəyəri çağıran yerə qaytarır. `return` olmasa funksiya `None` qaytarır. Çap etmək (`print`) ilə qaytarmaq fərqli şeylərdir: qaytarılan dəyəri sonra hesablamada istifadə etmək olar.',
+        'Bir neçə dəyər qaytarmaq üçün onları vergüllə yaz, Python kortej qaytarır və çağıran tərəf açıb bölə bilər. Erkən `return` çoxlu iç-içə `if`-lərin qarşısını alır.',
+      ],
+      code: String.raw`def square(x):
+    return x * x
+
+def show(x):
+    print(x)             # qaytarmır
+
+print(square(4) + 1)     # 17
+r = show(3)
+print(r)                 # None
+
+def stats(nums):
+    if not nums:
+        return None      # erkən çıxış
+    return min(nums), max(nums), sum(nums) / len(nums)
+
+lo, hi, avg = stats([2, 8, 5])
+print(lo, hi, avg)       # 2 8 5.0`,
+    },
+    {
+      id: 'fn-5', src: '2.9', title: 'Dəyişənlərin görünmə sahəsi',
+      text: [
+        'Dəyişən yalnız təyin olunduğu sahədə görünür. Python ada **LEGB** sırası ilə baxır: Local (funksiyanın içi), Enclosing (əhatə edən funksiya), Global (modul səviyyəsi), Built-in (daxili adlar).',
+        'Funksiya daxilində dəyişənə dəyər mənimsətsən yeni lokal dəyişən yaranır. Qlobal dəyişəni dəyişmək üçün `global ad` yaz. Amma qlobal dəyişənlərdən qaçmaq yaxşıdır: funksiyaya dəyəri parametr kimi ötür, nəticəni `return` et.',
+      ],
+      code: String.raw`counter = 0
+
+def wrong():
+    counter = 100        # yeni lokal dəyişəndir
+    return counter
+
+def with_global():
+    global counter       # qlobal olanı dəyişir
+    counter += 1
+
+wrong()
+print(counter)           # 0
+with_global()
+print(counter)           # 1
+
+def outer():
+    x = "xaricdə"
+    def inner():
+        print(x)         # əhatə edən sahədən oxuyur
+    inner()
+outer()`,
+    },
+    {
+      id: 'fn-6', src: '2.17', title: 'Funksiya tip, parametr və nəticə kimi',
+      text: [
+        'Python-da funksiya adi dəyərdir. Onu dəyişənə mənimsətmək, siyahıda və ya lüğətdə saxlamaq, başqa funksiyaya arqument kimi vermək və funksiyadan qaytarmaq olar. Belə funksiyalar **yüksək tərtibli** adlanır.',
+        'Daxili `map` (hər elementə tətbiq), `filter` (süzgəc) və `sorted(..., key=funksiya)` bu prinsiplə işləyir.',
+      ],
+      code: String.raw`def double(x):
+    return x * 2
+
+def apply(func, value):
+    return func(value)
+
+print(apply(double, 21))                 # 42
+
+operations = {"iki dəfə": double, "kvadrat": lambda x: x * x}
+for name, op in operations.items():
+    print(name, op(5))
+
+words = ["alma", "nar", "heyva"]
+print(sorted(words, key=len))            # uzunluğa görə
+print(list(map(str.upper, words)))
+print(list(filter(lambda w: len(w) > 3, words)))`,
+    },
+    {
+      id: 'fn-7', src: '2.18', title: 'Lambda ifadələri',
+      text: [
+        '`lambda parametrlər: ifadə` adsız qısa funksiya yaradır. Gövdəsi **tək ifadədir**, nəticəsi avtomatik qaytarılır. Əsasən `sorted`, `max`, `min`, `map`, `filter` kimi funksiyalara qısa açar verəndə işlədilir.',
+        'Mürəkkəb məntiq üçün adi `def` istifadə et. Ada bağlanmış lambda (`f = lambda x: ...`) əvəzinə `def` yazmaq daha yaxşı üslubdur.',
+      ],
+      code: String.raw`square = lambda x: x * x
+print(square(7))                              # 49
+
+students = [("Leyla", 90), ("Kamran", 75), ("Aysel", 88)]
+students.sort(key=lambda s: s[1], reverse=True)
+print(students)                               # bal üzrə azalan
+
+print(max(students, key=lambda s: s[1]))      # ('Leyla', 90)
+print(list(map(lambda x: x + 1, [1, 2, 3])))  # [2, 3, 4]`,
+    },
+    {
+      id: 'fn-8', src: '2.19', title: 'Qapanmalar (closure)',
+      text: [
+        'Daxili funksiya əhatə edən funksiyanın dəyişənlərini «xatırlayırsa» və xarici funksiya artıq bitsə də onlara müraciət edə bilirsə, buna **qapanma** deyilir. Beləliklə vəziyyəti qlobal dəyişən və ya sinif olmadan saxlamaq olur.',
+        'Xarici dəyişəni dəyişmək lazım olanda daxili funksiyada `nonlocal` yazılır. Tələ: dövrdə yaradılan lambda-lar dəyişəni **sonda** götürür (`late binding`); həll yolu dəyəri susmaya görə parametr kimi bağlamaqdır.',
+      ],
+      code: String.raw`def make_counter():
+    count = 0
+    def next_value():
+        nonlocal count
+        count += 1
+        return count
+    return next_value
+
+a = make_counter()
+b = make_counter()
+print(a(), a(), a(), b())      # 1 2 3 1
+
+def multiplier(k):
+    return lambda x: x * k
+
+triple = multiplier(3)
+print(triple(14))               # 42
+
+funcs = [lambda x, i=i: x + i for i in range(3)]   # i=i ilə bağlanır
+print([f(10) for f in funcs])   # [10, 11, 12]`,
+    },
+    {
+      id: 'fn-9', src: '2.28', title: 'Dekoratorlar',
+      text: [
+        'Dekorator başqa funksiyanı qəbul edib onun davranışını **dəyişdirmədən** genişləndirən funksiyadır (vaxt ölçmək, log yazmaq, giriş yoxlamaq). `@dekorator` yazılışı `f = dekorator(f)` ilə eynidir.',
+        'Daxili `wrapper` funksiyası `*args, **kwargs` qəbul edir ki, istənilən funksiyaya uyğun gəlsin. `functools.wraps` orijinalın adını və docstring-ini qoruyur.',
+      ],
+      code: String.raw`import time
+from functools import wraps
+
+def timed(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        elapsed = time.perf_counter() - start
+        print(f"{func.__name__} {elapsed:.4f} san çəkdi")
+        return result
+    return wrapper
+
+@timed
+def slow_sum(n):
+    return sum(range(n))
+
+print(slow_sum(2_000_000))`,
+    },
+    {
+      id: 'fn-10', src: '10.7', title: 'Generatorlar',
+      text: [
+        'Generator `yield` ilə dəyər «verən» funksiyadır. Hər `yield`-də icra dayanır və növbəti sorğuda qaldığı yerdən davam edir. Dəyərlər bir-bir və lazım olanda hesablanır, ona görə milyonlarla elementi yaddaşda saxlamaq lazım gəlmir.',
+        'Generatoru `for` ilə gəzmək və ya `next()` ilə addım-addım almaq olar. Generator ifadəsi `(x * x for x in ...)` siyahı generatoruna bənzəyir, amma mötərizədədir və tənbəl işləyir.',
+      ],
+      code: String.raw`def fibonacci(limit):
+    a, b = 0, 1
+    while a < limit:
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(50)))      # [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
+
+gen = fibonacci(10)
+print(next(gen), next(gen), next(gen))   # 0 1 1
+
+total = sum(x * x for x in range(1_000_000))   # siyahı yaradılmır
+print(total)
+
+def countdown(n):
+    while n > 0:
+        yield n
+        n -= 1
+print(list(countdown(3)))       # [3, 2, 1]`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'istisnalar',
+  title: 'İstisnalar və xətaların idarəsi',
+  blurb: 'Proqramı xəta zamanı çökməyə qoymamaq: try, except, finally və öz istisnaların.',
+  lessons: [
+    {
+      id: 'ist-1', src: '2.11', title: 'try...except...finally konstruksiyası',
+      text: [
+        'Xəta baş verəndə Python **istisna** (exception) yaradır və tutulmasa proqram dayanır. `try` blokuna riskli kodu yaz, `except` blokunda xətanı idarə et. `else` yalnız xəta olmayanda, `finally` isə hər halda (məsələn faylı bağlamaq üçün) işləyir.',
+        'Əsas qayda: yalnız **gözlədiyin** xətanı tut və əməliyyatı mümkün qədər kiçik `try` blokunda saxla.',
+      ],
+      code: String.raw`try:
+    n = int(input("Ədəd: "))
+    result = 100 / n
+except ValueError:
+    print("Bu ədəd deyil")
+except ZeroDivisionError:
+    print("Sıfıra bölmək olmaz")
+else:
+    print("Nəticə:", result)
+finally:
+    print("Yoxlama bitdi")`,
+      task: 'İstifadəçi düzgün tam ədəd daxil edənə qədər soruşan dövr yaz.',
+      answer: String.raw`while True:
+    try:
+        n = int(input("Tam ədəd: "))
+        break
+    except ValueError:
+        print("Yenidən cəhd et")
+print("Qəbul olundu:", n)`,
+    },
+    {
+      id: 'ist-2', src: '2.20', title: 'except və müxtəlif istisna tiplərinin idarəsi',
+      text: [
+        'Bir neçə `except` blokunu yuxarıdan aşağı yoxlanılır və **ilk uyğun gələn** işləyir. Ona görə dəqiq tipləri əvvəl, ümumiləri (`Exception`) axırda yaz. Bir blokda bir neçə tip kortejlə verilə bilər: `except (KeyError, IndexError):`.',
+        '`as e` ilə istisna obyektini götürüb mesajını çap edə bilərsən. Boş `except:` yazma, çünki `Ctrl+C` kimi sistem siqnallarını da udur.',
+      ],
+      code: String.raw`data = {"a": 1}
+items = [10, 20]
+
+def read(key, index):
+    try:
+        return data[key] / items[index]
+    except KeyError as e:
+        print("Açar yoxdur:", e)
+    except (IndexError, ZeroDivisionError) as e:
+        print("Əməliyyat mümkün deyil:", type(e).__name__)
+    except Exception as e:
+        print("Gözlənilməz xəta:", e)
+
+read("b", 0)       # Açar yoxdur: 'b'
+read("a", 5)       # Əməliyyat mümkün deyil: IndexError
+print(read("a", 1))`,
+    },
+    {
+      id: 'ist-3', src: '2.21', title: 'İstisna yaratmaq və öz istisna tiplərin',
+      text: [
+        '`raise ValueError("mesaj")` ilə istisnanı özün yarada bilərsən, məsələn gələn məlumat düzgün deyilsə. `Exception`-dan miras alaraq öz istisna sinfini yaradırsan, beləliklə kodu çağıran tərəf konkret xətanı ayrıca tuta bilir.',
+        '`except` blokunda sadəcə `raise` yazmaq istisnanı yuxarı ötürür. `raise Yeni() from e` isə səbəb zəncirini saxlayır.',
+      ],
+      code: String.raw`class NegativeAmountError(Exception):
+    """Məbləğ mənfi olduqda."""
+
+def withdraw(balance, amount):
+    if amount < 0:
+        raise NegativeAmountError(f"Mənfi məbləğ: {amount}")
+    if amount > balance:
+        raise ValueError("Balans kifayət etmir")
+    return balance - amount
+
+try:
+    print(withdraw(100, 30))        # 70
+    print(withdraw(100, -5))
+except NegativeAmountError as e:
+    print("Öz istisnamız:", e)
+except ValueError as e:
+    print("Dəyər xətası:", e)`,
+    },
+  ],
+});
+
+/* Python bölməsinin dərsləri, 4-cü hissə: fayllarla iş və standart kitabxana (modullar, paketlər, tarix, vaxt). */
+PY_CHAPTERS.push({
+  id: 'fayllar',
+  title: 'Fayllarla iş',
+  blurb: 'Mətn, CSV və ikili fayllar, qovluqlar, arxivlər.',
+  lessons: [
+    {
+      id: 'fayl-1', src: '4.1', title: 'Faylları açmaq və bağlamaq',
+      text: [
+        '`open(yol, rejim, encoding=...)` faylı açır. Rejimlər: `"r"` oxu (susmaya görə), `"w"` yaz (köhnə məzmunu silir), `"a"` sona əlavə, `"x"` yalnız yoxdursa yarat. İkili fayl üçün rejimə `b` əlavə olunur (`"rb"`, `"wb"`).',
+        'Faylı həmişə `with` ilə aç: blokdan çıxanda fayl, xəta olsa belə, avtomatik bağlanır. Azərbaycan hərfləri üçün kodlaşdırmanı açıq göstər: `encoding="utf-8"`. Olmayan faylı oxumaq `FileNotFoundError` verir.',
+      ],
+      code: String.raw`with open("qeydler.txt", "w", encoding="utf-8") as f:
+    f.write("Birinci sətir\n")
+    f.write("İkinci sətir\n")
+
+try:
+    with open("yoxdur.txt", encoding="utf-8") as f:
+        print(f.read())
+except FileNotFoundError:
+    print("Fayl tapılmadı")`,
+    },
+    {
+      id: 'fayl-2', src: '4.2', title: 'Mətn faylları',
+      text: [
+        'Oxuma üsulları: `read()` bütün məzmunu bir sətir kimi, `readline()` bir sətir, `readlines()` sətirlərin siyahısını qaytarır. Böyük fayllar üçün ən yaxşısı faylın özü üzərində dövr etməkdir: sətir-sətir oxunur və yaddaş az tutulur.',
+        'Yazarkən `write()` sətir sonu əlavə etmir, `\\n`-i özün yazmalısan. Çoxlu sətir üçün `writelines()` var. Sətir sonundakı `\\n`-i `strip()` ilə təmizləmək adətdir.',
+      ],
+      code: String.raw`lines = ["alma", "armud", "nar"]
+with open("meyveler.txt", "w", encoding="utf-8") as f:
+    for item in lines:
+        f.write(item + "\n")
+
+with open("meyveler.txt", encoding="utf-8") as f:
+    for number, line in enumerate(f, start=1):
+        print(number, line.strip())
+
+with open("meyveler.txt", "a", encoding="utf-8") as f:
+    f.write("heyva\n")`,
+      task: 'Fayldakı sətirlərin sayını və ən uzun sətri tap.',
+      answer: String.raw`with open("meyveler.txt", encoding="utf-8") as f:
+    lines = [line.strip() for line in f]
+print(len(lines), max(lines, key=len))`,
+    },
+    {
+      id: 'fayl-3', src: '4.3', title: 'CSV faylları',
+      text: [
+        'CSV (vergüllə ayrılmış dəyərlər) cədvəl məlumatının sadə formatıdır. `csv` modulu sətirləri düzgün bölür (dırnaqlı sahələr, ayırıcı simvolu daxilində vergül). `csv.reader` hər sətri siyahı, `csv.DictReader` isə başlıq sətrinə görə lüğət kimi verir.',
+        'Faylı `newline=""` ilə aç, yoxsa Windows-da yazarkən artıq boş sətirlər yarana bilər. Ayırıcı vergül deyilsə `delimiter=";"` göstər.',
+      ],
+      code: String.raw`import csv
+
+rows = [
+    {"ad": "Leyla", "bal": 90},
+    {"ad": "Kamran", "bal": 75},
+]
+with open("netice.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["ad", "bal"])
+    writer.writeheader()
+    writer.writerows(rows)
+
+with open("netice.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        print(row["ad"], int(row["bal"]))`,
+    },
+    {
+      id: 'fayl-4', src: '4.4', title: 'İkili (binary) fayllar',
+      text: [
+        'Şəkil, səs, arxiv kimi mətn olmayan fayllar `"rb"` və `"wb"` rejimində açılır və `str` yox, **`bytes`** ilə işləyir. Fayl böyükdürsə hamısını yaddaşa yükləməmək üçün hissə-hissə oxu.',
+        'Python obyektlərini ikili formada saxlamaq üçün `pickle` modulu var, amma etibarsız mənbədən gələn `pickle` faylını açma: o, kod icra edə bilər.',
+      ],
+      code: String.raw`# faylı hissə-hissə kopyalamaq
+with open("sekil.png", "rb") as src, open("sekil_kopya.png", "wb") as dst:
+    while True:
+        chunk = src.read(64 * 1024)
+        if not chunk:
+            break
+        dst.write(chunk)
+
+data = bytes([72, 105, 33])
+print(data, data.decode("ascii"))      # b'Hi!' Hi!
+print("ə".encode("utf-8"))             # b'\xc9\x99'`,
+    },
+    {
+      id: 'fayl-5', src: '4.6', title: 'shelve modulu',
+      text: [
+        '`shelve` lüğətə bənzər, amma məlumatı fayla yazan saxlama yeridir: açar sətirdir, dəyər demək olar ki, istənilən Python obyekti. Kiçik layihələrdə tam verilənlər bazası qurmadan vəziyyəti proqramlar arasında saxlamaq üçün rahatdır.',
+        'Daxildə `pickle` işlədiyindən yalnız özünün yazdığı fayla etibar et. Mürəkkəb sorğular və eyni vaxtda çoxlu istifadəçi üçün `sqlite3` kimi bazalar daha uyğundur.',
+      ],
+      code: String.raw`import shelve
+
+with shelve.open("oyun") as db:
+    db["rekord"] = 1250
+    db["oyunçular"] = ["Leyla", "Kamran"]
+
+with shelve.open("oyun") as db:
+    print(db["rekord"], list(db.keys()))
+    db["rekord"] = max(db["rekord"], 1400)`,
+    },
+    {
+      id: 'fayl-6', src: '4.5', title: 'os modulu və fayl sistemi ilə iş',
+      text: [
+        '`os` və `os.path` cari qovluğu öyrənmək, qovluğun məzmununu oxumaq, yol qurmaq, fayl və qovluq yaratmaq, silmək və adını dəyişmək üçündür. Yolları əl ilə `+` ilə birləşdirmə, `os.path.join` işlət ki, Windows və Linux-da düzgün işləsin.',
+        'Müasir alternativ `pathlib.Path` sinfidir: yol obyekt kimi olur (`Path("a") / "b.txt"`). Hər iki üsul standart kitabxanadadır.',
+      ],
+      code: String.raw`import os
+from pathlib import Path
+
+print(os.getcwd())
+os.makedirs("hesabat/2026", exist_ok=True)
+path = os.path.join("hesabat", "2026", "notlar.txt")
+open(path, "w", encoding="utf-8").close()
+
+print(os.path.exists(path), os.path.isfile(path))
+print(os.listdir("hesabat"))
+
+for p in Path("hesabat").rglob("*.txt"):    # pathlib ilə
+    print(p, p.stat().st_size)
+
+os.rename(path, os.path.join("hesabat", "2026", "yeni.txt"))`,
+    },
+    {
+      id: 'fayl-7', src: '5.4', title: 'Söz sayma proqramı',
+      text: [
+        'Əvvəlki dərslərin birləşməsi: faylı oxu, mətni sözlərə böl, hərf böyüklüyünü və durğu işarələrini nəzərə al, hər sözün sayını tap, ən çox işlənənləri çap et. `collections.Counter` bu sayğaclıq işini bir sətirdə görür.',
+      ],
+      code: String.raw`import re
+from collections import Counter
+
+with open("kitab.txt", encoding="utf-8") as f:
+    text = f.read().lower()
+
+words = re.findall(r"\w+", text)          # hərf-rəqəm ardıcıllıqları
+counts = Counter(words)
+
+print("Cəmi söz:", len(words), "unikal:", len(counts))
+for word, n in counts.most_common(5):
+    print(f"{word:<12}{n}")`,
+    },
+    {
+      id: 'fayl-8', src: '4.7', title: 'zip arxivlərinin yazılması və oxunması',
+      text: [
+        '`zipfile` modulu ZIP arxivi yaradır, məzmununu göstərir və açır. `ZipFile(ad, "w")` ilə fayl əlavə et (`write`), `"r"` rejimində `namelist()` ilə siyahıya bax, `extractall(qovluq)` ilə hamısını aç. `ZIP_DEFLATED` sıxma tətbiq edir.',
+      ],
+      code: String.raw`import zipfile
+
+with zipfile.ZipFile("arxiv.zip", "w", zipfile.ZIP_DEFLATED) as z:
+    z.write("meyveler.txt")
+    z.write("netice.csv")
+
+with zipfile.ZipFile("arxiv.zip") as z:
+    print(z.namelist())
+    z.extractall("acilmis")`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'kitabxana',
+  title: 'Modullar, paketlər və standart kitabxana',
+  blurb: 'Kodu fayllara bölmək, paket quraşdırmaq, hazır modullar, tarix və vaxt, sazlama.',
+  lessons: [
+    {
+      id: 'kit-1', src: '2.10', title: 'Modulların təyin olunması və qoşulması',
+      text: [
+        'Hər `.py` faylı moduldur. Başqa fayldakı kodu `import modul`, `from modul import ad` və ya `import modul as qısa` ilə qoşursan. Python modulu cari qovluqda, sonra quraşdırılmış paketlərdə axtarır.',
+        'Faylı həm modul, həm də proqram kimi işlətmək üçün işə salma kodunu `if __name__ == "__main__":` blokuna yaz: fayl birbaşa işlədiləndə bu blok icra olunur, import olunanda yox.',
+      ],
+      code: String.raw`# geometriya.py
+import math
+
+def circle_area(r):
+    return math.pi * r ** 2
+
+if __name__ == "__main__":
+    print(circle_area(2))      # yalnız birbaşa işlədəndə çap olunur
+
+# main.py
+from geometriya import circle_area
+import geometriya as geo
+print(circle_area(1), geo.circle_area(3))`,
+    },
+    {
+      id: 'kit-2', src: '6.6', lang: 'shell', title: 'Modulların bayt-kodunun yaradılması',
+      text: [
+        'Modulu ilk dəfə import edəndə Python onu bayt-koda tərcümə edib `__pycache__` qovluğuna `.pyc` faylı kimi yazır. Növbəti dəfə mənbə dəyişməyibsə hazır fayl yüklənir, bu da **yüklənməni** sürətləndirir (proqramın özünün işləmə sürətini yox).',
+        '`.pyc` fayllarını versiya idarəetməsinə (git) əlavə etmə. Əl ilə tərcümə etmək üçün `python -m compileall`, yazılmasını söndürmək üçün `-B` seçimi var.',
+      ],
+      code: String.raw`python -m compileall .       # qovluqdakı bütün .py faylları tərcümə et
+python -B main.py            # .pyc faylı yazma
+echo "__pycache__/" >> .gitignore`,
+    },
+    {
+      id: 'kit-3', src: '6.8', lang: 'shell', title: 'Paketlərin quraşdırılması, pip və virtual mühit',
+      text: [
+        '`pip` Python paketlərini PyPI deposundan quraşdırır. Hər layihəyə ayrıca **virtual mühit** yaratmaq paketlərin versiyalarının bir-birinə qarışmasının qarşısını alır: mühit `.venv` qovluğunda öz Python-u və paketləri ilə yaşayır.',
+        'Layihənin asılılıqlarını `requirements.txt` faylında saxla ki, başqası eyni mühiti bir əmrlə qursun.',
+      ],
+      code: String.raw`python -m venv .venv
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
+
+pip install requests
+pip freeze > requirements.txt
+pip install -r requirements.txt
+deactivate`,
+    },
+    {
+      id: 'kit-4', src: '6.10', lang: 'shell', title: 'uv paket meneceri',
+      text: [
+        '`uv` Astral şirkətinin Rust ilə yazdığı çox sürətli Python paket və layihə meneceridir. Bir alət virtual mühiti, asılılıqları və Python versiyasını idarə edir, `pip` və `venv` işini daha tez görür.',
+        'Layihənin asılılıqları `pyproject.toml` faylında saxlanılır, dəqiq versiyalar isə kilid faylındadır. Beləliklə nəticə hər kompüterdə eyni olur.',
+      ],
+      code: String.raw`uv init layihem            # yeni layihə qovluğu
+cd layihem
+uv add requests            # asılılıq əlavə et
+uv run main.py             # mühitdə işlət
+uv sync                    # kilid faylına görə mühiti qur`,
+    },
+    {
+      id: 'kit-5', src: '6.1', title: 'random modulu',
+      text: [
+        '`random` psevdo-təsadüfi ədədlər verir: `random()` 0 ilə 1 arası kəsr, `randint(a, b)` hər iki ucu daxil tam ədəd, `uniform(a, b)` kəsr, `choice(siyahı)` təsadüfi element, `sample(siyahı, k)` təkrarsız `k` element, `shuffle(siyahı)` siyahını yerində qarışdırır.',
+        '`seed(ədəd)` ardıcıllığı sabitləyir: eyni seed həmişə eyni nəticə verir, test və təkrarlanan təcrübələr üçün faydalıdır.',
+      ],
+      code: String.raw`import random
+
+random.seed(42)                        # təkrarlanan nəticə
+print(random.randint(1, 6))            # zər
+print(random.choice(["daş", "kağız", "qayçı"]))
+
+cards = list(range(1, 11))
+random.shuffle(cards)
+print(cards[:3], random.sample(cards, 2))
+print(round(random.uniform(1.0, 2.0), 3))`,
+    },
+    {
+      id: 'kit-6', src: '6.9', title: 'secrets modulu',
+      text: [
+        'Parol, token və açar kimi təhlükəsizlik tələb edən dəyərlər üçün `random` yararsızdır, çünki ardıcıllığı proqnozlaşdırıla bilər. `secrets` modulu əməliyyat sisteminin kriptoqrafik mənbəyindən istifadə edir.',
+      ],
+      code: String.raw`import secrets
+import string
+
+print(secrets.token_hex(16))          # 32 simvollu hex token
+print(secrets.token_urlsafe(16))      # URL-də istifadə üçün
+print(secrets.randbelow(100))         # 0..99
+
+alphabet = string.ascii_letters + string.digits
+password = "".join(secrets.choice(alphabet) for _ in range(12))
+print(password)`,
+    },
+    {
+      id: 'kit-7', src: '6.2', title: 'Riyazi funksiyalar və math modulu',
+      text: [
+        'Daxili funksiyalar: `abs`, `round`, `pow`, `min`, `max`, `sum`. Qalanı `math` modulundadır: `sqrt`, `floor`, `ceil`, `log`, `sin`, `cos`, `factorial`, `gcd`, `isqrt`, `comb` və `pi`, `e` sabitləri.',
+        '`math.floor` aşağı, `math.ceil` yuxarı yuvarlaqlaşdırır. Tam ədədin kvadrat kökünün tam hissəsi üçün `isqrt` dəqiqdir və kəsr xətası yaratmır.',
+      ],
+      code: String.raw`import math
+
+print(math.sqrt(144), math.isqrt(50))      # 12.0 7
+print(math.floor(-2.5), math.ceil(-2.5))   # -3 -2
+print(math.factorial(6), math.gcd(12, 18)) # 720 6
+print(math.comb(5, 2))                     # 10
+print(round(math.pi, 4), math.log(math.e), math.log2(1024))
+print(math.dist((0, 0), (3, 4)))           # 5.0`,
+    },
+    {
+      id: 'kit-8', src: '6.4', title: 'decimal modulu',
+      text: [
+        '`float` ikilik sistemdə təqribi saxlandığından `0.1 + 0.2` tam `0.3` olmur. Pul və dəqiq onluq hesabları üçün `decimal.Decimal` istifadə et. Ədədi **sətirdən** yarat (`Decimal("0.1")`), yoxsa kəsr xətası da daxil olur.',
+        '`quantize` nəticəni istənilən onluq mövqeyə yuvarlaqlaşdırır, `getcontext().prec` isə dəqiqliyi təyin edir.',
+      ],
+      code: String.raw`from decimal import Decimal, ROUND_HALF_UP, getcontext
+
+print(0.1 + 0.2 == 0.3)                        # False
+print(Decimal("0.1") + Decimal("0.2"))          # 0.3
+
+price = Decimal("19.99")
+total = price * 3
+print(total.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))   # 60.0
+
+getcontext().prec = 30
+print(Decimal(1) / Decimal(7))`,
+    },
+    {
+      id: 'kit-9', src: '6.3', title: 'locale modulu',
+      text: [
+        '`locale` ədəd, pul və tarixin yerli qaydalarla (min ayırıcısı, onluq vergül, valyuta) göstərilməsi üçündür. Mövcud lokalların adları əməliyyat sistemindən asılıdır, ona görə konkret ad (`"az_AZ"`) hər kompüterdə olmaya bilər, həmişə `try/except` ilə qoru.',
+        'Boş sətir `""` istifadəçinin sistem lokalını seçir.',
+      ],
+      code: String.raw`import locale
+
+try:
+    locale.setlocale(locale.LC_ALL, "")        # sistem lokalı
+except locale.Error:
+    print("Lokal tapılmadı, standart istifadə olunur")
+
+print(locale.format_string("%.2f", 1234567.891, grouping=True))
+print(locale.getlocale())`,
+    },
+    {
+      id: 'kit-10', src: '8.1', title: 'datetime modulu',
+      text: [
+        '`datetime` modulunun əsas siniflər: `date` (tarix), `time` (vaxt), `datetime` (hər ikisi). `datetime.now()` indiki anı, `date.today()` bu günü verir. Elementlərə `year`, `month`, `day`, `hour` və s. atributları ilə çıxırsan.',
+        'Tarixi sətirə `strftime(format)`, sətri tarixə `datetime.strptime(mətn, format)` çevirir. Tez-tez işlənən işarələr: `%d` gün, `%m` ay, `%Y` il, `%H` saat, `%M` dəqiqə, `%S` saniyə.',
+      ],
+      code: String.raw`from datetime import datetime, date
+
+now = datetime.now()
+print(now.year, now.month, now.day)
+print(now.strftime("%d.%m.%Y %H:%M"))
+
+d = datetime.strptime("15.03.2026 14:30", "%d.%m.%Y %H:%M")
+print(d, d.hour)
+
+print(date.today(), date(2026, 5, 28).isoformat())    # 2026-05-28`,
+    },
+    {
+      id: 'kit-11', src: '8.2', title: 'Tarixlər üzərində əməliyyatlar',
+      text: [
+        'İki tarixin fərqi `timedelta` obyektidir (`days`, `seconds`). Tarixə `timedelta` əlavə edib çıxmaqla gələcək və keçmiş tarixi tapırsan. Tarixlər `<`, `>`, `==` ilə müqayisə olunur.',
+        '`weekday()` həftənin gününü verir (0 bazar ertəsi, 6 bazar), `replace()` tarixin bir hissəsini dəyişir, `fromisoformat()` ISO formatlı sətri oxuyur.',
+      ],
+      code: String.raw`from datetime import date, datetime, timedelta
+
+start = date(2026, 9, 15)
+exam = date(2026, 12, 1)
+print((exam - start).days, "gün qalıb")           # 77 gün qalıb
+
+print(start + timedelta(days=30))                  # 2026-10-15
+print(start.weekday(), start < exam)               # 1 True
+
+moment = datetime.fromisoformat("2026-05-28T09:30:00")
+print(moment + timedelta(hours=5, minutes=15))
+print(start.replace(day=1))                        # 2026-09-01`,
+    },
+    {
+      id: 'kit-12', src: '6.7', title: 'timeit modulu',
+      text: [
+        'Kodun nə qədər sürətli işlədiyini ölçmək üçün `timeit` modulu kodu çox dəfə təkrarlayıb orta vaxtı verir, tək ölçmənin təsadüfi dəyişmələrindən qaçırsan. `timeit.timeit(kod, number=...)` ümumi saniyəni qaytarır.',
+        'Eyni nəticəni verən iki həlli müqayisə etmək üçün əladır. Komanda sətrində `python -m timeit "kod"` yazılışı da işləyir.',
+      ],
+      code: String.raw`import timeit
+
+a = timeit.timeit("sum([x * x for x in range(1000)])", number=2000)
+b = timeit.timeit("sum(x * x for x in range(1000))", number=2000)
+print(f"siyahı: {a:.3f} san, generator: {b:.3f} san")
+
+# komanda sətrində:
+# python -m timeit "'-'.join(str(n) for n in range(100))"`,
+    },
+    {
+      id: 'kit-13', src: '6.11', title: 'pdb modulu və proqramın sazlanması',
+      text: [
+        '`pdb` Python-un daxili debaqeridir: proqramı istədiyin yerdə dayandırıb dəyişənlərə baxmağa və addım-addım gəzməyə imkan verir. Kodda dayanacaq qoymaq üçün `breakpoint()` yaz, və ya proqramı `python -m pdb fayl.py` ilə işə sal.',
+        'Əsas əmrlər: `n` (növbəti sətir), `s` (funksiyaya gir), `c` (davam et), `p ifadə` (dəyəri çap et), `l` (kodu göstər), `q` (çıx).',
+      ],
+      code: String.raw`def average(nums):
+    total = 0
+    for n in nums:
+        total += n
+    breakpoint()            # burada dayanır, p total, n ilə dəyərlərə bax
+    return total / len(nums)
+
+print(average([4, 8, 6]))`,
+    },
+    {
+      id: 'kit-14', src: '6.12', title: 'sched modulu: cədvəl üzrə əməllər',
+      text: [
+        '`sched.scheduler` əməliyyatları gələcək vaxt üçün planlaşdırır: `enter(gecikmə, prioritet, funksiya, argumentlər)` planlaşdırır, `run()` isə növbəni icra edir və bütün əməliyyatlar bitənə qədər **bloklayır**. `cancel()` planlaşdırılanı ləğv edir.',
+        'Sadə təkrarlanan işlər üçün kifayətdir. Mürəkkəb cədvəllər (cron kimi) üçün üçüncü tərəf kitabxanaları və ya sistemin cron/Task Scheduler alətləri istifadə olunur.',
+      ],
+      code: String.raw`import sched
+import time
+
+s = sched.scheduler(time.time, time.sleep)
+
+def say(text):
+    print(time.strftime("%H:%M:%S"), text)
+
+s.enter(1, 1, say, ("1 saniyədən sonra",))
+s.enter(3, 1, say, ("3 saniyədən sonra",))
+event = s.enter(10, 1, say, ("bu işləməyəcək",))
+s.cancel(event)
+
+s.run()`,
+    },
+  ],
+});
+
+/* Python bölməsinin dərsləri, 5-ci hissə: obyekt yönümlü proqramlaşdırma, pattern matching, paralellik və asinxronluq. */
+PY_CHAPTERS.push({
+  id: 'oop',
+  title: 'Obyekt yönümlü proqramlaşdırma',
+  blurb: 'Siniflər, miras, property, operator yükləmə, abstrakt siniflər və dataclass.',
+  lessons: [
+    {
+      id: 'oop-1', src: '7.1', title: 'Siniflər və obyektlər',
+      text: [
+        'Sinif obyektlərin layihəsidir: hansı məlumatı (**atributlar**) saxladığını və nə edə bildiyini (**metodlar**) təsvir edir. Sinifdən yaradılan hər obyekt (nümunə) öz atributlarına malikdir.',
+        '`__init__` obyekt yaradılanda avtomatik çağırılır və başlanğıc dəyərləri təyin edir. Metodun birinci parametri `self` həmin obyektin özüdür: onun vasitəsilə atributlara çıxırsan. Sinif adı `PascalCase` ilə yazılır.',
+      ],
+      code: String.raw`class Student:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+        self.scores = []
+
+    def add_score(self, score):
+        self.scores.append(score)
+
+    def average(self):
+        return sum(self.scores) / len(self.scores) if self.scores else 0
+
+leyla = Student("Leyla", 9)
+leyla.add_score(90)
+leyla.add_score(84)
+print(leyla.name, leyla.average())     # Leyla 87.0
+
+kamran = Student("Kamran", 10)         # ayrıca obyekt, öz atributları var
+print(kamran.scores)                   # []`,
+      task: 'Balansı olan `BankAccount` sinfi yaz: `deposit(x)` və `withdraw(x)` metodları, balans mənfi olmasın.',
+      answer: String.raw`class BankAccount:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount > self.balance:
+            raise ValueError("Balans kifayət etmir")
+        self.balance -= amount
+
+acc = BankAccount(100)
+acc.withdraw(30)
+print(acc.balance)   # 70`,
+    },
+    {
+      id: 'oop-2', src: '7.2', title: 'İnkapsulyasiya, atributlar və property',
+      text: [
+        'İnkapsulyasiya məlumatı və onunla işləyən kodu bir yerdə saxlamaq, daxili detalları gizlətməkdir. Python-da gizlətmə **razılaşma** ilə aparılır: `_ad` «daxili istifadə üçündür» deməkdir, `__ad` isə adı dəyişdirərək (name mangling) kənardan təsadüfi çıxışı çətinləşdirir.',
+        '`@property` metodu atribut kimi oxunur və dəyər yoxlaması əlavə etməyə imkan verir. `@ad.setter` yazma zamanı yoxlama aparır. Beləliklə atribut sonradan hesablanan olsa da çağıran kod dəyişmir.',
+      ],
+      code: String.raw`class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius          # setter işləyir
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value < -273.15:
+            raise ValueError("Mütləq sıfırdan aşağı ola bilməz")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self):               # hesablanan atribut
+        return self._celsius * 9 / 5 + 32
+
+t = Temperature(25)
+print(t.celsius, t.fahrenheit)          # 25 77.0
+t.celsius = 30
+# t.celsius = -500   ->  ValueError`,
+    },
+    {
+      id: 'oop-3', src: '7.3', title: 'Miras',
+      text: [
+        'Miras yeni sinfin mövcud sinfin atributlarını və metodlarını götürməsidir: `class Uşaq(Valideyn):`. Ortaq məntiq baza sinifdə, fərqli hissə törəmə sinifdə yazılır. Baza sinfin `__init__`-ini `super().__init__(...)` ilə çağırırsan.',
+        '`isinstance(obj, Sinif)` obyektin sinifini (və ya onun törəməsini), `issubclass` isə siniflər arasındakı əlaqəni yoxlayır. Python-da bir neçə baza sinifdən də miras almaq olur, metodun axtarış sırası `Sinif.__mro__`-da görünür.',
+      ],
+      code: String.raw`class Person:
+    def __init__(self, name):
+        self.name = name
+
+    def introduce(self):
+        return f"Mən {self.name}"
+
+class Teacher(Person):
+    def __init__(self, name, subject):
+        super().__init__(name)
+        self.subject = subject
+
+t = Teacher("Aydın", "informatika")
+print(t.introduce(), t.subject)
+print(isinstance(t, Person), issubclass(Teacher, Person))   # True True`,
+    },
+    {
+      id: 'oop-4', src: '7.4', title: 'Baza sinfin funksionallığının əvəzlənməsi',
+      text: [
+        'Törəmə sinif baza sinifdəki metodu eyni adla yenidən yazaraq **əvəz edə** bilər (override). Lazım olsa köhnə davranışı `super().metod()` ilə çağırıb üzərinə əlavə edirsən.',
+        'Bu, **polimorfizmin** əsasıdır: müxtəlif siniflərin obyektləri eyni adlı metodla çağırılır, hər biri öz qaydasında cavab verir. Çağıran kod konkret sinfi bilmək məcburiyyətində deyil.',
+      ],
+      code: String.raw`class Animal:
+    def speak(self):
+        return "..."
+
+class Dog(Animal):
+    def speak(self):
+        return "Hav"
+
+class Cat(Animal):
+    def speak(self):
+        return "Miyav"
+
+class Puppy(Dog):
+    def speak(self):
+        return super().speak() + " (zəif səslə)"
+
+for pet in [Dog(), Cat(), Puppy(), Animal()]:
+    print(type(pet).__name__, pet.speak())`,
+    },
+    {
+      id: 'oop-5', src: '7.6', title: 'Sinif atributları və statik metodlar',
+      text: [
+        'Sinfin özünə aid atribut (bütün obyektlər üçün ortaq) metodların xaricində yazılır. `@classmethod` birinci parametr kimi obyekti yox, **sinfi** (`cls`) alır və çox vaxt alternativ konstruktor kimi işlədilir. `@staticmethod` isə nə obyekti, nə sinfi alır, sadəcə sinfə aid köməkçi funksiyadır.',
+      ],
+      code: String.raw`class Circle:
+    count = 0                      # sinif atributu, ortaq sayğac
+    PI = 3.14159
+
+    def __init__(self, radius):
+        self.radius = radius
+        Circle.count += 1
+
+    @classmethod
+    def from_diameter(cls, d):     # alternativ konstruktor
+        return cls(d / 2)
+
+    @staticmethod
+    def is_valid(radius):
+        return radius > 0
+
+    def area(self):
+        return Circle.PI * self.radius ** 2
+
+a = Circle(2)
+b = Circle.from_diameter(10)
+print(Circle.count, b.radius, Circle.is_valid(-1))   # 2 5.0 False`,
+    },
+    {
+      id: 'oop-6', src: '7.5', title: 'object sinfi və obyektin sətir təsviri',
+      text: [
+        'Python-da bütün siniflər gizli şəkildə `object` sinfindən miras alır. Obyekti `print` ilə çap edəndə standart olaraq anlaşılmaz `<Sinif object at 0x...>` görünür. Bunu dəyişmək üçün iki xüsusi metod var: `__str__` (istifadəçi üçün oxunaqlı mətn) və `__repr__` (proqramçı üçün dəqiq təsvir, sazlamada görünür).',
+        '`__eq__` iki obyektin bərabərliyini təyin edir. Ona uyğun `__hash__` də yazmasan, obyekt çoxluqda və lüğət açarında işlənə bilməz.',
+      ],
+      code: String.raw`class Point:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __repr__(self):
+        return f"Point({self.x}, {self.y})"
+
+    def __str__(self):
+        return f"({self.x}; {self.y})"
+
+    def __eq__(self, other):
+        return isinstance(other, Point) and (self.x, self.y) == (other.x, other.y)
+
+    def __hash__(self):
+        return hash((self.x, self.y))
+
+p = Point(1, 2)
+print(p)                    # (1; 2)
+print([p], repr(p))         # [Point(1, 2)] Point(1, 2)
+print(p == Point(1, 2), len({p, Point(1, 2)}))   # True 1`,
+    },
+    {
+      id: 'oop-7', src: '7.7', title: 'Operatorların yüklənməsi',
+      text: [
+        '`__add__`, `__sub__`, `__mul__` kimi xüsusi metodlar sənin siniflərində `+`, `-`, `*` operatorlarının necə işləyəcəyini təyin edir. Müqayisə üçün `__eq__`, `__lt__`, `__gt__`, ölçü üçün `__len__`, indeks üçün `__getitem__`, `bool()` üçün `__bool__` var.',
+        'Operatoru yalnız mənası aydın olanda yüklə (vektor toplanması, pul cəmi). Yoxsa kodu oxumaq çətinləşir.',
+      ],
+      code: String.raw`class Vector:
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __mul__(self, k):
+        return Vector(self.x * k, self.y * k)
+
+    def __abs__(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+    def __repr__(self):
+        return f"Vector({self.x}, {self.y})"
+
+a, b = Vector(1, 2), Vector(3, 4)
+print(a + b, a * 3, abs(b))      # Vector(4, 6) Vector(3, 6) 5.0`,
+    },
+    {
+      id: 'oop-8', src: '7.8', title: 'Abstrakt siniflər və metodlar',
+      text: [
+        'Abstrakt sinif yalnız baza kimi xidmət edir və **tam təyin olunmayıb**: onun abstrakt metodlarını bütün törəmə siniflər yazmağa borcludur. Bu, bütün siniflərin eyni «müqaviləyə» uyğun gəlməsini təmin edir. `abc.ABC` sinfindən miras alınır, metod `@abstractmethod` ilə işarələnir.',
+        'Abstrakt sinifdən obyekt yaratmaq mümkün deyil (`TypeError`), abstrakt metodların hamısını yazmayan törəmə sinifdən də.',
+      ],
+      code: String.raw`from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self):
+        ...
+
+class Rectangle(Shape):
+    def __init__(self, w, h):
+        self.w, self.h = w, h
+
+    def area(self):
+        return self.w * self.h
+
+class Square(Shape):
+    pass                           # area() yoxdur
+
+print(Rectangle(3, 4).area())      # 12
+# Shape()    ->  TypeError
+# Square()   ->  TypeError: abstrakt metod yazılmayıb`,
+    },
+    {
+      id: 'oop-9', src: '6.5', title: 'dataclasses modulu və data-siniflər',
+      text: [
+        '`@dataclass` dekoratoru yalnız məlumat saxlayan siniflər üçün `__init__`, `__repr__` və `__eq__` metodlarını **avtomatik** yazır. Sahələr tip qeydləri ilə elan olunur, susmaya görə dəyər də verilə bilər.',
+        'Dəyişkən susmaya görə dəyər (siyahı) üçün `field(default_factory=list)` yaz. `frozen=True` obyekti dəyişməz edir, `order=True` müqayisəni əlavə edir, `asdict()` obyekti lüğətə çevirir.',
+      ],
+      code: String.raw`from dataclasses import dataclass, field, asdict
+
+@dataclass(order=True)
+class Student:
+    name: str
+    grade: int = 9
+    scores: list = field(default_factory=list)
+
+a = Student("Leyla", 9, [90, 85])
+b = Student("Kamran")
+print(a)                       # Student(name='Leyla', grade=9, scores=[90, 85])
+print(a == Student("Leyla", 9, [90, 85]))     # True
+print(asdict(b))
+print(sorted([a, b]))          # ad üzrə sıralanır`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'match',
+  title: 'Pattern matching (match konstruksiyası)',
+  blurb: 'Python 3.10-dan gələn güclü seçim konstruksiyası: dəyər, kortej, siyahı, lüğət və sinif şablonları.',
+  lessons: [
+    {
+      id: 'match-1', src: '2.13', title: 'match konstruksiyası',
+      text: [
+        '`match` ifadənin dəyərini ardıcıl `case` şablonları ilə müqayisə edir və ilk uyğun gələn blok icra olunur. Başqa dillərin `switch`-indən fərqli olaraq burada **şablon** yazılır, yalnız bərabərlik yox. Python 3.10 və yuxarı versiyada işləyir.',
+        '`|` ilə bir neçə dəyər birləşdirilir, `_` isə «istənilən başqa halı» tutur və adətən sonda yazılır.',
+      ],
+      code: String.raw`def describe(code):
+    match code:
+        case 200:
+            return "OK"
+        case 301 | 302:
+            return "yönləndirmə"
+        case 404:
+            return "tapılmadı"
+        case _:
+            return "naməlum"
+
+print(describe(302), describe(404), describe(999))`,
+    },
+    {
+      id: 'match-2', src: '2.22', title: 'Kortejlər pattern matching-də',
+      text: [
+        'Kortej şablonu elementlərin sayına və dəyərinə görə uyğunluğu yoxlayır və uyğun gələndə elementləri dəyişənlərə bağlayır. Sabit dəyər (`0`) yoxlama, ad (`x`) isə bağlama rolunu oynayır.',
+      ],
+      code: String.raw`def locate(point):
+    match point:
+        case (0, 0):
+            return "mərkəz"
+        case (x, 0):
+            return f"X oxunda, x={x}"
+        case (0, y):
+            return f"Y oxunda, y={y}"
+        case (x, y):
+            return f"nöqtə {x}, {y}"
+
+print(locate((0, 0)), locate((5, 0)), locate((2, 3)))`,
+    },
+    {
+      id: 'match-3', src: '2.23', title: 'Siyahılar (massivlər) pattern matching-də',
+      text: [
+        'Siyahı şablonu `[a, b]` kimi yazılır və ardıcıllıqların uzunluğuna baxır. `*qalan` ulduzlu ad artıq elementləri tutur, `[]` isə boş siyahıdır. Sətirlər ardıcıllıq sayılsa da `match`-də siyahı şablonu ilə uyğun gəlmir.',
+      ],
+      code: String.raw`def check(items):
+    match items:
+        case []:
+            return "boşdur"
+        case [one]:
+            return f"bir element: {one}"
+        case [first, second]:
+            return f"iki element: {first}, {second}"
+        case [first, *others]:
+            return f"{first} və daha {len(others)} element"
+
+for data in ([], [7], [1, 2], [5, 6, 7, 8]):
+    print(check(data))`,
+    },
+    {
+      id: 'match-4', src: '2.24', title: 'Lüğətlər pattern matching-də',
+      text: [
+        'Lüğət şablonu `{"açar": şablon}` kimi yazılır və lüğətdə **həmin açarların olub-olmadığını** yoxlayır, əlavə açarlar uyğunluğu pozmur. Dəyər yerinə ad yazsan, dəyər həmin adda dəyişənə bağlanır. Qalan açarları `**rest` ilə götürmək olar.',
+      ],
+      code: String.raw`def handle(event):
+    match event:
+        case {"type": "click", "x": x, "y": y}:
+            return f"klik ({x}, {y})"
+        case {"type": "key", "value": value}:
+            return f"düymə {value}"
+        case {"type": t}:
+            return f"naməlum hadisə: {t}"
+
+print(handle({"type": "click", "x": 3, "y": 8, "button": "sol"}))
+print(handle({"type": "key", "value": "A"}))
+print(handle({"type": "scroll"}))`,
+    },
+    {
+      id: 'match-5', src: '2.25', title: 'Siniflər pattern matching-də',
+      text: [
+        'Sinif şablonu `Sinif(atribut=şablon)` formasındadır: əvvəl obyektin sinfini, sonra göstərilən atributları yoxlayır. Mövqeli yazılış (`Point(0, 0)`) üçün sinifdə `__match_args__` olmalıdır, `@dataclass` onu avtomatik yaradır.',
+      ],
+      code: String.raw`from dataclasses import dataclass
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+@dataclass
+class Circle:
+    center: Point
+    radius: int
+
+def info(shape):
+    match shape:
+        case Point(x=0, y=0):
+            return "koordinat başlanğıcı"
+        case Point(x, y):
+            return f"nöqtə ({x}, {y})"
+        case Circle(center=Point(0, 0), radius=r):
+            return f"mərkəzi başlanğıcda olan çevrə, r={r}"
+        case _:
+            return "bilinməyən fiqur"
+
+print(info(Point(0, 0)), info(Point(2, 5)), info(Circle(Point(0, 0), 4)))`,
+    },
+    {
+      id: 'match-6', src: '2.26', title: 'Guard (şablona əlavə şərt)',
+      text: [
+        'Şablon uyğun gələndən sonra `case şablon if şərt:` ilə **əlavə şərt** yoxlaya bilərsən. Şərt `False` olsa, Python növbəti `case`-ə keçir. Beləliklə şablon strukturu, `if` isə dəyəri yoxlayır.',
+      ],
+      code: String.raw`def sign(n):
+    match n:
+        case 0:
+            return "sıfır"
+        case x if x > 0:
+            return "müsbət"
+        case _:
+            return "mənfi"
+
+def triangle(point):
+    match point:
+        case (x, y) if x == y:
+            return "diaqonalda"
+        case (x, y) if x > y:
+            return "aşağıda"
+        case _:
+            return "yuxarıda"
+
+print(sign(5), sign(-2), sign(0), triangle((3, 3)))`,
+    },
+    {
+      id: 'match-7', src: '2.27', title: 'Ləqəblərin təyini və AS şablonu',
+      text: [
+        '`as ad` şablonun uyğun gələn **bütöv** hissəsini dəyişənə bağlayır. Şablon mürəkkəb olanda həm hissələrə, həm də bütövə ehtiyac olarsa faydalıdır. `|` ilə birləşdirilmiş seçimlərdə hansının uyğun gəldiyini də bununla tuturuq.',
+      ],
+      code: String.raw`def process(data):
+    match data:
+        case (x, y) as pair:
+            return f"cüt {pair}, cəmi {x + y}"
+        case 1 | 2 | 3 as small:
+            return f"kiçik ədəd {small}"
+        case [("a" | "b") as letter, *_]:
+            return f"siyahı {letter} ilə başlayır"
+        case _:
+            return "başqa"
+
+print(process((4, 5)), process(2), process(["b", 1, 2]))`,
+    },
+  ],
+});
+
+PY_CHAPTERS.push({
+  id: 'paralel',
+  title: 'Paralellik və asinxronluq',
+  blurb: 'Axınlar, proseslər və asyncio: eyni anda bir neçə işi necə görmək olar.',
+  lessons: [
+    {
+      id: 'par-1', src: '10.1', title: 'Çoxaxınlılıq. Thread və axınların yaradılması',
+      text: [
+        'Axın (thread) proqramın daxilində ayrıca icra xəttidir. `threading.Thread(target=funksiya, args=(...))` axını yaradır, `start()` işə salır, `join()` bitməsini gözləyir. Axınlar eyni yaddaşı paylaşır.',
+        'CPython-da **GIL** (Global Interpreter Lock) eyni anda yalnız bir axının Python kodunu icra etməsinə icazə verir. Ona görə axınlar **gözləmə ilə bağlı** işlərdə (şəbəkə, fayl, `sleep`) sürətləndirir, amma ağır hesablamada yox.',
+      ],
+      code: String.raw`import threading
+import time
+
+def download(name, seconds):
+    print(name, "başladı")
+    time.sleep(seconds)            # gözləmə simulyasiyası
+    print(name, "bitdi")
+
+threads = [
+    threading.Thread(target=download, args=("fayl-1", 2)),
+    threading.Thread(target=download, args=("fayl-2", 2)),
+]
+start = time.perf_counter()
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(f"cəmi {time.perf_counter() - start:.1f} san")   # ~2 san (4 yox)`,
+    },
+    {
+      id: 'par-2', src: '10.2', title: 'Axınların sinxronizasiyası və Lock',
+      text: [
+        'Bir neçə axın eyni dəyişəni eyni anda dəyişəndə **yarış vəziyyəti** (race condition) yaranır və nəticə təsadüfi olur. `threading.Lock` bir anda yalnız bir axının kritik hissəni icra etməsini təmin edir. `with lock:` yazılışı kilidi götürür və blokdan çıxanda avtomatik buraxır.',
+        'Kilidlərdən çox istifadə proqramı yavaşladır və **ölü kilidə** (deadlock) səbəb ola bilər. Mümkünsə axınlar arasında yaddaş paylaşmaqdansa `queue.Queue` ilə məlumat ötür.',
+      ],
+      code: String.raw`import threading
+
+counter = 0
+lock = threading.Lock()
+
+def increase(times):
+    global counter
+    for _ in range(times):
+        with lock:                 # kilidsiz nəticə təsadüfi ola bilər
+            counter += 1
+
+threads = [threading.Thread(target=increase, args=(100_000,)) for _ in range(4)]
+for t in threads:
+    t.start()
+for t in threads:
+    t.join()
+print(counter)                     # həmişə 400000`,
+    },
+    {
+      id: 'par-3', src: '10.3', title: 'Çoxprosessorluq. Proseslərin yaradılması və işə salınması',
+      text: [
+        '`multiprocessing` hər iş üçün **ayrıca proses** açır, hər prosesin öz yaddaşı və öz GIL-i var. Buna görə ağır hesablamanı (CPU-bound) bir neçə nüvədə həqiqətən paralel icra etmək olar.',
+        'Windows və macOS-da prosesləri yaradan kod mütləq `if __name__ == "__main__":` blokunda olmalıdır. Bir çox eyni işi paylamaq üçün `Pool.map` rahatdır.',
+      ],
+      code: String.raw`from multiprocessing import Pool, Process
+import os
+
+def heavy(n):
+    return sum(i * i for i in range(n))
+
+def report(name):
+    print(name, "proses nömrəsi", os.getpid())
+
+if __name__ == "__main__":
+    p = Process(target=report, args=("köməkçi",))
+    p.start()
+    p.join()
+
+    with Pool(4) as pool:
+        print(pool.map(heavy, [10**6, 2 * 10**6, 3 * 10**6, 4 * 10**6]))`,
+    },
+    {
+      id: 'par-4', src: '10.4', title: 'Proseslər arasında məlumat mübadiləsi',
+      text: [
+        'Proseslərin yaddaşı ayrı olduğundan dəyişən birbaşa paylaşılmır. Məlumat ötürmək üçün `multiprocessing.Queue` (növbə, ən sadə yol), `Value` və `Array` (paylaşılan yaddaş) və `Manager` (paylaşılan siyahı və lüğət) var.',
+      ],
+      code: String.raw`from multiprocessing import Process, Queue
+
+def worker(q, numbers):
+    for n in numbers:
+        q.put(n * n)
+    q.put(None)                       # bitdi siqnalı
+
+if __name__ == "__main__":
+    q = Queue()
+    p = Process(target=worker, args=(q, [1, 2, 3, 4]))
+    p.start()
+    while True:
+        item = q.get()
+        if item is None:
+            break
+        print("gəldi:", item)
+    p.join()`,
+    },
+    {
+      id: 'par-5', src: '10.5', title: 'Pipe kanalları',
+      text: [
+        '`Pipe()` iki proses arasında birbaşa **iki tərəfli** kanal yaradır: iki uc (`conn1`, `conn2`) qaytarır, bir uca `send()` ilə yazılan digərində `recv()` ilə oxunur. İki proses arasında sadə mübadilə üçün `Queue`-dan sürətlidir.',
+      ],
+      code: String.raw`from multiprocessing import Process, Pipe
+
+def child(conn):
+    request = conn.recv()
+    conn.send(request.upper())
+    conn.close()
+
+if __name__ == "__main__":
+    parent_conn, child_conn = Pipe()
+    p = Process(target=child, args=(child_conn,))
+    p.start()
+    parent_conn.send("salam")
+    print(parent_conn.recv())         # SALAM
+    p.join()`,
+    },
+    {
+      id: 'par-6', src: '10.6', title: 'Asinxronluq və asyncio paketi',
+      text: [
+        'Asinxron proqram **bir axında** işləyir, amma gözləmə zamanı başqa işə keçir. `async def` korutin yaradır, `await` isə gözləmə nöqtəsidir: hadisə dövrəsi (event loop) bu anda başqa korutini icra edir. Çoxlu şəbəkə sorğusu kimi gözləmə ilə bağlı işlərdə minlərlə tapşırıq az yaddaşla paralel gedir.',
+        '`asyncio.run()` əsas korutini başladır, `asyncio.gather()` bir neçə korutini eyni vaxtda işlədir. Hesablama əməliyyatı `await` olmadan dövrəni bloklayır.',
+      ],
+      code: String.raw`import asyncio
+import time
+
+async def fetch(name, seconds):
+    print(name, "başladı")
+    await asyncio.sleep(seconds)       # gözləyərkən başqa tapşırıq işləyir
+    print(name, "bitdi")
+    return name.upper()
+
+async def main():
+    start = time.perf_counter()
+    results = await asyncio.gather(
+        fetch("a", 2), fetch("b", 1), fetch("c", 2),
+    )
+    print(results, f"{time.perf_counter() - start:.1f} san")   # ~2 san
+
+asyncio.run(main())`,
+    },
+    {
+      id: 'par-7', src: '10.8', title: 'Çoxaxınlılıq, çoxprosessorluq və asinxronluq: müqayisə',
+      text: [
+        'Seçim işin növündən asılıdır. **Gözləmə ilə bağlı** işlər (şəbəkə, fayl, verilənlər bazası): çox sayda tapşırıq üçün `asyncio`, az saydakı və ya bloklayan kitabxanalar üçün `threading`. **Hesablama ilə bağlı** işlər: `multiprocessing`, çünki GIL axınları məhdudlaşdırır.',
+        'Ən rahat yol `concurrent.futures` modulundakı `ThreadPoolExecutor` və `ProcessPoolExecutor` sinifləridir: eyni interfeys, yalnız hovuzu dəyişirsən. Əvvəl işin yavaş yerini ölçmədən paralelliyə keçmə, çünki sadə həll çox vaxt kifayət edir.',
+      ],
+      code: String.raw`from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor
+import time
+
+def io_task(n):
+    time.sleep(1)                  # gözləmə
+    return n
+
+def cpu_task(n):
+    return sum(i * i for i in range(n))
+
+if __name__ == "__main__":
+    with ThreadPoolExecutor(max_workers=5) as pool:        # I/O üçün
+        print(list(pool.map(io_task, range(5))))           # ~1 san
+
+    with ProcessPoolExecutor() as pool:                    # CPU üçün
+        print(list(pool.map(cpu_task, [10**6] * 4)))`,
+    },
+  ],
+});
+
+(function () {
+  'use strict';
+
+  /* ---------- Köməkçilər ---------- */
+  function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  // `kod` -> <code>, **qalın** -> <strong>; əvvəlcə HTML qaçırılır, sonra işarələr çevrilir
+  function fmt(text) {
+    // Kod parçaları əvvəlcə kənara çıxarılır: içindəki ** (qüvvət operatoru) qalın mətn işarəsi ilə qarışmasın
+    const codes = [];
+    let s = escapeHtml(text).replace(/`([^`]+)`/g, (m, c) => { codes.push('<code>' + c + '</code>'); return '\u0000' + (codes.length - 1) + '\u0000'; });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return s.replace(/\u0000(\d+)\u0000/g, (m, i) => codes[+i]);
+  }
+  // Axtarış azərbaycan hərflərinə dözümlüdür: ə, ı, ş, ç, ğ, ö, ü -> latın qarşılığı
+  function fold(s) {
+    return String(s).toLowerCase().replace(/ə/g, 'e').replace(/ı/g, 'i').replace(/̇/g, '')
+      .replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ö/g, 'o').replace(/ü/g, 'u');
+  }
+
+  /* ---------- Python sintaksis rənglənməsi ---------- */
+  const KEYWORDS = 'False|None|True|and|as|assert|async|await|break|case|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|match|nonlocal|not|or|pass|raise|return|try|while|with|yield';
+  const BUILTINS = 'print|len|range|int|str|float|bool|list|dict|set|tuple|input|open|type|sum|min|max|abs|round|sorted|enumerate|zip|map|filter|isinstance|issubclass|super|object|bytes|repr|next|iter|hash|pow|divmod|bin|ord|chr|any|all|reversed|breakpoint|property|staticmethod|classmethod|Exception|ValueError|TypeError|KeyError|IndexError|ZeroDivisionError|FileNotFoundError';
+  const TOKEN = new RegExp([
+    '(#[^\\n]*)',                                                     // 1 şərh
+    '((?:[rRbBfFuU]{1,2})?(?:"""[\\s\\S]*?"""|\'\'\'[\\s\\S]*?\'\'\'))', // 2 üçqat dırnaq
+    '((?:[rRbBfFuU]{1,2})?(?:"(?:\\\\.|[^"\\\\\\n])*"|\'(?:\\\\.|[^\'\\\\\\n])*\'))', // 3 sətir
+    '(@[A-Za-z_][\\w.]*)',                                            // 4 dekorator
+    '(\\b0[bBxXoO][0-9a-fA-F_]+\\b|\\b\\d[\\d_]*(?:\\.\\d+)?(?:[eE][+-]?\\d+)?\\b)', // 5 ədəd
+    '((?<=\\bdef\\s|\\bclass\\s)[A-Za-z_]\\w*)',                        // 6 def/class adı
+    '(\\b(?:' + KEYWORDS + ')\\b)',                                   // 7 açar söz
+    '(\\b(?:' + BUILTINS + ')\\b)',                                   // 8 daxili ad
+  ].join('|'), 'g');
+  const CLASSES = ['cmt', 'str', 'str', 'dec', 'num', 'fn', 'kw', 'bi'];
+  function highlightPython(code) {
+    let out = '', last = 0, m;
+    TOKEN.lastIndex = 0;
+    while ((m = TOKEN.exec(code)) !== null) {
+      if (m[0] === '') { TOKEN.lastIndex++; continue; }
+      out += escapeHtml(code.slice(last, m.index));
+      for (let i = 0; i < CLASSES.length; i++) {
+        if (m[i + 1] !== undefined) { out += '<span class="' + CLASSES[i] + '">' + escapeHtml(m[0]) + '</span>'; break; }
+      }
+      last = TOKEN.lastIndex;
+    }
+    return out + escapeHtml(code.slice(last));
+  }
+
+  /* ---------- Vəziyyət: oxunmuş dərslər (istifadəçi üzrə, brauzerdə saxlanılır) ---------- */
+  function storageKey() {
+    try {
+      const u = window.parent && window.parent.AzcupAuth && window.parent.AzcupAuth.getUser();
+      return 'azcup-py-read:' + ((u && u.email) || 'anon');
+    } catch (e) { return 'azcup-py-read:anon'; }
+  }
+  let read = new Set();
+  try { read = new Set(JSON.parse(localStorage.getItem(storageKey()) || '[]')); } catch (e) { /* saxlama əlçatan deyil */ }
+  function saveRead() { try { localStorage.setItem(storageKey(), JSON.stringify(Array.from(read))); } catch (e) { /* məs. məxfi rejim */ } }
+
+  /* ---------- Məlumatı hazırla ---------- */
+  const chapters = PY_CHAPTERS.map((c, ci) => Object.assign({}, c, {
+    index: ci + 1,
+    lessons: c.lessons.map((l, li) => Object.assign({}, l, { num: (ci + 1) + '.' + (li + 1), chapterId: c.id, chapterTitle: c.title })),
+  }));
+  const all = [];
+  chapters.forEach(c => c.lessons.forEach(l => { l.hay = fold(l.title + ' ' + c.title + ' ' + (l.text || []).join(' ')); all.push(l); }));
+  const byId = {};
+  all.forEach(l => { byId[l.id] = l; });
+
+  const els = {
+    chapters: document.getElementById('chapters'), nav: document.getElementById('nav'),
+    progressText: document.getElementById('progressText'), progressFill: document.getElementById('progressFill'), progressBar: document.getElementById('progressBar'),
+    count: document.getElementById('count'), empty: document.getElementById('empty'), search: document.getElementById('search'),
+  };
+  document.getElementById('specChapters').textContent = chapters.length;
+  document.getElementById('specLessons').textContent = all.length;
+
+  const CHEVRON = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+
+  /* ---------- Render: fəsillər və dərs başlıqları (məzmun dərs açılanda qurulur) ---------- */
+  function renderShell() {
+    let navHtml = '<p class="nav-title">Fəsillər</p>';
+    let html = '';
+    chapters.forEach(c => {
+      navHtml += '<a href="#chap-' + c.id + '" data-chapter="' + c.id + '"><span class="n">' + c.index + '</span><span class="t">' + escapeHtml(c.title) + '</span><span class="c"></span></a>';
+      html += '<section class="chapter" id="chap-' + c.id + '" data-chapter="' + c.id + '">'
+        + '<h2><span class="num">' + c.index + '</span>' + escapeHtml(c.title) + '</h2>'
+        + '<p class="blurb">' + escapeHtml(c.blurb || '') + '</p>';
+      c.lessons.forEach(l => {
+        html += '<article class="lesson" id="lesson-' + l.id + '" data-id="' + l.id + '">'
+          + '<button type="button" class="lesson-head" aria-expanded="false" aria-controls="body-' + l.id + '">'
+          + '<span class="lesson-num">' + l.num + '</span>'
+          + '<span class="lesson-title">' + escapeHtml(l.title) + '</span>'
+          + (l.task ? '<span class="tag task">Tapşırıq</span>' : '')
+          + '<span class="tag read" hidden>Oxunub</span>' + CHEVRON + '</button>'
+          + '<div class="lesson-body" id="body-' + l.id + '" role="region"></div></article>';
+      });
+      html += '</section>';
+    });
+    els.nav.innerHTML = navHtml;
+    els.chapters.innerHTML = html;
+  }
+
+  function codeBlock(code, lang) {
+    const isShell = lang === 'shell';
+    return '<figure class="code" style="margin:14px 0;"><div class="code-head"><span class="code-lang">' + (isShell ? 'Komanda sətri' : 'Python') + '</span>'
+      + '<button type="button" class="copy" aria-label="Kodu kopyala">Kopyala</button></div>'
+      + '<pre><code>' + (isShell ? escapeHtml(code) : highlightPython(code)) + '</code></pre></figure>';
+  }
+
+  function buildBody(l) {
+    let h = '<div class="lesson-text">' + (l.text || []).map(p => '<p>' + fmt(p) + '</p>').join('') + '</div>';
+    if (l.code) h += codeBlock(l.code, l.lang);
+    if (l.tip) h += '<aside class="tip"><b>Qeyd.</b> ' + fmt(l.tip) + '</aside>';
+    if (l.task) {
+      h += '<div class="task"><h4>Tapşırıq</h4><p>' + fmt(l.task) + '</p>'
+        + (l.answer ? '<details><summary>Cavaba bax</summary>' + codeBlock(l.answer) + '</details>' : '') + '</div>';
+    }
+    h += '<div class="lesson-foot">'
+      + '<button type="button" class="btn done-btn" aria-pressed="false">Oxudum</button>'
+      + '<button type="button" class="btn ghost next-btn">Növbəti dərs</button>'
+      + '<a class="src" href="https://metanit.com/python/tutorial/' + encodeURIComponent(l.src) + '.php" target="_blank" rel="noopener noreferrer">Metanit-də oxu (rus dilində) ↗</a>'
+      + '</div>';
+    return h;
+  }
+
+  /* ---------- Vəziyyətin görünüşə tətbiqi ---------- */
+  function updateProgress() {
+    const done = all.filter(l => read.has(l.id)).length;
+    const pct = all.length ? Math.round(done * 100 / all.length) : 0;
+    els.progressText.textContent = done + ' / ' + all.length + ' dərs oxunub';
+    els.progressFill.style.width = pct + '%';
+    els.progressBar.setAttribute('aria-valuenow', String(pct));
+    chapters.forEach(c => {
+      const d = c.lessons.filter(l => read.has(l.id)).length;
+      const a = els.nav.querySelector('a[data-chapter="' + c.id + '"]');
+      if (!a) return;
+      a.querySelector('.c').textContent = d + '/' + c.lessons.length;
+      a.classList.toggle('done', d === c.lessons.length);
+    });
+  }
+  function paintLesson(id) {
+    const card = document.getElementById('lesson-' + id);
+    if (!card) return;
+    const isRead = read.has(id);
+    card.classList.toggle('is-read', isRead);
+    card.querySelector('.tag.read').hidden = !isRead;
+    const btn = card.querySelector('.done-btn');
+    if (btn) { btn.setAttribute('aria-pressed', isRead ? 'true' : 'false'); btn.textContent = isRead ? '✓ Oxunub' : 'Oxudum'; }
+  }
+
+  /* ---------- Açma / bağlama ---------- */
+  function setOpen(card, open) {
+    const id = card.getAttribute('data-id');
+    if (open && !card.dataset.built) {
+      card.querySelector('.lesson-body').innerHTML = buildBody(byId[id]);
+      card.dataset.built = '1';
+      paintLesson(id);
+    }
+    card.classList.toggle('open', open);
+    card.querySelector('.lesson-head').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  function openLesson(id, scroll) {
+    const card = document.getElementById('lesson-' + id);
+    if (!card) return;
+    if (card.hidden) { clearFilters(); }
+    setOpen(card, true);
+    if (scroll) card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  /* ---------- Süzgəc və axtarış ---------- */
+  const state = { filter: 'all', query: '' };
+  function matches(l) {
+    if (state.filter === 'unread' && read.has(l.id)) return false;
+    if (state.filter === 'read' && !read.has(l.id)) return false;
+    if (state.filter === 'task' && !l.task) return false;
+    const words = fold(state.query).split(/\s+/).filter(Boolean);
+    return words.every(w => l.hay.indexOf(w) !== -1);
+  }
+  function applyFilter() {
+    let shown = 0;
+    chapters.forEach(c => {
+      let any = false;
+      c.lessons.forEach(l => {
+        const ok = matches(l);
+        document.getElementById('lesson-' + l.id).hidden = !ok;
+        if (ok) { any = true; shown++; }
+      });
+      const sec = document.getElementById('chap-' + c.id);
+      sec.hidden = !any;
+    });
+    const filtering = state.filter !== 'all' || state.query.trim() !== '';
+    els.count.textContent = filtering ? shown + ' dərs tapıldı' : '';
+    els.empty.classList.toggle('show', shown === 0);
+  }
+  function clearFilters() {
+    state.filter = 'all'; state.query = ''; els.search.value = '';
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c.getAttribute('data-filter') === 'all' ? 'true' : 'false'));
+    applyFilter();
+  }
+
+  /* ---------- Hadisələr ---------- */
+  function copyText(text) {
+    const done = ok => {
+      const ui = window.AzcupUI;
+      if (ui) ui.toast(ok ? 'Kod kopyalandı' : 'Kopyalamaq mümkün olmadı.', ok ? 'success' : 'error', { duration: 2200 });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => done(true), () => done(false));
+      return;
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); document.body.removeChild(ta); done(!!ok);
+    } catch (e) { done(false); }
+  }
+
+  els.chapters.addEventListener('click', e => {
+    const head = e.target.closest('.lesson-head');
+    if (head) { const card = head.closest('.lesson'); setOpen(card, !card.classList.contains('open')); return; }
+    const copyBtn = e.target.closest('.copy');
+    if (copyBtn) { copyText(copyBtn.closest('.code').querySelector('pre').textContent); return; }
+    const done = e.target.closest('.done-btn');
+    if (done) {
+      const id = done.closest('.lesson').getAttribute('data-id');
+      if (read.has(id)) read.delete(id); else read.add(id);
+      saveRead(); paintLesson(id); updateProgress();
+      if (state.filter === 'unread' || state.filter === 'read') applyFilter();
+      return;
+    }
+    const next = e.target.closest('.next-btn');
+    if (next) {
+      const card = next.closest('.lesson');
+      const i = all.findIndex(l => l.id === card.getAttribute('data-id'));
+      for (let j = i + 1; j < all.length; j++) {
+        const target = document.getElementById('lesson-' + all[j].id);
+        if (!target.hidden) { setOpen(card, false); openLesson(all[j].id, true); return; }
+      }
+      if (window.AzcupUI) window.AzcupUI.toast('Bu, sonuncu dərsdir. Əhsən!', 'success');
+    }
+  });
+
+  els.nav.addEventListener('click', e => {
+    const a = e.target.closest('a[data-chapter]');
+    if (!a) return;
+    e.preventDefault();
+    const sec = document.getElementById('chap-' + a.getAttribute('data-chapter'));
+    if (sec) sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
+
+  document.querySelectorAll('.chip').forEach(chip => chip.addEventListener('click', () => {
+    state.filter = chip.getAttribute('data-filter');
+    document.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'));
+    applyFilter();
+  }));
+  let searchTimer = null;
+  els.search.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.query = els.search.value; applyFilter(); }, 120);
+  });
+  document.getElementById('resetBtn').addEventListener('click', clearFilters);
+  document.getElementById('collapseBtn').addEventListener('click', () => {
+    document.querySelectorAll('.lesson.open').forEach(card => setOpen(card, false));
+  });
+  document.getElementById('continueBtn').addEventListener('click', () => {
+    const next = all.find(l => !read.has(l.id));
+    if (!next) { if (window.AzcupUI) window.AzcupUI.toast('Bütün dərsləri oxumusan. Təbrik edirəm!', 'success'); return; }
+    openLesson(next.id, true);
+  });
+
+  // Cari fəsil naviqasiyada vurğulanır
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        const id = en.target.getAttribute('data-chapter');
+        els.nav.querySelectorAll('a').forEach(a => a.classList.toggle('current', a.getAttribute('data-chapter') === id));
+      });
+    }, { rootMargin: '-15% 0px -70% 0px' });
+    document.querySelectorAll('.chapter').forEach(sec => io.observe(sec));
+  }
+
+  /* ---------- Başlanğıc ---------- */
+  if (!all.length) {
+    els.chapters.innerHTML = '<div class="empty show">Dərslər yüklənmədi.</div>';
+    return;
+  }
+  renderShell();
+  all.forEach(l => paintLesson(l.id));
+  updateProgress();
+})();
+</script>
+</body>
+</html>

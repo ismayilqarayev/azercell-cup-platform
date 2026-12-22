@@ -17,7 +17,7 @@ public class LiveSessionState {
     private final String code;
 
     // Müəllim panelindəki hazırkı kod mətni.
-    private String teacherCode = "";
+    private volatile String teacherCode = "";
 
     // Sessiyaya qoşulan HƏR şagirdin öz kodu — açar onun istifadəçi ID-sidir.
     // LinkedHashMap seçilib ki, müəllimin görəcəyi siyahıda şagirdlər QOŞULMA
@@ -27,7 +27,7 @@ public class LiveSessionState {
     // Son dəfə hər hansı tərəfin kodu yenilədiyi vaxt — köhnəlmiş
     // sessiyaları avtomatik təmizləmək üçün istifadə olunur (bax:
     // LiveSessionService.cleanupExpiredSessions).
-    private Instant lastActivity;
+    private volatile Instant lastActivity;
 
     // code sahəsini təyin edir, lastActivity-ni indiki vaxta bərabərləşdirir.
     public LiveSessionState(String code) {
@@ -58,7 +58,7 @@ public class LiveSessionState {
 
     // Bir şagirdin kodunu yeniləyir — həmin şagird hələ siyahıda yoxdursa
     // (sessiyaya İLK dəfə yazırsa), avtomatik əlavə olunur.
-    public void setStudentCode(Long studentId, String studentName, String sourceCode) {
+    public synchronized void setStudentCode(Long studentId, String studentName, String sourceCode) {
         StudentEntry entry = students.computeIfAbsent(studentId, id -> new StudentEntry(studentName));
         entry.setStudentName(studentName); // adı hər zaman ən son (JWT-dəki) dəyərə uyğunlaşdırır
         entry.setSourceCode(sourceCode);
@@ -68,7 +68,7 @@ public class LiveSessionState {
     // bu şagirdin çipini fərqləndirmək üçün istifadə olunur (bax:
     // LiveStudentCodeDto.needsHelp). Şagird hələ kod göndərməyibsə belə
     // (nəzəri cəhətdən) bayraqlaya bilsin deyə computeIfAbsent istifadə olunur.
-    public void setNeedsHelp(Long studentId, String studentName, boolean needsHelp) {
+    public synchronized void setNeedsHelp(Long studentId, String studentName, boolean needsHelp) {
         StudentEntry entry = students.computeIfAbsent(studentId, id -> new StudentEntry(studentName));
         entry.setStudentName(studentName);
         entry.setNeedsHelp(needsHelp);
@@ -77,15 +77,16 @@ public class LiveSessionState {
     // Şagirdin öz kodunu son dəfə icra etdiyi nəticənin statusunu (ACCEPTED,
     // COMPILE_ERROR və s.) saxlayır — müəllim panelindəki çipi rənglə
     // işarələmək üçün (bax: LiveStudentCodeDto.lastStatus).
-    public void setLastStatus(Long studentId, String studentName, SubmissionStatus status) {
+    public synchronized void setLastStatus(Long studentId, String studentName, SubmissionStatus status) {
         StudentEntry entry = students.computeIfAbsent(studentId, id -> new StudentEntry(studentName));
         entry.setStudentName(studentName);
         entry.setLastStatus(status);
     }
 
-    // Bütün qoşulmuş şagirdlərin xəritəsini qaytarır (id -> ad+kod).
-    public Map<Long, StudentEntry> getStudents() {
-        return students;
+    // Bütün qoşulmuş şagirdlərin xəritəsinin SURƏTİNİ qaytarır (id -> ad+kod): LinkedHashMap eyni anda yazılıb oxuna bilmir,
+    // müəllim isə siyahını şagirdlər yazdığı anda soruşur.
+    public synchronized Map<Long, StudentEntry> getStudents() {
+        return new LinkedHashMap<>(students);
     }
 
     // lastActivity sahəsinin dəyərini qaytarır.
@@ -96,14 +97,14 @@ public class LiveSessionState {
     // Bir şagirdin adı və hazırkı kodu — students xəritəsinin dəyəri.
     public static class StudentEntry {
 
-        private String studentName;
-        private String sourceCode = "";
+        private volatile String studentName;
+        private volatile String sourceCode = "";
         // Şagird "✋ Kömək istə" düyməsini basıbsa true — manual olaraq
         // şagird özü açıb-bağlayır (avtomatik təmizlənmir).
-        private boolean needsHelp = false;
+        private volatile boolean needsHelp = false;
         // Şagirdin son "İşə sal" nəticəsinin statusu (ACCEPTED, COMPILE_ERROR,
         // RUNTIME_ERROR, TIME_LIMIT_EXCEEDED) — hələ heç icra etməyibsə null.
-        private SubmissionStatus lastStatus;
+        private volatile SubmissionStatus lastStatus;
 
         public StudentEntry(String studentName) {
             this.studentName = studentName;

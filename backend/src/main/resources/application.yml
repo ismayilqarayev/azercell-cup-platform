@@ -12,22 +12,28 @@ spring:
     password: ${DB_PASSWORD:azcup}
   jpa:
     hibernate:
-      ddl-auto: update
+      # Sxemi yalnız Flyway dəyişir (resources/db/migration). Entity-lərlə uyğunluğu BackendApplicationTests (validate) yoxlayır.
+      ddl-auto: ${DDL_AUTO:none}
     open-in-view: false
     properties:
       hibernate:
         format_sql: false
+  flyway:
+    # Cədvəlləri artıq olan (əvvəl ddl-auto: update ilə qurulmuş) baza V1 kimi qeyd olunur, yalnız V2-dən sonrakılar işləyir.
+    baseline-on-migrate: true
+    baseline-version: 1
 
 app:
+  # Docker image-də true-dur (bax: Dockerfile): sirlər təyin olunmayıbsa tətbiq işə düşmür.
+  production: ${APP_PRODUCTION:false}
   jwt:
-    # No real secret here — set JWT_SECRET as an environment variable (see README/chat).
-    # This placeholder is obviously fake so it's safe to commit.
-    secret: ${JWT_SECRET:CHANGE-ME-set-JWT_SECRET-env-var-to-a-real-256-bit-random-value}
+    # Standart dəyər YOXDUR (repo açıqdır). Production-da boşdursa tətbiq başlamır, lokal işdə təsadüfi açar yaradılır (bax: JwtService).
+    secret: ${JWT_SECRET:}
     expiration-minutes: 720
   admin:
     email: ${ADMIN_EMAIL:admin@azcup.local}
-    # No real password here — set ADMIN_PASSWORD as an environment variable.
-    password: ${ADMIN_PASSWORD:CHANGE-ME-set-ADMIN_PASSWORD-env-var}
+    # Standart parol YOXDUR: production-da boşdursa və admin hələ yoxdursa tətbiq başlamır, lokal işdə təsadüfi parol jurnala yazılır.
+    password: ${ADMIN_PASSWORD:}
     full-name: "Ismayil Garayev"
   # Sui-istifadəyə qarşı limitlər (bax: RateLimitFilter, LoginThrottle). Sinif eyni məktəb IP-sindən girir — IP limitləri səxavətlidir.
   rate-limit:

@@ -1,5 +1,6 @@
 package az.azcup.backend.service;
 
+import az.azcup.backend.exception.ConflictException;
 import az.azcup.backend.dto.contest.ContestStatusEnum;
 import az.azcup.backend.dto.contest.ContestSubmissionResponse;
 import az.azcup.backend.entity.Contest;
@@ -19,10 +20,14 @@ import az.azcup.backend.repository.ContestSubmissionRepository;
 import az.azcup.backend.repository.ContestTestCaseRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 // Şagirdin yarış məsələsinə kod GÖNDƏRMƏSİ ilə bağlı biznes-məntiq —
 // SubmissionService-in (practice) yarış qarşılığı. Ən vacib fərq: burada
@@ -43,6 +48,8 @@ public class ContestSubmissionService {
     private final ContestSubmissionRepository contestSubmissionRepository;
     // Kodu compile edib BÜTÜN test hallarına qarşı icra etmək üçün.
     private final JudgeService judgeService;
+    // Yoxlamadan əvvəlki və sonrakı qısa tranzaksiyalar üçün (bax: submit).
+    private final TransactionTemplate transactionTemplate;
 
     // Spring tərəfindən inject olunan asılılıqları sahələrə təyin edir.
     public ContestSubmissionService(
@@ -50,20 +57,35 @@ public class ContestSubmissionService {
         ContestTestCaseRepository contestTestCaseRepository,
         ContestParticipantRepository contestParticipantRepository,
         ContestSubmissionRepository contestSubmissionRepository,
-        JudgeService judgeService
+        JudgeService judgeService,
+        PlatformTransactionManager transactionManager
     ) {
         this.contestProblemRepository = contestProblemRepository;
         this.contestTestCaseRepository = contestTestCaseRepository;
         this.contestParticipantRepository = contestParticipantRepository;
         this.contestSubmissionRepository = contestSubmissionRepository;
         this.judgeService = judgeService;
+        this.transactionTemplate = new TransactionTemplate(transactionManager);
     }
 
     // Kodu qəbul edir, BÜTÜN gizli test hallarına qarşı yoxlatdırır
     // (JudgeService.judgeMultiple) və nəticəni (uğurlu da olsa, uğursuz da)
     // DAİMİ olaraq bazaya yazır — SubmissionService.submit-dəki eyni prinsip.
-    @Transactional
+    //
+    // Metod BİLƏRƏKDƏN @Transactional deyil: yoxlama saniyələrlə (növbə ilə birlikdə 30+ san.) çəkə bilər və bu
+    // müddətdə baza bağlantısı tutulsaydı, yarışda bir neçə göndəriş bütün bağlantı hovuzunu (10) tükədərdi.
     public ContestSubmissionResponse submit(Long contestProblemId, User user, String sourceCode) {
+        PreparedSubmission prepared = transactionTemplate.execute(status -> prepare(contestProblemId, user));
+        MultiJudgeResult result = judgeService.judgeMultiple(sourceCode, prepared.testCases());
+        return transactionTemplate.execute(status -> saveResult(prepared, user, sourceCode, result));
+    }
+
+    // Yoxlamaya lazım olan hər şey — tranzaksiyadan kənarda istifadə olunur.
+    private record PreparedSubmission(Contest contest, ContestProblem contestProblem, List<TestCaseInput> testCases) {
+    }
+
+    // İcazə/status yoxlamaları və test hallarının oxunması.
+    private PreparedSubmission prepare(Long contestProblemId, User user) {
         if (user.getRole() != Role.STUDENT) {
             throw new ApiException(HttpStatus.FORBIDDEN, "Yalnız şagirdlər yarışa kod göndərə bilər");
         }
@@ -94,8 +116,17 @@ public class ContestSubmissionService {
             testCaseInputs.add(new TestCaseInput(tc.getOrderIndex(), tc.getInput(), tc.getExpectedOutput()));
         }
 
-        MultiJudgeResult result = judgeService.judgeMultiple(sourceCode, testCaseInputs);
+        // Test yoxdursa yoxlanacaq heç nə yoxdur: əks halda kompilyasiya olunan İSTƏNİLƏN kod "düzgün" sayılıb tam bal alardı.
+        if (testCaseInputs.isEmpty()) {
+            throw new ConflictException("Bu məsələyə hələ test əlavə olunmayıb, ona görə kod yoxlanıla bilmir. Müəlliminizə bildirin.");
+        }
 
+        return new PreparedSubmission(contest, contestProblem, testCaseInputs);
+    }
+
+    // Balı hesablayıb cəhdi bazaya yazır.
+    private ContestSubmissionResponse saveResult(PreparedSubmission prepared, User user, String sourceCode, MultiJudgeResult result) {
+        ContestProblem contestProblem = prepared.contestProblem();
         // "Hamısı ya heç nə" bal siyasəti: bu məsələ bu şagird tərəfindən
         // ARTIQ tam həll edilibsə (əvvəlki bir cəhddə bal qazanılıbsa),
         // yenidən düzgün göndərsə belə TƏKRAR bal verilmir — əks halda eyni
@@ -108,7 +139,7 @@ public class ContestSubmissionService {
         }
 
         ContestSubmission submission = new ContestSubmission();
-        submission.setContest(contest);
+        submission.setContest(prepared.contest());
         submission.setContestProblem(contestProblem);
         submission.setUser(user);
         submission.setSourceCode(sourceCode);
@@ -122,7 +153,7 @@ public class ContestSubmissionService {
         submission.setPointsAwarded(pointsAwarded);
         contestSubmissionRepository.save(submission);
 
-        return toResponse(submission);
+        return toResponse(submission, sampleOrders(contestProblem));
     }
 
     // Bu şagirdin bu yarış məsələsinə göndərdiyi bütün cəhdlərin tarixçəsi.
@@ -132,19 +163,41 @@ public class ContestSubmissionService {
             .orElseThrow(() -> new NotFoundException("Yarış məsələsi tapılmadı: " + contestProblemId));
         List<ContestSubmission> submissions =
             contestSubmissionRepository.findByUserAndContestProblemOrderBySubmittedAtDesc(user, contestProblem);
+        Set<Integer> sampleOrders = sampleOrders(contestProblem);
         List<ContestSubmissionResponse> result = new ArrayList<>();
         for (ContestSubmission s : submissions) {
-            result.add(toResponse(s));
+            result.add(toResponse(s, sampleOrders));
         }
         return result;
     }
 
     // ContestSubmission entity-sini API-ya göstərilən ContestSubmissionResponse DTO-suna çevirən köməkçi metod.
-    private ContestSubmissionResponse toResponse(ContestSubmission s) {
+    // Proqram öz girişini çap edə bilər, ona görə GİZLİ testdə uğursuz olan cəhdin stdout/stderr-i şagirdə qaytarılmır —
+    // əks halda gizli testlərin girişi sızardı. Kompilyasiya xətası (firstFailed == null) olduğu kimi göstərilir.
+    private ContestSubmissionResponse toResponse(ContestSubmission s, Set<Integer> sampleOrders) {
+        Integer failedOrder = s.getFirstFailedTestCaseOrder();
+        boolean showOutput = failedOrder == null || sampleOrders.contains(failedOrder);
         return new ContestSubmissionResponse(
             s.getId(), s.getContestProblem().getId(), s.getSourceCode(), s.getStatus(),
             s.getPassedTestCases(), s.getTotalTestCases(), s.getFirstFailedTestCaseOrder(),
-            s.getStdout(), s.getStderr(), s.getExecutionTimeMs(), s.getPointsAwarded(), s.getSubmittedAt()
+            showOutput ? s.getStdout() : "", showOutput ? s.getStderr() : "", s.getExecutionTimeMs(), s.getPointsAwarded(), s.getSubmittedAt()
         );
+    }
+
+    // Çıxışı şagirdə göstərilə bilən testlərin sıra nömrələri: yalnız İLK GİZLİ testdən ƏVVƏL işləyən nümunələr. Gizli testdən
+    // sonrakı nümunədə proqram gizli girişi (iş qovluğuna yazıb) çap edə bilərdi, ona görə onun çıxışı da göstərilmir.
+    private Set<Integer> sampleOrders(ContestProblem contestProblem) {
+        Set<Integer> samples = new HashSet<>();
+        int firstHidden = Integer.MAX_VALUE;
+        for (ContestTestCase tc : contestTestCaseRepository.findByContestProblemOrderByOrderIndexAsc(contestProblem)) {
+            if (tc.isHidden()) {
+                firstHidden = Math.min(firstHidden, tc.getOrderIndex());
+            } else {
+                samples.add(tc.getOrderIndex());
+            }
+        }
+        int limit = firstHidden;
+        samples.removeIf(order -> order >= limit);
+        return samples;
     }
 }

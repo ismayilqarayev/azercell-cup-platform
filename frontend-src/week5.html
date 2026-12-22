@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>05</span> — Test Vərəqi</h1>
-    <p>Mövzu: sətir emalı (substring, reverse, uzunluq, simvollara müraciət), sətirlərin müqayisəsi və birləşdirilməsi, sətri sözlərə/ədədlərə bölmək (split, stringstream), iki göstərici (two pointers) metodu. Aşağıdakı 100 məsələ yalnız Mövzu 5-in mövzularına əsaslanır.</p>
+    <p>Mövzu: sətir emalı (substring, reverse, uzunluq, simvollara müraciət), sətirlərin müqayisəsi və birləşdirilməsi, sətri sözlərə/ədədlərə bölmək (split, stringstream), iki göstərici (two pointers) metodu. Aşağıdakı 103 məsələ yalnız Mövzu 5-in mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2264,6 +2264,85 @@ int main(){
     }
     cout << (isPal ? "PALINDROM" : "PALINDROM DEYIL") << "\\n";
 }`},
+  {
+    title: "Köhnə lövhədəki söz",
+    difficulty: "mid",
+    tags: ["hekayə", "sətir", "iki göstərici"],
+    statement: "Arxeoloqlar qədim məbəddə daş lövhə tapıblar. Məbədin ustaları yalnız soldan və sağdan eyni oxunan sözlər yazırdılar. Lakin bir usta yorğun imiş və ola bilsin ki, sözə bir artıq hərf həkk edib.<br><br>Lövhədəki söz ustaların qaydasına uyğundurmu, yaxud ondan düz bir hərf silməklə uyğunlaşdırmaq olarmı?",
+    input: "Bir sətirdə kiçik latın hərflərindən ibarət söz (uzunluğu 1-dən 100000-ə qədər).",
+    output: "Söz palindromdursa və ya bir hərf silməklə palindrom olursa \"BELE\", əks halda \"XEYR\".",
+    example: {in:"masam", out:"BELE"},
+    approach: "İki göstərici ilə uclardan ortaya gedin. İlk uyğunsuzluqda artıq hərf ya soldakı, ya da sağdakıdır: hər iki halda qalan hissənin palindrom olduğunu bir dəfə yoxlamaq kifayətdir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+bool isPal(const string &s, int l, int r){
+    while (l < r) {
+        if (s[l] != s[r]) return false;
+        l++; r--;
+    }
+    return true;
+}
+
+int main(){
+    string s;
+    cin >> s;
+    int l = 0, r = (int)s.size() - 1;
+    while (l < r && s[l] == s[r]) { l++; r--; }
+
+    bool ok = l >= r || isPal(s, l + 1, r) || isPal(s, l, r - 1);
+    cout << (ok ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "Oğurlanmış boyunbağı",
+    difficulty: "mid",
+    tags: ["hekayə", "sətir", "fırlanma"],
+    statement: "Muzeydən muncuq boyunbağı oğurlanıb. Polis bazarda oxşar bir boyunbağı tapır. Kataloqda muncuqların rəngləri hərflərlə yazılıb, amma boyunbağı dairəvidir: yazını istənilən muncuqdan başlamaq olar. Üstəlik, boyunbağını tərsinə çevirəndə rənglər əks istiqamətdə oxunur.<br><br>Bazardakı boyunbağı muzeydəki ola bilərmi?",
+    input: "Birinci sətirdə kataloqdakı yazı, ikinci sətirdə bazardakı boyunbağının yazısı. Hər ikisi kiçik latın hərflərindən ibarətdir (uzunluq 1-dən 1000-ə qədər).",
+    output: "Eyni boyunbağı ola bilərsə \"BELE\", əks halda \"XEYR\".",
+    example: {in:"qamsa\nmaqas", out:"BELE"},
+    approach: "Uzunluqlar bərabər olmalıdır. Kataloq yazısını özünə birləşdirsəniz (s + s), onun bütün fırlanmaları alt-sətir kimi görünür. Bazardakı yazını və onun tərsini bu ikiqat sətirdə axtarın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    string a, b;
+    cin >> a >> b;
+    string twice = a + a;
+    string rev(b.rbegin(), b.rend());
+
+    bool ok = a.size() == b.size() &&
+        (twice.find(b) != string::npos || twice.find(rev) != string::npos);
+    cout << (ok ? "BELE" : "XEYR") << "\\n";
+}`},
+  {
+    title: "İlişən klaviatura",
+    difficulty: "mid",
+    tags: ["hekayə", "sətir", "iki göstərici"],
+    statement: "Elvin köhnə noutbukunda şifrəsini yazır, amma klaviatura ilişir: bir düyməni basanda hərf bir dəfə yox, bir neçə dəfə ardıcıl çıxa bilər. Hərf heç vaxt itmir və yeri dəyişmir.<br><br>Ekranda bir yazı görünür. Elvin doğrudan da öz şifrəsini yazmış ola bilərmi?",
+    input: "Birinci sətirdə Elvinin şifrəsi, ikinci sətirdə ekrandakı yazı. Hər ikisi kiçik latın hərflərindən ibarətdir (uzunluq 1-dən 100000-ə qədər).",
+    output: "Mümkündürsə \"BELE\", əks halda \"XEYR\".",
+    example: {in:"salam\nssalaaam", out:"BELE"},
+    approach: "Hər sətirdə bir göstərici saxlayın. Hərflər uyğundursa, hər ikisini irəli çəkin; uyğun deyilsə, ekrandakı hərf yalnız əvvəlki hərfin təkrarı ola bilər. Sonda şifrənin bütün hərfləri istifadə olunmalıdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    string want, seen;
+    cin >> want >> seen;
+
+    size_t i = 0;
+    bool ok = true;
+    for (size_t j = 0; j < seen.size(); j++) {
+        if (i < want.size() && want[i] == seen[j]) i++;
+        else if (j == 0 || seen[j] != seen[j - 1]) { ok = false; break; }
+    }
+    if (i < want.size()) ok = false;
+    cout << (ok ? "BELE" : "XEYR") << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2406,6 +2485,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/098_10_20_30_20_10_massivinin_palindrom_olub_olmadigi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/099_1_2_3_3_2_1_massivinin_palindrom_olub_olmadigi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/100_8_4_8_massivinin_palindrom_olub_olmadigi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/101_kohne_lovhe.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/102_ogurlanmis_boyunbagi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu05/103_ilisen_klaviatura.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

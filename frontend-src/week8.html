@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>08</span> — Test Vərəqi</h1>
-    <p>Mövzu: rekursiyanın baza şərti (base case) və rekursiv addımı, faktorial, Fibonacci, massiv/sətir üzərində rekursiya, ƏBOB, qüvvətə yüksəltmə, rekursiv axtarış. Aşağıdakı 100 məsələ yalnız Mövzu 8-in mövzularına əsaslanır.</p>
+    <p>Mövzu: rekursiyanın baza şərti (base case) və rekursiv addımı, faktorial, Fibonacci, massiv/sətir üzərində rekursiya, ƏBOB, qüvvətə yüksəltmə, rekursiv axtarış. Aşağıdakı 103 məsələ yalnız Mövzu 8-in mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2499,6 +2499,80 @@ int main(){
     for (int i = 0; i < n; i++) cin >> a[i];
     cout << prodArr(a, 0) << "\\n";
 }`},
+  {
+    title: "Qapılı bağ",
+    difficulty: "easy",
+    tags: ["hekayə", "rekursiya"],
+    statement: "Şahzadə sehrli bağdan alma yığıb qayıdır. Çıxışa qədər N qapı var və hər qapıda bir keşikçi dayanıb. Hər keşikçi eyni şeyi tələb edir: \"Əlindəki almaların yarısını, üstəlik daha bir alma ver!\"<br><br>Şahzadə bütün qapılardan keçəndən sonra əlində M alma qaldı. Heç bir alma kəsilməyib. Şahzadə bağdan neçə alma yığmışdı?",
+    input: "Bir sətirdə iki tam ədəd: qapıların sayı N (1 ≤ N ≤ 40) və sonda qalan almaların sayı M (0 ≤ M ≤ 1000).",
+    output: "Əvvəldə yığılmış almaların sayı.",
+    example: {in:"3 1", out:"22"},
+    approach: "Hekayəni sondan əvvələ danışın. Qapıdan sonra x alma qalıbsa, qapıdan əvvəl 2 · (x + 1) alma olub. Baza: 0 qapı qalanda cavab M-dir. Rekursiv addım: bir qapını geri qaytarıb qalan N − 1 qapı üçün eyni sualı verin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+long long before(int gates, long long apples){
+    if (gates == 0) return apples;
+    return before(gates - 1, 2 * (apples + 1));
+}
+
+int main(){
+    int n;
+    long long m;
+    cin >> n >> m;
+    cout << before(n, m) << "\\n";
+}`},
+  {
+    title: "Saxta sikkə",
+    difficulty: "mid",
+    tags: ["hekayə", "rekursiya", "məntiq"],
+    statement: "Zərgərin N qızıl sikkəsi var. Hamısı eyni görünür, amma biri saxtadır və digərlərindən bir az yüngüldür. Zərgərin yalnız iki gözlü tərəzisi var: hər çəkidə tərəzi hansı gözün yüngül olduğunu və ya gözlərin bərabər olduğunu göstərir. Çəki daşı yoxdur.<br><br>Zərgər bəxtə güvənmir. Ən pis halda belə saxta sikkəni mütləq tapmaq üçün ən azı neçə çəki lazımdır?",
+    input: "Bir tam ədəd N: sikkələrin sayı (1 ≤ N ≤ 10^18).",
+    output: "Lazım olan ən az çəki sayı.",
+    example: {in:"8", out:"2"},
+    approach: "Bir çəkinin üç nəticəsi var, ona görə sikkələri iki yox, mümkün qədər bərabər üç hissəyə bölün: ikisi tərəziyə, biri kənara. Ən pis halda saxta sikkə ən böyük hissədə, yəni yuxarı yuvarlaqlaşdırılmış N / 3 sikkənin içində qalır. Baza: 1 sikkə üçün çəki lazım deyil.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int weighings(long long n){
+    if (n == 1) return 0;
+    return 1 + weighings((n + 2) / 3);
+}
+
+int main(){
+    long long n;
+    cin >> n;
+    cout << weighings(n) << "\\n";
+}`},
+  {
+    title: "Qatlanan kağız",
+    difficulty: "mid",
+    tags: ["hekayə", "rekursiya", "simmetriya"],
+    statement: "Nigar uzun kağız zolağı masaya qoyur və sağ yarısını sol yarısının üstünə qatlayır. Sonra alınan zolağı yenə eyni qaydada, sağdan sola, ortadan qatlayır. Bunu N dəfə təkrarlayır və kağızı ilkin vəziyyətinə qaytarıb açır.<br><br>Kağızda 2^N − 1 qat izi qalır. Bəzi izlər çuxur, bəziləri qabar formadadır. Bir dəfə qatlayanda yeganə iz çuxur olur. İki dəfə qatlayanda soldan sağa izlər belədir: çuxur, çuxur, qabar.<br><br>Soldan K-cı iz hansı formadadır?",
+    input: "Bir sətirdə iki tam ədəd N (1 ≤ N ≤ 60) və K (1 ≤ K ≤ 2^N − 1).",
+    output: "Çuxur üçün \"CUXUR\", qabar üçün \"QABAR\".",
+    example: {in:"2 3", out:"QABAR"},
+    approach: "Ortadakı iz həmişə çuxurdur, sol yarı N − 1 dəfə qatlanmış zolağın özüdür. Sağ yarı isə sol yarının üstünə qatlandığı üçün onun güzgü əksidir və formaları tərsinədir. K ortadan sağdadırsa, simmetrik yerə keçib cavabı çevirin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+// true = çuxur
+bool isValley(int n, long long k){
+    long long middle = 1LL << (n - 1);
+    if (k == middle) return true;
+    if (k < middle) return isValley(n - 1, k);
+    return !isValley(n - 1, 2 * middle - k);
+}
+
+int main(){
+    int n;
+    long long k;
+    cin >> n >> k;
+    cout << (isValley(n, k) ? "CUXUR" : "QABAR") << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -2641,6 +2715,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/098_massiv_hasili.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/099_massiv_hasili.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/100_massiv_hasili.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/101_qapili_bag.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/102_saxta_sikke.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu08/103_qatlanan_kagiz.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>03</span> — Test Vərəqi</h1>
-    <p>Mövzu: bölünmə və qalıq, ƏBOB/ƏKOB (Evklid alqoritmi), sadə ədədlər və Eratosfen ələyi, bit əməliyyatları (AND/OR/XOR/sürüşmə), say sistemləri arasında çevrilmə. Aşağıdakı 100 məsələ yalnız Mövzu 3-ün mövzularına əsaslanır.</p>
+    <p>Mövzu: bölünmə və qalıq, ƏBOB/ƏKOB (Evklid alqoritmi), sadə ədədlər və Eratosfen ələyi, bit əməliyyatları (AND/OR/XOR/sürüşmə), say sistemləri arasında çevrilmə. Aşağıdakı 103 məsələ yalnız Mövzu 3-ün mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2969,6 +2969,74 @@ int main(){
 
     cout << n << "\\n";
 }`},
+  {
+    title: "Tək qalan əlcək",
+    difficulty: "easy",
+    tags: ["hekayə", "bit", "XOR"],
+    statement: "Bağçada tənəffüs bitdi və müəllimə yerə tökülmüş əlcəkləri yığdı. Hər cütün iki tayında da eyni nömrə yazılıb və ayrı-ayrı cütlərin nömrələri fərqlidir. Müəllimə gördü ki, bir əlcəyin tayı yoxdur, qalanların hamısı cütdür.<br><br>Tayı itən əlcəyin nömrəsini tapın. Bunu heç bir siyahı saxlamadan edə bilərsinizmi?",
+    input: "Birinci sətirdə əlcəklərin sayı N (1 ≤ N ≤ 99999, N təkdir). İkinci sətirdə N tam ədəd: əlcəklərin nömrələri (1-dən 10^9-a qədər).",
+    output: "Tayı olmayan əlcəyin nömrəsi.",
+    example: {in:"5\n7 3 7 9 3", out:"9"},
+    approach: "XOR əməliyyatında x ^ x = 0 və x ^ 0 = x. Bütün nömrələri bir-birinə XOR etsəniz, cütlər yox olur və yalnız tək qalan nömrə qalır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    int result = 0;
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        result ^= x;
+    }
+    cout << result << "\\n";
+}`},
+  {
+    title: "Qarışqanın çəp yolu",
+    difficulty: "mid",
+    tags: ["hekayə", "ƏBOB", "riyaziyyat"],
+    statement: "Hamamın döşəməsi A sətir və B sütun kvadrat kaşı ilə döşənib. Qarışqa bir küncdən çapraz qarşıdakı küncə düz xətt boyunca gedir. O, bəzən iki kaşının arasındakı xətti, bəzən isə düz dörd kaşının birləşdiyi nöqtəni keçir.<br><br>Qarışqa neçə kaşının içindən keçəcək? Kaşının yalnız küncünə toxunmaq onun içindən keçmək sayılmır.",
+    input: "Bir sətirdə iki tam ədəd A və B (1 ≤ A, B ≤ 10^9).",
+    output: "Qarışqanın içindən keçdiyi kaşıların sayı.",
+    example: {in:"4 6", out:"8"},
+    approach: "Hər dəfə xətt keçəndə qarışqa yeni kaşıya girir. Yatay və şaquli xətlərin sayını toplayın, amma künc nöqtələrində iki xətt eyni anda keçilir. Belə nöqtələrin sayı ƏBOB(A, B) ilə bağlıdır, nəticə A + B − ƏBOB(A, B) olur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long a, b;
+    cin >> a >> b;
+    long long x = a, y = b;
+    while (y != 0) {
+        long long r = x % y;
+        x = y;
+        y = r;
+    }
+    cout << a + b - x << "\\n";
+}`},
+  {
+    title: "Zəhərli küzə",
+    difficulty: "mid",
+    tags: ["hekayə", "bit", "ikilik"],
+    statement: "Şahın zirzəmisində N küzə şərbət var və xəbər gəlir ki, düz birinə yuxu dərmanı qatılıb. Ziyafətə bir gecə qalıb. Dərman bir gecə ərzində təsir edir, ona görə cəmi bir sınaq keçirmək olar: hər keşikçi axşam istənilən sayda küzədən bir qurtum içir, səhər isə kimin yatıb qaldığına baxılır.<br><br>Hansı küzədə dərman olduğunu mütləq tapmaq üçün ən azı neçə keşikçi lazımdır?",
+    input: "Bir tam ədəd N (1 ≤ N ≤ 10^18).",
+    output: "Lazım olan keşikçilərin ən az sayı.",
+    example: {in:"5", out:"3"},
+    approach: "Hər keşikçinin səhər iki halı var: yatıb və ya yatmayıb. K keşikçi 2^K fərqli nəticə verir. Küzələri ikilik nömrələyin: i-ci keşikçi nömrəsinin i-ci biti 1 olan küzələrdən içir. Deməli, 2^K ≥ N olan ən kiçik K axtarılır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n;
+    cin >> n;
+    int guards = 0;
+    while ((1LL << guards) < n) guards++;
+    cout << guards << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -3111,6 +3179,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/098_sekkizlikden_onluga.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/099_sekkizlikden_onluga.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/100_sekkizlikden_onluga.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/101_tek_qalan_elcek.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/102_qarisqanin_yolu.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu03/103_zeherli_kuze.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

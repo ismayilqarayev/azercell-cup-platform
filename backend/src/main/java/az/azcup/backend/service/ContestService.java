@@ -9,7 +9,6 @@ import az.azcup.backend.dto.contest.LeaderboardEntryDto;
 import az.azcup.backend.entity.Contest;
 import az.azcup.backend.entity.ContestParticipant;
 import az.azcup.backend.entity.ContestProblem;
-import az.azcup.backend.entity.ContestSubmission;
 import az.azcup.backend.entity.ContestTestCase;
 import az.azcup.backend.entity.Role;
 import az.azcup.backend.entity.User;
@@ -48,7 +47,7 @@ public class ContestService {
     private final ContestTestCaseRepository contestTestCaseRepository;
     // İştirakçı qeydlərini oxumaq/yazmaq üçün (join, "artıq qoşulub mu" yoxlaması).
     private final ContestParticipantRepository contestParticipantRepository;
-    // Reytinq cədvəlini hesablamaq üçün bütün təqdimatları oxumaq lazımdır.
+    // Reytinq cədvəlini (bal qazandıran cəhdlər) və "həll edilib" işarəsini hesablamaq üçün.
     private final ContestSubmissionRepository contestSubmissionRepository;
 
     // Spring tərəfindən inject olunan asılılıqları sahələrə təyin edir.
@@ -176,24 +175,19 @@ public class ContestService {
         // Əvvəlcə hər iştirakçını 0 balla "başlanğıc sətri" kimi qeyd edirik ki,
         // hələ heç bir məsələni həll etməyənlər də cədvəldə görünsün.
         Map<Long, ScoreAccumulator> byUserId = new HashMap<>();
-        for (ContestParticipant participant : contestParticipantRepository.findByContest(contest)) {
-            User u = participant.getUser();
-            byUserId.put(u.getId(), new ScoreAccumulator(u.getId(), u.getFullName()));
+        for (ContestParticipantRepository.ParticipantName p : contestParticipantRepository.findParticipantNames(contest)) {
+            byUserId.put(p.getUserId(), new ScoreAccumulator(p.getUserId(), p.getFullName()));
         }
 
-        // Bütün təqdimatları vaxta görə ARTAN sırada gəzib, yalnız BAL
-        // QAZANDIRAN (pointsAwarded > 0) cəhdləri toplayırıq — "hamısı ya
+        // Yalnız BAL QAZANDIRAN (pointsAwarded > 0) cəhdləri vaxta görə ARTAN sırada toplayırıq — "hamısı ya
         // heç nə" siyasətinə görə hər məsələ üçün ən çoxu BİR belə cəhd var.
-        for (ContestSubmission submission : contestSubmissionRepository.findByContestOrderBySubmittedAtAsc(contest)) {
-            if (submission.getPointsAwarded() <= 0) {
-                continue;
-            }
-            Long userId = submission.getUser().getId();
+        for (ContestSubmissionRepository.ScoredAttempt submission : contestSubmissionRepository.findScoredAttempts(contest)) {
+            Long userId = submission.getUserId();
             ScoreAccumulator acc = byUserId.get(userId);
             if (acc == null) {
                 // Nəzəri olaraq baş verməməlidir (submit üçün əvvəlcə qoşulmaq
                 // şərtdir), amma qorunma xatirinə boş sətir yaradırıq.
-                acc = new ScoreAccumulator(userId, submission.getUser().getFullName());
+                acc = new ScoreAccumulator(userId, submission.getFullName());
                 byUserId.put(userId, acc);
             }
             acc.totalPoints += submission.getPointsAwarded();

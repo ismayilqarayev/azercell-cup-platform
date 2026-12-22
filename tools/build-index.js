@@ -1,8 +1,9 @@
-// Rebuilds index.html's embedded base64 page constants from the editable
-// sources in frontend-src/. Run after editing any frontend-src/* file.
+// Builds the iframe pages (static/pages/*.html) from the editable sources in
+// frontend-src/ and writes their versioned URLs into index.html. Run after editing any frontend-src/* file.
 // Everything else in index.html (shell markup/auth JS) is left untouched, except
 // the generated blocks between the *:BEGIN / *:END markers (see below).
 'use strict';
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
@@ -11,27 +12,29 @@ const INDEX_HTML = path.join(ROOT, 'index.html');
 const SRC_DIR = path.join(ROOT, 'frontend-src');
 const STATIC_COPY = path.join(ROOT, 'backend', 'src', 'main', 'resources', 'static', 'index.html');
 
+const PAGES_DIR = path.join(path.dirname(STATIC_COPY), 'pages');
+
 const FILES = {
-  PREP: 'prep.html',
-  WEEK1: 'week1.html',
-  WEEK2: 'week2.html',
-  WEEK3: 'week3.html',
-  WEEK4: 'week4.html',
-  WEEK5: 'week5.html',
-  WEEK7: 'week7.html',
-  WEEK8: 'week8.html',
-  WEEK9: 'week9.html',
-  WEEK10: 'week10.html',
-  WEEK11: 'week11.html',
-  WEEK12: 'week12.html',
-  WEEK13: 'week13.html',
-  WEEK14: 'week14.html',
-  WEEK15: 'week15.html',
-  WEEK16: 'week16.html',
-  ALGO: 'algo.html',
-  SCHEME: 'scheme.html',
-  PYTHON: 'python.html',
-  DIM: 'informatika.html',
+  'frame-prep': 'prep.html',
+  'frame-week1': 'week1.html',
+  'frame-week2': 'week2.html',
+  'frame-week3': 'week3.html',
+  'frame-week4': 'week4.html',
+  'frame-week5': 'week5.html',
+  'frame-week7': 'week7.html',
+  'frame-week8': 'week8.html',
+  'frame-week9': 'week9.html',
+  'frame-week10': 'week10.html',
+  'frame-week11': 'week11.html',
+  'frame-week12': 'week12.html',
+  'frame-week13': 'week13.html',
+  'frame-week14': 'week14.html',
+  'frame-week15': 'week15.html',
+  'frame-week16': 'week16.html',
+  'frame-algo': 'algo.html',
+  'frame-scheme': 'scheme.html',
+  'frame-python': 'python.html',
+  'frame-dim': 'informatika.html',
 };
 
 function readSrc(name) {
@@ -75,18 +78,20 @@ let indexHtml = fs.readFileSync(INDEX_HTML, 'utf-8');
 const indexHadCRLF = indexHtml.includes('\r\n');
 indexHtml = indexHtml.replace(/\r\n/g, '\n');
 
-for (const [constName, fileName] of Object.entries(FILES)) {
-  const srcPath = path.join(SRC_DIR, fileName);
-  let source = fs.readFileSync(srcPath, 'utf-8');
+fs.mkdirSync(PAGES_DIR, { recursive: true });
+for (const old of fs.readdirSync(PAGES_DIR)) {
+  if (old.endsWith('.html') && !Object.values(FILES).includes(old)) fs.unlinkSync(path.join(PAGES_DIR, old));
+}
+const pageUrls = [];
+for (const [frameId, fileName] of Object.entries(FILES)) {
+  let source = fs.readFileSync(path.join(SRC_DIR, fileName), 'utf-8').replace(/\r\n/g, '\n');
   if (fileName === 'python.html') source = injectPythonLessons(source);
   const html = injectIntoPage(source, fileName);
-  const b64 = Buffer.from(html, 'utf-8').toString('base64');
-  const re = new RegExp('const ' + constName + '_HTML_B64 = "[A-Za-z0-9+/=]+";');
-  if (!re.test(indexHtml)) {
-    throw new Error('Could not find const ' + constName + '_HTML_B64 in index.html to replace');
-  }
-  indexHtml = indexHtml.replace(re, 'const ' + constName + '_HTML_B64 = "' + b64 + '";');
-  console.log(constName, '<-', fileName, '(' + html.length + ' chars)');
+  fs.writeFileSync(path.join(PAGES_DIR, fileName), html, 'utf-8');
+  // ?v= məzmunun hash-idir: səhifə dəyişəndə ünvan da dəyişir, ona görə brauzer faylı uzun müddət saxlaya bilir.
+  const version = crypto.createHash('sha256').update(html).digest('hex').slice(0, 12);
+  pageUrls.push("  '" + frameId + "': '/pages/" + fileName + '?v=' + version + "',");
+  console.log(frameId, '<-', fileName, '(' + html.length + ' chars)');
 }
 
 // index.html-də "<open> BEGIN ... <close> END" işarələri arasındakı hissə mənbə fayldan yenidən yazılır.
@@ -106,6 +111,7 @@ if (/<\/script/i.test(toolsJs)) {
   throw new Error('problem-tools.js must not contain "</script" (it is inlined into a <script> block)');
 }
 replaceBlock('PROBLEM_TOOLS', toolsJs, 'problem-tools.js');
+replaceBlock('PAGES', 'const IFRAME_PAGES = {\n' + pageUrls.join('\n') + '\n};', 'frontend-src/*.html');
 replaceBlock('UI_KIT', kitJs, 'ui-kit.js');
 replaceBlock('UI_POLISH', polishCss, 'ui-polish.css');
 replaceBlock('UI_SHELL', shellCss, 'ui-shell.css');

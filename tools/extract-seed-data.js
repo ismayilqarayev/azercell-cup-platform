@@ -1,6 +1,6 @@
-// One-off script: pulls the problem data that's baked as base64 HTML into
-// index.html and turns it into backend/src/main/resources/seed/seed-data.json.
-// Not part of the running app — run manually whenever index.html's embedded
+// One-off script: pulls the problem data from the pages in frontend-src/
+// and turns it into backend/src/main/resources/seed/seed-data.json.
+// Not part of the running app — run manually whenever the pages'
 // content changes and the DB seed needs regenerating.
 'use strict';
 const fs = require('fs');
@@ -8,16 +8,10 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.resolve(__dirname, '..');
-const INDEX_HTML = path.join(ROOT, 'index.html');
 const OUT_PATH = path.join(ROOT, 'backend', 'src', 'main', 'resources', 'seed', 'seed-data.json');
 
-const indexHtml = fs.readFileSync(INDEX_HTML, 'utf-8');
-
-function decodeB64Const(name) {
-  const re = new RegExp('const ' + name + '_HTML_B64 = "([A-Za-z0-9+/=]+)";');
-  const m = indexHtml.match(re);
-  if (!m) throw new Error('Could not find ' + name + '_HTML_B64 in index.html');
-  return Buffer.from(m[1], 'base64').toString('utf-8');
+function readPage(name) {
+  return fs.readFileSync(path.join(ROOT, 'frontend-src', name.toLowerCase() + '.html'), 'utf-8');
 }
 
 // Extracts the JS array literal starting at the `[` right after `const <name> =`.
@@ -58,7 +52,7 @@ function evalArrayLiteral(literalText) {
 }
 
 // ---- Topics (16-entry roadmap from PREP.html) ----
-const prepHtml = decodeB64Const('PREP');
+const prepHtml = readPage('PREP');
 const weeksLiteral = extractArrayLiteral(prepHtml, 'weeks');
 if (!weeksLiteral) throw new Error('Could not find `weeks` array in PREP.html');
 const weeks = evalArrayLiteral(weeksLiteral);
@@ -103,7 +97,7 @@ const problems = [];
 
 WEEK_FILES.forEach((fileName, weekIdx) => {
   const topicSlug = 'week' + (weekIdx + 1);
-  const html = decodeB64Const(fileName);
+  const html = readPage(fileName);
   let orderIndex = 1;
 
   if (fileName === 'WEEK1') {

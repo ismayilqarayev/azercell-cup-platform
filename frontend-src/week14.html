@@ -299,9 +299,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>14</span> — Test Vərəqi</h1>
-    <p>Mövzu: qrafın qonşuluq siyahısı ilə təsviri, BFS (enlik üzrə axtarış), BFS ilə minimum məsafə (kənar sayı), yönəlmiş/yönəlməmiş qraf, dərəcə. Aşağıdakı 100 məsələ yalnız Mövzu 14-ün mövzularına əsaslanır. Təpələr 1-dən N-ə qədər nömrələnib.</p>
+    <p>Mövzu: qrafın qonşuluq siyahısı ilə təsviri, BFS (enlik üzrə axtarış), BFS ilə minimum məsafə (kənar sayı), yönəlmiş/yönəlməmiş qraf, dərəcə. Aşağıdakı 103 məsələ yalnız Mövzu 14-ün mövzularına əsaslanır. Təpələr 1-dən N-ə qədər nömrələnib.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -3129,6 +3129,123 @@ int main(){
     int vtx; cin >> vtx;
     cout << adj[vtx].size() << "\\n";
 }`},
+  {
+    title: "İki vedrə və bulaq",
+    difficulty: "mid",
+    tags: ["hekayə", "BFS", "hallar qrafı"],
+    statement: "Bulağın başında Rövşənin iki vedrəsi var: biri A litr, o biri B litr tutur. Vedrələrdə heç bir işarə yoxdur, ona görə Rövşən yalnız üç iş görə bilir: vedrəni ağzınacan doldurmaq, vedrəni tamam boşaltmaq, birindən o birinə su tökmək (ya birinci boşalana, ya da ikinci dolana qədər).<br><br>Vedrələr əvvəldə boşdur. Vedrələrin birində düz C litr su olması üçün ən azı neçə hərəkət lazımdır?",
+    input: "Bir sətirdə üç tam ədəd A, B və C (1 ≤ A, B ≤ 500, 0 ≤ C ≤ 500).",
+    output: "Hərəkətlərin ən az sayı. Mümkün deyilsə, -1.",
+    example: {in:"3 5 4", out:"6"},
+    approach: "Burada qraf açıq verilməyib: təpələr (birinci vedrədəki su, ikinci vedrədəki su) cütləridir, kənarlar isə hərəkətlər. (0, 0) halından BFS başladın, vedrələrdən birində C litr olan ilk hal cavabı verir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int A, B, C;
+    cin >> A >> B >> C;
+    vector<vector<int>> dist(A + 1, vector<int>(B + 1, -1));
+    queue<pair<int,int>> q;
+    dist[0][0] = 0;
+    q.push({0, 0});
+    while (!q.empty()) {
+        int x = q.front().first, y = q.front().second;
+        q.pop();
+        if (x == C || y == C) { cout << dist[x][y] << "\\n"; return 0; }
+        int toB = min(x, B - y), toA = min(y, A - x);
+        vector<pair<int,int>> next = {
+            {A, y}, {x, B}, {0, y}, {x, 0}, {x - toB, y + toB}, {x + toA, y - toA}
+        };
+        for (auto s : next)
+            if (dist[s.first][s.second] == -1) {
+                dist[s.first][s.second] = dist[x][y] + 1;
+                q.push(s);
+            }
+    }
+    cout << -1 << "\\n";
+}`},
+  {
+    title: "Tətil xəbəri",
+    difficulty: "mid",
+    tags: ["hekayə", "BFS", "çoxmənbəli BFS"],
+    statement: "Sabah məktəb bağlıdır! Bu xəbəri axşam K şagird eyni anda öyrənir. Hər dəqiqə xəbəri bilən hər kəs onu bütün dostlarına yazır və onlar növbəti dəqiqədən özləri də yaymağa başlayırlar.<br><br>Sinifdəki dostluqlar məlumdur. Neçə dəqiqədən sonra hamı xəbəri biləcək?",
+    input: "Birinci sətirdə şagirdlərin sayı N, dostluqların sayı M və K (1 ≤ N ≤ 100000, 0 ≤ M ≤ 200000, 1 ≤ K ≤ N). İkinci sətirdə xəbəri əvvəldən bilən K fərqli şagirdin nömrəsi. Sonrakı M sətrin hər birində iki dostun nömrəsi.",
+    output: "Hamının xəbəri bilməsi üçün lazım olan dəqiqələrin sayı. Kimsə xəbəri heç vaxt eşitməyəcəksə, -1.",
+    example: {in:"6 5 2\n1 6\n1 2\n2 3\n3 4\n4 5\n5 6", out:"2"},
+    approach: "Hər başlanğıc şagird üçün ayrıca BFS lazım deyil. Hamısını məsafə 0 ilə eyni anda növbəyə qoyun: BFS hər şagirdə ən yaxın mənbədən çatan vaxtı tapır. Cavab ən böyük məsafədir, ziyarət olunmayan qalıbsa -1.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, m, k;
+    cin >> n >> m >> k;
+    vector<int> dist(n + 1, -1);
+    queue<int> q;
+    for (int i = 0; i < k; i++) {
+        int s;
+        cin >> s;
+        dist[s] = 0;
+        q.push(s);
+    }
+    vector<vector<int>> adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+
+    int last = 0, reached = 0;
+    while (!q.empty()) {
+        int v = q.front();
+        q.pop();
+        reached++;
+        last = dist[v];
+        for (int u : adj[v])
+            if (dist[u] == -1) {
+                dist[u] = dist[v] + 1;
+                q.push(u);
+            }
+    }
+    cout << (reached == n ? last : -1) << "\\n";
+}`},
+  {
+    title: "Şahmatdan qaçan at",
+    difficulty: "mid",
+    tags: ["hekayə", "BFS", "şahmat"],
+    statement: "Gecə yarısı şahmat taxtasındakı at canlanır və sevdiyi xanaya qaçmaq qərarına gəlir. Amma o yalnız öyrəşdiyi kimi hərəkət edə bilir: bir istiqamətdə iki, ona perpendikulyar istiqamətdə bir xana.<br><br>Taxta N × N ölçüsündədir və at ondan kənara çıxa bilməz. Sevdiyi xanaya ən azı neçə gedişə çatar?",
+    input: "Birinci sətirdə N (1 ≤ N ≤ 500). İkinci sətirdə atın durduğu xananın sətri və sütunu, üçüncü sətirdə sevdiyi xananın sətri və sütunu (1-dən N-ə qədər).",
+    output: "Gedişlərin ən az sayı. Çatmaq mümkün deyilsə, -1.",
+    example: {in:"8\n1 1\n8 8", out:"6"},
+    approach: "Hər xana qrafın təpəsidir, atın mümkün 8 gedişi isə kənarlardır. Başlanğıc xanadan BFS edin. Kiçik taxtalarda bəzi xanalara heç vaxt çatmaq olmur.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, r1, c1, r2, c2;
+    cin >> n >> r1 >> c1 >> r2 >> c2;
+    int dr[] = {1, 1, -1, -1, 2, 2, -2, -2};
+    int dc[] = {2, -2, 2, -2, 1, -1, 1, -1};
+
+    vector<vector<int>> dist(n + 1, vector<int>(n + 1, -1));
+    queue<pair<int,int>> q;
+    dist[r1][c1] = 0;
+    q.push({r1, c1});
+    while (!q.empty()) {
+        int r = q.front().first, c = q.front().second;
+        q.pop();
+        for (int k = 0; k < 8; k++) {
+            int x = r + dr[k], y = c + dc[k];
+            if (x < 1 || y < 1 || x > n || y > n || dist[x][y] != -1) continue;
+            dist[x][y] = dist[r][c] + 1;
+            q.push({x, y});
+        }
+    }
+    cout << dist[r2][c2] << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -3271,6 +3388,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/098_yonlu_cixis_derecesi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/099_yonlu_cixis_derecesi.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/100_yonlu_cixis_derecesi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/101_iki_vedre.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/102_tetil_xeberi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu14/103_itmis_at.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

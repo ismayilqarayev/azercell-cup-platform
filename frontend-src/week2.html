@@ -295,9 +295,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>02</span> — Test Vərəqi</h1>
-    <p>Mövzu: massiv/vector, funksiyalar (dəyərlə/referansla ötürmə), sürətli giriş-çıxış, 2D massiv, struct/pair, sətir (string) funksiyaları. Aşağıdakı 100 məsələ yalnız Mövzu 2-nin mövzularına əsaslanır.</p>
+    <p>Mövzu: massiv/vector, funksiyalar (dəyərlə/referansla ötürmə), sürətli giriş-çıxış, 2D massiv, struct/pair, sətir (string) funksiyaları. Aşağıdakı 103 məsələ yalnız Mövzu 2-nin mövzularına əsaslanır.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">100</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">103</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">240–300 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc–Aralıq (CF ~800–1000)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -2925,6 +2925,102 @@ int main(){
 
     cout << rev << "\\n";
 }`},
+  {
+    title: "Günəş görməyən evlər",
+    difficulty: "mid",
+    tags: ["hekayə", "massiv", "maksimum"],
+    statement: "Küçədə qərbdən şərqə bir sırada N bina var. Səhər üfüqi günəş şüaları şərqdən, axşam isə qərbdən gəlir. Binanın damındakı bağa şüa yalnız o halda düşür ki, günəş tərəfdə ondan hündür və ya onunla eyni hündürlükdə bina olmasın.<br><br>Bəzi bağlar nə səhər, nə də axşam şüa alır. Belə binaların sayını tapın.",
+    input: "Birinci sətirdə binaların sayı N (1 ≤ N ≤ 100000). İkinci sətirdə N tam ədəd: binaların qərbdən şərqə hündürlükləri (1-dən 10^9-a qədər).",
+    output: "Nə səhər, nə də axşam şüa alan binaların sayı.",
+    example: {in:"6\n3 1 2 5 4 5", out:"3"},
+    approach: "Soldan sağa gedərək indiyədək görülən maksimumu saxlayın: bina ondan ciddi böyükdürsə, axşam şüa alır. Eyni şeyi sağdan sola da edin. Heç bir keçiddə işarələnməyən binaları sayın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<int> a(n);
+    for (int &x : a) cin >> x;
+
+    vector<bool> sunny(n, false);
+    int best = 0;
+    for (int i = 0; i < n; i++)
+        if (a[i] > best) { best = a[i]; sunny[i] = true; }
+    best = 0;
+    for (int i = n - 1; i >= 0; i--)
+        if (a[i] > best) { best = a[i]; sunny[i] = true; }
+
+    int dark = 0;
+    for (int i = 0; i < n; i++)
+        if (!sunny[i]) dark++;
+    cout << dark << "\\n";
+}`},
+  {
+    title: "Yalançılar şəhəri",
+    difficulty: "mid",
+    tags: ["hekayə", "massiv", "sayma", "məntiq"],
+    statement: "Səyyah qəribə bir şəhərə gəlir. Burada hər kəs ya həmişə düz danışır, ya da həmişə yalan. Meydanda N nəfər dayanıb və səyyah hər birindən soruşur: \"Aranızda düz neçə yalançı var?\" Hər kəs bir ədəd deyir.<br><br>Bu cavablara zidd olmadan meydanda ən çoxu neçə nəfər düz danışan ola bilər? Bəzən isə cavablar elədir ki, heç cür mümkün deyil.",
+    input: "Birinci sətirdə adamların sayı N (1 ≤ N ≤ 1000). İkinci sətirdə N tam ədəd: hər kəsin dediyi yalançı sayı (0-dan N-ə qədər).",
+    output: "Düz danışanların ən böyük mümkün sayı. Cavablar heç bir halda mümkün deyilsə, -1.",
+    example: {in:"5\n3 1 3 4 2", out:"2"},
+    approach: "Yalançıların həqiqi sayı K olsun. Onda düz danışanlar məhz K deyənlərdir, yəni K deyənlərin sayı N − K olmalıdır. Hər K üçün neçə nəfərin K dediyini sayma massivində saxlayıb K-nı 0-dan başlayaraq yoxlayın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n;
+    cin >> n;
+    vector<int> cnt(n + 1, 0);
+    for (int i = 0; i < n; i++) {
+        int x;
+        cin >> x;
+        cnt[x]++;
+    }
+
+    for (int liars = 0; liars <= n; liars++) {
+        if (cnt[liars] == n - liars) {
+            cout << n - liars << "\\n";
+            return 0;
+        }
+    }
+    cout << -1 << "\\n";
+}`},
+  {
+    title: "Xalçaçı nənənin naxışı",
+    difficulty: "mid",
+    tags: ["hekayə", "2D massiv", "simmetriya"],
+    statement: "Xalçaçı nənə N sətir və M sütundan ibarət xalça toxuyub. Hər ilmə ya ağdır (.), ya da qırmızı (#). Naxış həm sol-sağ, həm də yuxarı-aşağı güzgü simmetriyasına malik olmalı idi, amma nənənin gözləri yorulub və bəzi ilmələr səhv düşüb.<br><br>Naxışın hər iki simmetriyaya malik olması üçün ən az neçə ilmənin rəngini dəyişmək lazımdır?",
+    input: "Birinci sətirdə N və M (1 ≤ N, M ≤ 500). Sonrakı N sətrin hər birində . və # simvollarından ibarət M uzunluqlu sətir.",
+    output: "Rəngi dəyişdiriləcək ilmələrin ən az sayı.",
+    example: {in:"3 4\n#..#\n.#..\n#...", out:"2"},
+    approach: "Simmetriya xanaları qruplara bölür: (i, j) xanası öz güzgü əksləri ilə eyni rəngdə olmalıdır, bu isə ən çoxu 4 fərqli xanadır. Hər qrupda azlıqda qalan rəngi dəyişmək ən ucuzudur. Ortadakı sətir və sütunda qrupun kiçik olduğuna diqqət edin.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int n, m;
+    cin >> n >> m;
+    vector<string> g(n);
+    for (string &row : g) cin >> row;
+
+    int changes = 0;
+    for (int i = 0; i < (n + 1) / 2; i++) {
+        for (int j = 0; j < (m + 1) / 2; j++) {
+            set<pair<int,int>> cells = {
+                {i, j}, {i, m - 1 - j}, {n - 1 - i, j}, {n - 1 - i, m - 1 - j}
+            };
+            int red = 0;
+            for (auto c : cells)
+                if (g[c.first][c.second] == '#') red++;
+            changes += min(red, (int)cells.size() - red);
+        }
+    }
+    cout << changes << "\\n";
+}`},
 ];
 
 function escapeHtml(str){
@@ -3066,6 +3162,9 @@ const solutionLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/098_string_reverse_manual.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/099_string_reverse_manual.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/100_string_reverse_manual.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/101_gunes_gormeyen_evler.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/102_yalancilar_seheri.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu02/103_xalcaci_nene.cpp",
 ];
 
 const STARTER_CPP = '#include <bits/stdc++.h>\nusing namespace std;\nint main(){\n    \n    return 0;\n}\n';

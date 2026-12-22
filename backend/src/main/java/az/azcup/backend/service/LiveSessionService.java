@@ -1,5 +1,7 @@
 package az.azcup.backend.service;
 
+import az.azcup.backend.entity.User;
+import az.azcup.backend.entity.Role;
 import az.azcup.backend.dto.live.LiveSessionDto;
 import az.azcup.backend.dto.live.LiveSessionStateDto;
 import az.azcup.backend.dto.live.LiveStudentCodeDto;
@@ -57,43 +59,43 @@ public class LiveSessionService {
     }
 
     // Bir sessiyanın hazırkı vəziyyətini qaytarır (poll üçün istifadə olunur).
-    public LiveSessionStateDto getState(String code) {
-        return toDto(getOrThrow(code));
+    public LiveSessionStateDto getState(String code, User viewer) {
+        return toDto(getOrThrow(code), viewer);
     }
 
     // Müəllim panelinin kodunu yeniləyir.
-    public LiveSessionStateDto updateTeacherCode(String code, String sourceCode) {
+    public LiveSessionStateDto updateTeacherCode(String code, User teacher, String sourceCode) {
         LiveSessionState state = getOrThrow(code);
         state.setTeacherCode(normalize(sourceCode));
         state.touch();
-        return toDto(state);
+        return toDto(state, teacher);
     }
 
-    // Bir şagirdin öz panelindəki kodunu yeniləyir (studentId JWT-dən
+    // Bir şagirdin öz panelindəki kodunu yeniləyir (student JWT-dən
     // götürülür — bax: LiveSessionController — ona görə şagird başqa
     // şagirdin adına yaza bilməz).
-    public LiveSessionStateDto updateStudentCode(String code, Long studentId, String studentName, String sourceCode) {
+    public LiveSessionStateDto updateStudentCode(String code, User student, String sourceCode) {
         LiveSessionState state = getOrThrow(code);
-        state.setStudentCode(studentId, studentName, normalize(sourceCode));
+        state.setStudentCode(student.getId(), student.getFullName(), normalize(sourceCode));
         state.touch();
-        return toDto(state);
+        return toDto(state, student);
     }
 
     // Şagirdin "✋ Kömək istə" bayrağını açıb-bağlayır.
-    public LiveSessionStateDto setStudentNeedsHelp(String code, Long studentId, String studentName, boolean needsHelp) {
+    public LiveSessionStateDto setStudentNeedsHelp(String code, User student, boolean needsHelp) {
         LiveSessionState state = getOrThrow(code);
-        state.setNeedsHelp(studentId, studentName, needsHelp);
+        state.setNeedsHelp(student.getId(), student.getFullName(), needsHelp);
         state.touch();
-        return toDto(state);
+        return toDto(state, student);
     }
 
     // Şagirdin son "İşə sal" nəticəsinin statusunu saxlayır (müəllim panelində
     // çipin rənglə işarələnməsi üçün).
-    public LiveSessionStateDto setStudentLastStatus(String code, Long studentId, String studentName, SubmissionStatus status) {
+    public LiveSessionStateDto setStudentLastStatus(String code, User student, SubmissionStatus status) {
         LiveSessionState state = getOrThrow(code);
-        state.setLastStatus(studentId, studentName, status);
+        state.setLastStatus(student.getId(), student.getFullName(), status);
         state.touch();
-        return toDto(state);
+        return toDto(state, student);
     }
 
     // Hər 30 dəqiqədən bir işə düşür və 3 saatdan artıq toxunulmamış (dərsi
@@ -140,8 +142,11 @@ public class LiveSessionService {
 
     // LiveSessionState-i LiveSessionStateDto-ya çevirir — şagirdlər xəritəsi
     // qoşulma sırasını qoruyan siyahıya çevrilir (bax: LiveSessionState.students, LinkedHashMap).
-    private LiveSessionStateDto toDto(LiveSessionState state) {
+    // Şagird siyahıda YALNIZ özünü görür: əvvəl sessiya kodunu bilən hər şagird bütün sinfin kodunu cavabdan oxuya bilirdi.
+    private LiveSessionStateDto toDto(LiveSessionState state, User viewer) {
+        boolean seesEveryone = viewer.getRole() == Role.TEACHER || viewer.getRole() == Role.ADMIN;
         List<LiveStudentCodeDto> students = state.getStudents().entrySet().stream()
+                .filter(e -> seesEveryone || e.getKey().equals(viewer.getId()))
                 .map(e -> new LiveStudentCodeDto(
                         e.getKey(),
                         e.getValue().getStudentName(),

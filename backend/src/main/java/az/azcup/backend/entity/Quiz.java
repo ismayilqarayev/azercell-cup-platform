@@ -49,11 +49,6 @@ public class Quiz {
     @Column(nullable = false)
     private boolean published;
 
-    // KÖHNƏ SAHƏ: bir buraxılışda başlanğıcda avtomatik yaradılan hazır testlərin açarı idi. O testlər və yükləyici ləğv olunub;
-    // sahə yalnız QuizSeedCleanup-ın həmin testləri bazada tapıb silə bilməsi üçün qalır. Yeni testlərdə həmişə null-dur.
-    @Column(length = 80, unique = true)
-    private String seedKey;
-
     // Testi yaradan müəllim/admin — redaktə və silmə yalnız ona (və admin-ə) açıqdır.
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "created_by_id", nullable = false)
@@ -123,14 +118,6 @@ public class Quiz {
 
     public void setPublished(boolean published) {
         this.published = published;
-    }
-
-    public String getSeedKey() {
-        return seedKey;
-    }
-
-    public void setSeedKey(String seedKey) {
-        this.seedKey = seedKey;
     }
 
     public User getCreatedBy() {

@@ -157,6 +157,38 @@ time.sleep(1)  # yoxlama bitəndə uid-in bütün prosesləri öldürülür — 
 st2, out2, _ = run('#include <iostream>\nint main(){ std::cout << "alive"; }')
 (ok if out2.strip() == "alive" else hole)("bombadan sonra yoxlayıcı işləyir: status=%s çıxış=%r" % (st2, out2.strip()))
 
+print("8) bir icrada saxlanan fayl və ortaq yaddaş növbəti icrada oxunmamalıdır (gizli test girişi belə sıza bilərdi)")
+MARK = secrets.token_hex(6)
+SHM_KEY = secrets.randbelow(2 ** 30) + 1
+run(r'''#include <fstream>
+#include <iostream>
+#include <string>
+#include <cstring>
+#include <sys/shm.h>
+#include <sys/stat.h>
+int main(){
+  std::string m; int key; std::cin >> m >> key; umask(0);
+  for (std::string d : {"/tmp", "/var/tmp", "/dev/shm"}) {
+    std::ofstream(d + "/" + m) << m;
+    mkdir((d + "/d" + m).c_str(), 0777); std::ofstream(d + "/d" + m + "/f") << m; chmod((d + "/d" + m).c_str(), 0111);
+  }
+  int id = shmget(key, 64, IPC_CREAT | 0666);
+  if (id >= 0) { void* p = shmat(id, nullptr, 0); if (p != (void*)-1) std::strcpy((char*)p, m.c_str()); }
+}''', "%s %d" % (MARK, SHM_KEY))
+st, out, err = run(r'''#include <fstream>
+#include <iostream>
+#include <string>
+#include <sys/shm.h>
+int main(){
+  std::string m; int key; std::cin >> m >> key; bool any = false;
+  for (std::string d : {"/tmp", "/var/tmp", "/dev/shm"})
+    for (std::string f : {d + "/" + m, d + "/d" + m + "/f"})
+      if (std::ifstream(f)) { any = true; std::cout << "QALIB " << f << "\n"; }
+  if (shmget(key, 64, 0666) >= 0) { any = true; std::cout << "QALIB shm\n"; }
+  if (!any) std::cout << "CLEAN";
+}''', "%s %d" % (MARK, SHM_KEY))
+(ok if out.strip() == "CLEAN" else hole)("status=%s çıxış: %r" % (st, out[:200]))
+
 print()
 print("NƏTİCƏ: " + ("BOŞLUQ VAR ✘" if failed else "sandbox işləyir ✔"))
 sys.exit(1 if failed else 0)

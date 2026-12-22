@@ -6,3 +6,5 @@ backend/src/main/resources/seed/seed-data.json linguist-generated=true
 deploy/** text eol=lf
 # Konteyner giriş skripti (sh) də LF olmalıdır.
 backend/docker-entrypoint.sh text eol=lf
+# Miqrasiyalardakı çoxsətirli mətnlər bazaya olduğu kimi yazılır, ona görə sətir sonu hər yerdə LF olmalıdır.
+backend/src/main/resources/db/migration/** text eol=lf

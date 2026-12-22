@@ -1,5 +1,8 @@
 package az.azcup.backend.exception;
 
+import org.springframework.dao.DataIntegrityViolationException;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Logger;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -19,6 +22,8 @@ import java.util.Map;
 // və vahid formatda ({status, error, message}) JSON cavab qaytarır.
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Öz atdığımız bütün ApiException (və onun alt-sinifləri: NotFoundException,
     // ConflictException və s.) — hər birinin daşıdığı HTTP statusu istifadə olunur.
@@ -63,6 +68,15 @@ public class GlobalExceptionHandler {
             message = fieldErrors.get(0).getField() + ": " + fieldErrors.get(0).getDefaultMessage();
         }
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorBody(HttpStatus.BAD_REQUEST, message));
+    }
+
+    // Bazanın bütövlük qaydası pozulub: başqa yerdə istifadə olunan sətir silinir və ya eyni anda iki eyni sətir yazılır.
+    // Adi hallar servislərdə əvvəlcədən yoxlanır, bu isə qalan hallarda 500 əvəzinə oxunaqlı cavab verir.
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> handleDataIntegrity(DataIntegrityViolationException ex) {
+        log.warn("Baza bütövlüyü pozuldu: {}", ex.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+            .body(errorBody(HttpStatus.CONFLICT, "Əməliyyat mümkün olmadı: bu məlumat başqa yerdə istifadə olunur və ya artıq mövcuddur"));
     }
 
     // Bütün xəta cavabları üçün vahid JSON strukturu yaradır.

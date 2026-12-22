@@ -1,5 +1,8 @@
 package az.azcup.backend.service;
 
+import az.azcup.backend.repository.ContestSubmissionRepository;
+import az.azcup.backend.repository.ContestParticipantRepository;
+import az.azcup.backend.exception.ConflictException;
 import az.azcup.backend.dto.contest.ContestDto;
 import az.azcup.backend.dto.contest.ContestManageDetailDto;
 import az.azcup.backend.dto.contest.ContestProblemAdminDto;
@@ -37,16 +40,23 @@ public class ContestAdminService {
     private final ContestProblemRepository contestProblemRepository;
     // Test hallarının CRUD əməliyyatları üçün.
     private final ContestTestCaseRepository contestTestCaseRepository;
+    // Silmədən əvvəl yarışda nəticə olub-olmadığını yoxlamaq üçün.
+    private final ContestParticipantRepository contestParticipantRepository;
+    private final ContestSubmissionRepository contestSubmissionRepository;
 
     // Spring tərəfindən inject olunan asılılıqları sahələrə təyin edir.
     public ContestAdminService(
         ContestRepository contestRepository,
         ContestProblemRepository contestProblemRepository,
-        ContestTestCaseRepository contestTestCaseRepository
+        ContestTestCaseRepository contestTestCaseRepository,
+        ContestParticipantRepository contestParticipantRepository,
+        ContestSubmissionRepository contestSubmissionRepository
     ) {
         this.contestRepository = contestRepository;
         this.contestProblemRepository = contestProblemRepository;
         this.contestTestCaseRepository = contestTestCaseRepository;
+        this.contestParticipantRepository = contestParticipantRepository;
+        this.contestSubmissionRepository = contestSubmissionRepository;
     }
 
     // İdarəetmə panelində göstərmək üçün sorğu edənin idarə edə bildiyi yarışların siyahısı (status
@@ -88,17 +98,20 @@ public class ContestAdminService {
         return toManageDetailDto(contest);
     }
 
-    // Bir yarışı (və onun bütün məsələ/test halı/iştirakçı/təqdimat
-    // sətirlərini, cascade vasitəsilə YOX — bax aşağı) silir. DİQQƏT: bu
-    // sadə versiyada əlaqəli sətirləri ƏL İLƏ silmirik, çünki FK-lar
-    // ON DELETE CASCADE ilə TƏYİN OLUNMAYIB (Hibernate auto-DDL default-u).
-    // Ona görə silinmədən əvvəl məsələ olmayan (hələ heç kim qoşulmayan)
-    // yarışları silmək tövsiyə olunur — məsələləri olan yarışı silmək FK
-    // constraint xətası ilə uğursuz olacaq, bu da YANLIŞLIQLA "canlı"
-    // (artıq iştirakçısı/nəticəsi olan) yarışın silinməsinin qarşısını alır.
+    // Yarışı məsələləri və test halları ilə birlikdə silir. Şagird qoşulubsa və ya kod göndəribsə SİLİNMİR (409 və aydın
+    // səbəb): nəticələr geri qaytarılmaz itməsin. FK-larda ON DELETE CASCADE yoxdur, ona görə sətirlər əl ilə silinir.
     @Transactional
     public void deleteContest(Long contestId, User requester) {
         Contest contest = getContestEntity(contestId, requester);
+        long participants = contestParticipantRepository.countByContest(contest);
+        long submissions = contestSubmissionRepository.countByContest(contest);
+        if (participants > 0 || submissions > 0) {
+            throw new ConflictException("Bu yarış silinə bilməz: " + participants + " şagird qoşulub, "
+                + submissions + " kod göndərilib. Silinsə nəticələr itərdi.");
+        }
+        for (ContestProblem problem : contestProblemRepository.findByContestOrderByOrderIndexAsc(contest)) {
+            deleteProblemWithTests(problem);
+        }
         contestRepository.delete(contest);
     }
 
@@ -130,14 +143,20 @@ public class ContestAdminService {
         return toProblemAdminDto(problem);
     }
 
-    // Bir yarış məsələsini (və onun test hallarını) silir.
+    // Bir yarış məsələsini test halları ilə birlikdə silir. Məsələyə kod göndərilibsə silinmir (409): şagirdlərin balı itərdi.
     @Transactional
     public void deleteProblem(Long contestId, Long problemId, User requester) {
         ContestProblem problem = getProblemEntity(contestId, problemId, requester);
-        // Test halları əvvəlcə əl ilə silinir — FK ON DELETE CASCADE
-        // təyin olunmadığı üçün, əks halda constraint xətası baş verərdi.
-        List<ContestTestCase> testCases = contestTestCaseRepository.findByContestProblemOrderByOrderIndexAsc(problem);
-        contestTestCaseRepository.deleteAll(testCases);
+        long submissions = contestSubmissionRepository.countByContestProblem(problem);
+        if (submissions > 0) {
+            throw new ConflictException("Bu məsələ silinə bilməz: şagirdlər ona " + submissions
+                + " kod göndərib. Silinsə nəticələr itərdi.");
+        }
+        deleteProblemWithTests(problem);
+    }
+
+    private void deleteProblemWithTests(ContestProblem problem) {
+        contestTestCaseRepository.deleteAll(contestTestCaseRepository.findByContestProblemOrderByOrderIndexAsc(problem));
         contestProblemRepository.delete(problem);
     }
 

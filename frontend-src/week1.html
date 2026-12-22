@@ -308,9 +308,9 @@
 
   <div class="titleblock">
     <h1>Mövzu <span>01</span> — Test Vərəqi</h1>
-    <p>Mövzu: dəyişənlər/tiplər, operatorlar, şərt operatorları (if/else, switch), dövrlər (for/while/do-while), break/continue. Aşağıdakı 400 məsələ yalnız Mövzu 1-in mövzularına əsaslanır — massiv, funksiya və ya digər irəli mövzular tələb olunmur.</p>
+    <p>Mövzu: dəyişənlər/tiplər, operatorlar, şərt operatorları (if/else, switch), dövrlər (for/while/do-while), break/continue. Aşağıdakı 403 məsələ yalnız Mövzu 1-in mövzularına əsaslanır — massiv, funksiya və ya digər irəli mövzular tələb olunmur.</p>
     <div class="specs">
-      <div><div class="k">Məsələ sayı</div><div class="v">400</div></div>
+      <div><div class="k">Məsələ sayı</div><div class="v">403</div></div>
       <div><div class="k">Tövsiyə olunan vaxt</div><div class="v">420–480 dəqiqə</div></div>
       <div><div class="k">Səviyyə</div><div class="v">Başlanğıc (CF ~800)</div></div>
       <div><div class="k">Dil</div><div class="v">C++</div></div>
@@ -3077,6 +3077,81 @@ int main(){
     }
 
     cout << a << "\\n";
+}`},
+  {
+    title: "Güzgüdəki saat",
+    difficulty: "mid",
+    tags: ["hekayə", "şərt", "%"],
+    statement: "Aysel bərbərdə oturub və divardakı əqrəbli saatı yalnız güzgüdə görür. Saatın üzərində rəqəmlər yoxdur, ona görə güzgüdəki görüntü adi saat kimi görünür, amma göstərdiyi vaxt yanlışdır.<br><br>Aysel güzgüdə H saat M dəqiqə görür. Əslində saat neçədir?",
+    input: "Bir sətirdə iki tam ədəd: güzgüdə görünən saat H (1 ≤ H ≤ 12) və dəqiqə M (0 ≤ M ≤ 59).",
+    output: "Həqiqi vaxtın saatı (1-dən 12-yə qədər) və dəqiqəsi, ara boşluğu ilə.",
+    example: {in:"3 0", out:"9 0"},
+    approach: "Güzgü saatı 12-lik oxuna görə çevirir: görünən vaxtla həqiqi vaxtın cəmi tam 12 saat (720 dəqiqə) edir. Vaxtı dəqiqəyə çevirib 720-dən çıxın, 0 saatını isə 12 kimi yazın.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    int h, m;
+    cin >> h >> m;
+
+    int seen = (h % 12) * 60 + m;
+    int real = (720 - seen) % 720;
+
+    int hour = real / 60;
+    if (hour == 0) hour = 12;
+    cout << hour << " " << real % 60 << "\\n";
+}`},
+  {
+    title: "Şam ustası",
+    difficulty: "mid",
+    tags: ["hekayə", "while", "%"],
+    statement: "Qış axşamlarında işıq kəsilir və Kərim baba hər axşam bir şam yandırır. Şam yanıb qurtaranda ondan bir qalıq qalır. Baba qənaətcildir: K qalığı əridib bir yeni şam düzəldir. Yeni şam da yananda qalıq verir.<br><br>Babanın əvvəldə N şamı var. O, evi ən çoxu neçə axşam işıqlandıra bilər?",
+    input: "Bir sətirdə iki tam ədəd: şamların sayı N (1 ≤ N ≤ 10^9) və bir yeni şam üçün lazım olan qalıqların sayı K (2 ≤ K ≤ 100).",
+    output: "Evin işıqlı olacağı axşamların ən böyük sayı.",
+    example: {in:"10 3", out:"14"},
+    approach: "Prosesi olduğu kimi təqlid edin: qalıqlardan neçə yeni şam çıxır (qalıq / K) və neçə qalıq artıq qalır (qalıq % K). Yeni yananların qalıqlarını da əlavə etməyi unutmayın. Dövr qalıqların sayı K-dan az olana qədər davam edir.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long n, k;
+    cin >> n >> k;
+
+    long long evenings = n;
+    long long stubs = n;
+    while (stubs >= k) {
+        long long fresh = stubs / k;
+        evenings += fresh;
+        stubs = stubs % k + fresh;
+    }
+    cout << evenings << "\\n";
+}`},
+  {
+    title: "Quyudakı ilbiz",
+    difficulty: "mid",
+    tags: ["hekayə", "riyaziyyat", "şərt"],
+    statement: "Balaca ilbiz dərinliyi H metr olan quyunun dibinə düşüb. Gündüz A metr yuxarı dırmaşır, gecə yatanda isə B metr geri sürüşür. Quyunun ağzına çatan kimi çölə çıxır və bir daha geri düşmür.<br><br>İlbiz neçənci gün quyudan çıxacaq?",
+    input: "Bir sətirdə üç tam ədəd H, A və B (1 ≤ H ≤ 10^15, 0 ≤ B < A ≤ 10^9).",
+    output: "İlbizin quyudan çıxdığı günün nömrəsi (birinci gün 1-dir).",
+    example: {in:"10 3 2", out:"8"},
+    approach: "Son gün xüsusidir: həmin gün geri sürüşmə yoxdur. Ona görə əvvəl H − A metri gündə A − B sürəti ilə keçmək, sonra bir gün də əlavə etmək lazımdır. H 10^15 ola bildiyi üçün günləri bir-bir saymaq çox yavaşdır.",
+    solution:
+`#include <bits/stdc++.h>
+using namespace std;
+
+int main(){
+    long long h, a, b;
+    cin >> h >> a >> b;
+
+    if (h <= a) {
+        cout << 1 << "\\n";
+    } else {
+        long long rest = h - a;
+        long long speed = a - b;
+        cout << (rest + speed - 1) / speed + 1 << "\\n";
+    }
 }`},
 ];
 
@@ -5979,6 +6054,9 @@ const mainLinks = [
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/098_ebob.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/099_ebob.cpp",
   "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/100_ebob.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/101_guzgudeki_saat.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/102_sam_ustasi.cpp",
+  "https://github.com/ismayilqarayev/azercell-cup-platform/blob/main/solutions/movzu01/esas/103_quyudaki_ilbiz.cpp",
 ];
 
 const forLinks = [

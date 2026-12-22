@@ -1,5 +1,11 @@
 package az.azcup.backend.judge;
 
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.api.condition.EnabledOnOs;
 import az.azcup.backend.exception.ApiException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -75,7 +81,7 @@ class JudgeSandboxTest {
             assertThat(sandbox.isEnabled()).isTrue();
             assertThat(lease.uid()).isEqualTo(61000);
             assertThat(run.get(0)).isEqualTo("prlimit");
-            assertThat(run).contains("--nproc=64", "--as=" + 512L * 1024 * 1024, "--cpu=10", "--fsize=" + 16L * 1024 * 1024, "--core=0");
+            assertThat(run).contains("--nproc=64", "--as=" + 512L * 1024 * 1024, "--cpu=10", "--fsize=" + 16L * 1024 * 1024, "--core=0", "--msgqueue=0");
             // uid/gid icarənin uid-idir; hüquq alma qadağandır; əlavə qruplar təmizlənir.
             assertThat(run).containsSequence("setpriv", "--reuid=61000", "--regid=61000", "--clear-groups", "--no-new-privs", "--");
             // Əsl komanda ən sonda, dəyişməz qalır.
@@ -150,6 +156,30 @@ class JudgeSandboxTest {
         JudgeSandbox sandbox = sandbox(2);
         try (JudgeSandbox.Lease ignored = sandbox.lease()) {
             assertThatThrownBy(sandbox::lease).isInstanceOf(IllegalStateException.class);
+        }
+    }
+
+    // Təmizləmə skripti uid-in bütün fayllarını silir: adi faylı, bağlanmış (chmod 000) qovluqda gizlədiləni və boşluqlu adı.
+    // Qovluğun özü qalır. "kill -9 -1" və "ipcrm -a" çıxarılır: burada skript testi işlədən istifadəçi ilə gedir.
+    @Test
+    @EnabledOnOs(OS.LINUX)
+    void cleanupScriptRemovesEverythingTheUserLeftBehind(@TempDir Path dir) throws Exception {
+        Path locked = Files.createDirectories(dir.resolve("a/b"));
+        Files.writeString(locked.resolve("hidden input"), "424242");
+        Files.writeString(dir.resolve("plain"), "1");
+        Files.setPosixFilePermissions(locked, PosixFilePermissions.fromString("---------"));
+        Files.setPosixFilePermissions(dir.resolve("a"), PosixFilePermissions.fromString("r--------"));
+        String script = JudgeSandbox.CLEANUP_SCRIPT.replace("kill -9 -1\n", "").replace("ipcrm -a\n", "");
+        assertThat(script).doesNotContain("kill").doesNotContain("ipcrm");
+        String uid = Files.getAttribute(dir, "unix:uid").toString();
+
+        Process p = new ProcessBuilder("sh", "-c", script, "sh", uid, dir.toString(), "/movcud-olmayan-qovluq")
+            .redirectErrorStream(true).start();
+        p.getInputStream().readAllBytes();
+        p.waitFor();
+
+        try (var left = Files.list(dir)) {
+            assertThat(left).isEmpty();
         }
     }
 
